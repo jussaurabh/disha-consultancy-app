@@ -1,405 +1,283 @@
-"use client";
-
-import * as React from "react";
-import { CalendarIcon, ChevronDownIcon } from "lucide-react";
-import type { DateRange, Locale } from "react-day-picker";
-
-import { cn } from "@/lib/utils";
-import { Calendar } from "@/components/ui/calendar";
+import * as React from "react"
+import { CalendarIcon, XIcon } from "lucide-react"
+import { cn } from "cn"
 import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput,
-} from "@/components/ui/input-group";
-import {
-  Popover,
-  PopoverAnchor,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+  DatePicker as DatePickerPrimitive,
+  DatePickerClear as DatePickerClearPrimitive,
+  DatePickerContent as DatePickerContentPrimitive,
+  DatePickerHint as DatePickerHintPrimitive,
+  DatePickerInput as DatePickerInputPrimitive,
+  DatePickerPreset as DatePickerPresetPrimitive,
+  DatePickerTrigger as DatePickerTriggerPrimitive,
+  type DatePickerMode,
+  type DatePickerValue,
+} from "@ui-sdk/react/date-picker"
+import { CalendarDefault } from "@/components/ui/calendar"
+import { DateInput } from "@/components/ui/date-input"
 
 /**
  * DC design system — "28 / Date pickers" board (DC DESIGN SYSTEM · V1.0).
  *
- * Spec: trigger = the 42 field shell (radius 10 · surface fill · line border ·
- * 16px calendar icon leads · value 14/18 · 14px chevron trails muted) · panel
- * 8px under the trigger · 288 wide · radius 14 · padding 12 · caption row 28
- * with both nav chevrons trailing right · cells 36×34 · radius 6 · day grid
- * Inter 13 · weekdays 11px uppercase muted · today = copper ring · selected =
- * accent fill · typed values preview soft with an accent ring · range
- * endpoints solid, interior tinted. Time and natural-language pickers are
- * separate primitives.
+ * Styled composition over @ui-sdk/react/date-picker. The popup is the
+ * primitive's own DatePickerContent (top layer, sheet on small touch screens)
+ * — no Popover part is involved. Trigger/clear reuse the 04 / Inputs shell:
+ * 42-high rows, rounded-lg, accent hover; the popup panel is the Paper panel
+ * (min-w 288, p-3, rounded-xl, border-line, shadow-md) holding the styled
+ * CalendarDefault grid.
  *
- * trigger="field" is the "Single date" button trigger · trigger="input" is the
- * typeable "Input" field (dd/mm/yyyy, previews in the grid before Enter
- * commits). "Date of birth" = captionLayout="dropdown" + disableFuture.
+ * Bare <DatePicker /> renders the default field row + hint + calendar; pass
+ * `label` to name its input(s). Compose the exported parts for range fields,
+ * presets, custom anchors, or hint copy — every primitive prop still passes
+ * through. All @ui-sdk/react/calendar styled parts work inside content.
  */
 
-/** Panel shell — 288 wide · radius 14 · padding 12 · board shadow. */
-export const datePickerPanelClasses =
-  "gap-1.5 rounded-xl border border-line bg-surface p-3 ring-0 shadow-[0_16px_40px_#201E1924] dark:shadow-[0_16px_40px_#00000073]";
-
-/** Field shell shared by both triggers — 42 tall · radius 10 · Inter 14/18. */
-const datePickerFieldClasses =
-  "h-10.5 rounded-lg border border-line bg-surface font-body text-sm leading-[18px] text-foreground transition-[color,border-color,box-shadow] duration-150";
-
-/** Typed-date preview cell — soft accent fill · accent ring; commit renders solid. */
-export const datePickerPreviewClassNames = {
-  preview:
-    "bg-accent text-accent-foreground ring-[1.5px] ring-inset ring-primary/50",
-} as const;
-
-/**
- * Calendar settings that realize the board inside the panel — cell 34 ·
- * radius 6 · caption row 28 · copper today ring. Reuse for static demos.
- */
-export const datePickerCalendarProps = {
-  showOutsideDays: false,
-  className:
-    "p-0 [--cell-size:--spacing(8.5)] [--cell-radius:var(--radius-sm)]",
-  classNames: {
-    month: "gap-1.5",
-    nav: "inset-x-auto right-0 w-auto justify-end gap-0.5",
-    button_previous: "size-7 not-disabled:hover:bg-surface-pressed",
-    button_next: "size-7 not-disabled:hover:bg-surface-pressed",
-    month_caption: "h-7 justify-start px-0",
-    dropdowns: "h-7 justify-start gap-1",
-    caption_label: "text-sm font-semibold leading-[18px] text-foreground",
-    month_grid:
-      "border-separate border-spacing-x-0 border-spacing-y-0.5",
-    weekday:
-      "h-5 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted leading-tight",
-    day: "aspect-auto h-8.5",
-    day_button:
-      "aspect-auto min-h-8.5 w-full rounded-(--cell-radius) text-[13px] text-foreground aria-disabled:text-muted-foreground/60",
-    today:
-      "bg-transparent text-foreground font-normal ring-[1.5px] ring-inset ring-copper data-[selected=true]:rounded-(--cell-radius) data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground data-[selected=true]:ring-0",
-  },
-} as const;
-
-/** d MMM yyyy — "27 Nov 2026" · Arabic locales stay Gregorian, like the board trigger. */
-function formatDate(date: Date, locale?: string) {
-  return date.toLocaleDateString(locale ?? "en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    calendar: "gregory",
-  });
+type DatePickerProps = React.ComponentProps<typeof DatePickerPrimitive> & {
+  /** Names the input(s) of the default composition; compose parts for full control. */
+  label?: string
 }
+type DatePickerInputProps = React.ComponentProps<typeof DatePickerInputPrimitive>
+type DatePickerTriggerProps = React.ComponentProps<typeof DatePickerTriggerPrimitive>
+type DatePickerHintProps = React.ComponentProps<typeof DatePickerHintPrimitive>
+type DatePickerClearProps = React.ComponentProps<typeof DatePickerClearPrimitive>
+type DatePickerPresetProps = React.ComponentProps<typeof DatePickerPresetPrimitive>
+type DatePickerContentProps = React.ComponentProps<typeof DatePickerContentPrimitive>
 
-/** Same-month ranges compact — "03 - 14 Nov 2026". */
-function formatRange(range: DateRange | undefined, locale?: string) {
-  if (!range?.from) {
-    return "";
-  }
-  if (!range.to) {
-    return formatDate(range.from, locale);
-  }
-  const sameMonth =
-    range.from.getFullYear() === range.to.getFullYear() &&
-    range.from.getMonth() === range.to.getMonth();
-  const to = formatDate(range.to, locale);
-  return sameMonth
-    ? `${String(range.from.getDate()).padStart(2, "0")} - ${to}`
-    : `${formatDate(range.from, locale)} - ${to}`;
-}
+const inputStyles =
+  "h-10.5 min-w-0 flex-1 rounded-lg border border-line bg-field px-3.5 py-1 font-body text-sm leading-[18px] text-foreground outline-none transition-[color,border-color,box-shadow] duration-150 placeholder:text-muted-foreground not-data-[disabled]:not-data-[invalid]:hover:border-line-strong focus-visible:border-[1.5px] focus-visible:border-primary data-[invalid]:border-destructive data-[disabled]:pointer-events-none data-[disabled]:cursor-not-allowed data-[disabled]:border-line data-[disabled]:bg-background data-[disabled]:text-muted-foreground/60 selection:bg-primary selection:text-primary-foreground"
 
-/** dd/mm/yyyy — the Input board's language for committed values. */
-function formatNumericDate(date: Date): string {
-  return date.toLocaleDateString("en-GB", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    calendar: "gregory",
-  });
-}
+const triggerStyles =
+  "inline-flex size-10.5 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground outline-none transition-colors duration-150 hover:bg-accent-soft hover:text-ink focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background data-[open]:bg-accent-soft data-[open]:text-ink disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4"
 
-/**
- * dd/mm/yyyy mask — separators appear while typing forward ("12/" → "12/11/")
- * and dissolve while deleting, so backspace never gets stuck on a slash.
- */
-function maskDateInput(raw: string, appending: boolean): string {
-  const digits = raw.replace(/\D/g, "").slice(0, 8);
-  if (!appending) {
-    return [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4, 8)]
-      .filter(Boolean)
-      .join("/");
-  }
-  let out = digits.slice(0, 2);
-  if (digits.length >= 2) {
-    out += "/";
-  }
-  if (digits.length > 2) {
-    out += digits.slice(2, 4);
-  }
-  if (digits.length >= 4) {
-    out += "/";
-  }
-  if (digits.length > 4) {
-    out += digits.slice(4, 8);
-  }
-  return out;
-}
+const clearStyles =
+  "inline-flex size-8 shrink-0 cursor-pointer items-center justify-center self-center rounded-md text-muted-foreground outline-none transition-colors duration-150 hover:bg-accent-soft hover:text-ink focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4"
 
-/** Caret position just after the n-th digit of the masked value (past its separator). */
-function caretInMasked(masked: string, digitCount: number): number {
-  if (digitCount <= 0) {
-    return 0;
-  }
-  let seen = 0;
-  for (let i = 0; i < masked.length; i++) {
-    if (/\d/.test(masked[i]!)) {
-      seen += 1;
-      if (seen === digitCount) {
-        let end = i + 1;
-        while (end < masked.length && masked[end] === "/") {
-          end += 1;
-        }
-        return end;
-      }
-    }
-  }
-  return masked.length;
-}
+const hintStyles = "block font-body text-xs leading-normal text-muted-foreground"
 
-/** dd/mm/yyyy per the "Input" board · falls back to d MMM yyyy parsing. */
-function parseDate(input: string): Date | undefined {
-  const match = input.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})$/);
-  if (match) {
-    const day = Number(match[1]);
-    const month = Number(match[2]);
-    const year =
-      match[3].length <= 2 ? 2000 + Number(match[3]) : Number(match[3]);
-    const date = new Date(year, month - 1, day);
-    return date.getFullYear() === year &&
-      date.getMonth() === month - 1 &&
-      date.getDate() === day
-      ? date
-      : undefined;
-  }
-  const parsed = new Date(input);
-  return Number.isNaN(parsed.getTime()) ? undefined : parsed;
-}
+const presetStyles =
+  "inline-flex h-7 cursor-pointer items-center rounded-md px-2.5 font-body text-[12px] font-medium text-muted-foreground outline-none transition-colors duration-150 hover:bg-accent-soft hover:text-ink focus-visible:ring-2 focus-visible:ring-ring data-[selected]:bg-accent-soft data-[selected]:text-ink disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-3.5"
 
-export function DatePickerInput({
-  trigger = "field",
-  mode = "single",
-  numberOfMonths = 1,
-  captionLayout = "label",
-  disableFuture = false,
-  defaultDate,
-  defaultRange,
-  defaultValue = "",
-  locale,
-  dir,
-  className,
-  ...props
-}: React.ComponentProps<"div"> & {
-  /** "field" = the Single-date button trigger · "input" = the typeable Input field. */
-  trigger?: "field" | "input";
-  /** single = one day, one click · range = start/end, endpoints solid. */
-  mode?: "single" | "range";
-  numberOfMonths?: number;
-  /** dropdown = month/year dropdowns in the caption (Date of birth). */
-  captionLayout?: "label" | "dropdown";
-  /** Future dates never offered — the Date-of-birth board behavior. */
-  disableFuture?: boolean;
-  /** Initial selected date (single). */
-  defaultDate?: Date;
-  /** Initial selected range (range). */
-  defaultRange?: DateRange;
-  /** Initial typed value (input trigger), parsed as dd/mm/yyyy. */
-  defaultValue?: string;
-  /** Display locale — ar-SA renders the RTL board strings. */
-  locale?: Partial<Locale>;
+const contentStyles =
+  "z-50 w-fit min-w-72 rounded-xl border border-line bg-surface p-3 font-body text-ink shadow-md outline-none origin-(--transform-origin) transition-[opacity,scale] duration-150 data-starting-style:scale-96 data-starting-style:opacity-0 data-ending-style:scale-96 data-ending-style:opacity-0 motion-reduce:transition-none data-[presentation=sheet]:w-full data-[presentation=sheet]:max-w-none data-[presentation=sheet]:rounded-b-none"
+
+function DatePickerDefaultFields({
+  label,
+  mode,
+}: {
+  label?: string
+  mode: DatePickerMode
 }) {
-  const formatLocale = locale?.code;
-  const [open, setOpen] = React.useState(false);
-  const [date, setDate] = React.useState<Date | undefined>(
-    mode === "single" ? defaultDate : undefined,
-  );
-  const [range, setRange] = React.useState<DateRange | undefined>(
-    mode === "range" ? defaultRange : undefined,
-  );
-  const [typed, setTyped] = React.useState(defaultValue);
-  const [preview, setPreview] = React.useState<Date | undefined>(() =>
-    defaultValue ? parseDate(defaultValue) : undefined,
-  );
-  const [month, setMonth] = React.useState<Date | undefined>(
-    defaultDate ??
-      defaultRange?.from ??
-      (defaultValue ? parseDate(defaultValue) : undefined),
-  );
-  // Digit count of the last input value — tells the mask apart typing from deleting.
-  const lastDigitsRef = React.useRef((defaultValue.match(/\d/g) ?? []).length);
-
-  const value =
-    trigger === "input"
-      ? typed
-      : mode === "range"
-        ? formatRange(range, formatLocale)
-        : date
-          ? formatDate(date, formatLocale)
-          : "";
-  const placeholder = mode === "range" ? "Select range" : "Select date";
-
-  const handleSingleSelect = (selected: Date | undefined) => {
-    setDate(selected);
-    if (trigger === "input") {
-      const text = selected ? formatNumericDate(selected) : "";
-      setTyped(text);
-      lastDigitsRef.current = (text.match(/\d/g) ?? []).length;
-    }
-    setPreview(undefined);
-    setOpen(false);
-  };
-
-  const handleRangeSelect = (selected: DateRange | undefined) => {
-    setRange(selected);
-    if (selected?.from && selected?.to) {
-      setOpen(false);
-    }
-  };
-
-  const disabled = disableFuture ? { after: new Date() } : undefined;
-
-  const panel = (
-    <Calendar
-      {...datePickerCalendarProps}
-      numberOfMonths={numberOfMonths}
-      captionLayout={captionLayout}
-      locale={locale}
-      dir={dir}
-      disabled={disabled}
-      month={month}
-      onMonthChange={setMonth}
-      modifiers={preview ? { preview } : undefined}
-      modifiersClassNames={datePickerPreviewClassNames}
-      {...(mode === "range"
-        ? {
-            mode: "range" as const,
-            selected: range,
-            onSelect: handleRangeSelect,
-          }
-        : {
-            mode: "single" as const,
-            selected: date,
-            onSelect: handleSingleSelect,
-          })}
-    />
-  );
-
-  const panelContent = (
-    <PopoverContent
-      align="start"
-      sideOffset={8}
-      className={cn(
-        datePickerPanelClasses,
-        numberOfMonths > 1 ? "w-auto" : "w-72",
-      )}
-    >
-      {panel}
-    </PopoverContent>
-  );
-
+  const range = mode === "range"
   return (
-    <div
-      data-slot="date-picker"
-      dir={dir}
-      className={cn("w-72", className)}
+    <div data-slot="date-picker-field" className="flex items-center gap-1">
+      <DatePickerInput
+        aria-label={label ? (range ? `${label} start` : label) : range ? "Start date" : undefined}
+        placeholder={label ? (range ? `${label} start` : label) : range ? "Start date" : undefined}
+      />
+      {range && (
+        <span
+          aria-hidden="true"
+          className="font-body text-sm leading-[18px] text-muted-foreground"
+        >
+          –
+        </span>
+      )}
+      {range && (
+        <DatePickerInput
+          end
+          aria-label={label ? `${label} end` : "End date"}
+          placeholder={label ? `${label} end` : "End date"}
+        />
+      )}
+      <DatePickerTrigger />
+    </div>
+  )
+}
+
+function DatePickerDefault({
+  label,
+  mode,
+  months,
+}: {
+  label?: string
+  mode: DatePickerMode
+  months: number
+}) {
+  return (
+    <>
+      <DatePickerDefaultFields label={label} mode={mode} />
+      <DatePickerHint className="mt-1.5" />
+      <DatePickerContent>
+        <CalendarDefault months={months} />
+      </DatePickerContent>
+    </>
+  )
+}
+
+function DatePicker({ className, label, mode, months, children, ...props }: DatePickerProps) {
+  return (
+    <DatePickerPrimitive
+      mode={mode}
+      months={months}
+      className={cn(className)}
       {...props}
     >
-      {trigger === "input" ? (
-        <Popover open={open} onOpenChange={setOpen}>
-          <PopoverAnchor asChild>
-            <InputGroup
-              dir={dir}
-              className={cn(
-                datePickerFieldClasses,
-                "caret-accent",
-                "has-[[data-slot=input-group-control]:focus-visible]:border-[1.5px] has-[[data-slot=input-group-control]:focus-visible]:border-primary has-[[data-slot=input-group-control]:focus-visible]:ring-0",
-              )}
-            >
-              <InputGroupInput
-                aria-label={mode === "range" ? "Date range" : "Date"}
-                placeholder="dd/mm/yyyy"
-                value={typed}
-                onChange={(e) => {
-                  const el = e.currentTarget;
-                  const caret = el.selectionStart ?? el.value.length;
-                  const digitCount = el.value
-                    .slice(0, caret)
-                    .replace(/\D/g, "").length;
-                  const appending = digitCount >= lastDigitsRef.current;
-                  const masked = maskDateInput(el.value, appending);
-                  lastDigitsRef.current = (masked.match(/\d/g) ?? []).length;
-                  setTyped(masked);
-                  const parsed = parseDate(masked);
-                  setPreview(parsed);
-                  if (parsed) {
-                    setMonth(parsed);
-                  }
-                  const nextCaret = caretInMasked(masked, digitCount);
-                  requestAnimationFrame(() =>
-                    el.setSelectionRange(nextCaret, nextCaret),
-                  );
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "ArrowDown") {
-                    e.preventDefault();
-                    setOpen(true);
-                  }
-                  if (e.key === "Enter" && preview) {
-                    e.preventDefault();
-                    handleSingleSelect(preview);
-                  }
-                }}
-              />
-              <InputGroupAddon align="inline-end">
-                <PopoverTrigger asChild>
-                  <InputGroupButton
-                    id="date-picker"
-                    variant="ghost"
-                    size="icon-xs"
-                    aria-label="Select date"
-                  >
-                    <CalendarIcon />
-                    <span className="sr-only">Select date</span>
-                  </InputGroupButton>
-                </PopoverTrigger>
-              </InputGroupAddon>
-            </InputGroup>
-          </PopoverAnchor>
-          {panelContent}
-        </Popover>
-      ) : (
-        <Popover open={open} onOpenChange={setOpen}>
-          <PopoverTrigger asChild>
-            <button
-              type="button"
-              data-slot="date-picker-trigger"
-              className={cn(
-                datePickerFieldClasses,
-                "flex w-full cursor-pointer items-center gap-2 px-3.5 pr-2.5 text-left outline-hidden select-none hover:border-line-strong focus-visible:border-[1.5px] focus-visible:border-primary",
-                "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='text-'])]:text-muted-foreground",
-              )}
-            >
-              <CalendarIcon className="size-4" />
-              <span
-                className={cn(
-                  "flex-1 truncate",
-                  !value && "text-muted-foreground",
-                )}
-              >
-                {value || placeholder}
-              </span>
-              <ChevronDownIcon className="size-3.5" />
-            </button>
-          </PopoverTrigger>
-          {panelContent}
-        </Popover>
+      {children ?? (
+        <DatePickerDefault
+          label={label}
+          mode={mode ?? "single"}
+          months={months ?? 1}
+        />
       )}
-    </div>
-  );
+    </DatePickerPrimitive>
+  )
+}
+
+function DatePickerInput({ className, ...props }: DatePickerInputProps) {
+  return (
+    <DatePickerInputPrimitive className={cn(inputStyles, className)} {...props} />
+  )
+}
+
+function DatePickerTrigger({ className, children, ...props }: DatePickerTriggerProps) {
+  return (
+    <DatePickerTriggerPrimitive className={cn(triggerStyles, className)} {...props}>
+      {children ?? <CalendarIcon aria-hidden="true" />}
+    </DatePickerTriggerPrimitive>
+  )
+}
+
+function DatePickerHint({ className, ...props }: DatePickerHintProps) {
+  return (
+    <DatePickerHintPrimitive className={cn(hintStyles, className)} {...props} />
+  )
+}
+
+function DatePickerClear({ className, children, ...props }: DatePickerClearProps) {
+  return (
+    <DatePickerClearPrimitive className={cn(clearStyles, className)} {...props}>
+      {children ?? <XIcon aria-hidden="true" />}
+    </DatePickerClearPrimitive>
+  )
+}
+
+function DatePickerPreset({ className, ...props }: DatePickerPresetProps) {
+  return (
+    <DatePickerPresetPrimitive
+      className={cn(presetStyles, className)}
+      {...props}
+    />
+  )
+}
+
+function DatePickerContent({ className, ...props }: DatePickerContentProps) {
+  return (
+    <DatePickerContentPrimitive
+      className={cn(contentStyles, className)}
+      {...props}
+    />
+  )
+}
+
+type DatePickerValueDetails = Parameters<
+  NonNullable<React.ComponentProps<typeof DatePickerPrimitive>["onValueChange"]>
+>[1]
+
+type DatePickerSegmentedProps = Omit<
+  React.ComponentProps<typeof DatePickerPrimitive>,
+  "children" | "mode" | "month" | "onMonthChange" | "granularity" | "hourCycle"
+> & {
+  /** Accessible name for the segmented field. */
+  label?: string
+  /** Calendars shown in the popup, side by side. */
+  months?: number
+}
+
+/**
+ * Segmented date field + calendar popup, linked both ways: typing fills
+ * segments live and marks the date in the calendar; a pick in the calendar
+ * fills the segments. The popup turns to a month typed from elsewhere.
+ *
+ * Runs the single-date bridge itself (DateInput ↔ DatePicker share one ISO
+ * value), so mode/month/granularity options are not exposed. DateInput's
+ * change reasons differ from DatePicker's; the details shape is the same.
+ */
+function DatePickerSegmented({
+  className,
+  label = "Date",
+  months = 1,
+  value,
+  defaultValue,
+  onValueChange,
+  min,
+  max,
+  unavailable,
+  locale,
+  disabled,
+  readOnly,
+  ...props
+}: DatePickerSegmentedProps) {
+  const controlled = value !== undefined
+  const [internal, setInternal] = React.useState<DatePickerValue>(
+    defaultValue ?? null,
+  )
+  const selected = controlled ? value : internal
+  const date = typeof selected === "string" ? selected : null
+
+  const [month, setMonth] = React.useState<string | undefined>(
+    date ? date.slice(0, 7) : undefined,
+  )
+
+  const change = (next: DatePickerValue, details: DatePickerValueDetails) => {
+    if (!controlled) setInternal(next)
+    if (typeof next === "string") setMonth(next.slice(0, 7))
+    onValueChange?.(next, details)
+  }
+
+  return (
+    <DatePickerPrimitive
+      mode="single"
+      value={controlled ? value : internal}
+      onValueChange={change}
+      month={month}
+      onMonthChange={setMonth}
+      min={min}
+      max={max}
+      unavailable={unavailable}
+      className={cn(className)}
+      {...props}
+    >
+      <div data-slot="date-picker-field" className="flex items-center gap-1">
+        <DateInput
+          className="flex-1"
+          aria-label={label}
+          value={date}
+          defaultValue={typeof defaultValue === "string" ? defaultValue : null}
+          onValueChange={(next, details) =>
+            change(next, details as DatePickerValueDetails)
+          }
+          min={min}
+          max={max}
+          unavailable={unavailable}
+          locale={locale}
+          disabled={disabled}
+          readOnly={readOnly}
+        />
+        <DatePickerTrigger />
+      </div>
+      <DatePickerContent>
+        <CalendarDefault months={months} />
+      </DatePickerContent>
+    </DatePickerPrimitive>
+  )
+}
+
+export {
+  DatePicker,
+  DatePickerInput,
+  DatePickerTrigger,
+  DatePickerHint,
+  DatePickerClear,
+  DatePickerPreset,
+  DatePickerContent,
+  DatePickerSegmented,
 }

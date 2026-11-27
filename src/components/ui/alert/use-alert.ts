@@ -3,7 +3,7 @@ import { useAlertContext } from "./alert-store"
 import type { AlertShowOptions } from "./alert-types"
 
 export function useAlert(): AlertApi {
-  const { alerts, show, dismiss, registerSlot } = useAlertContext();
+  const { show, dismiss } = useAlertContext();
 
   const boundShow = useCallback(
     (options: AlertShowOptions): string => show(options),

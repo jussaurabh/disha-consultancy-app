@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Link,
   useParams,
@@ -6,13 +6,14 @@ import {
   useNavigate,
 } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Building2, Archive } from "lucide-react";
+import { Archive } from "lucide-react";
 import { toast } from "sonner";
 import { orgsApi } from "@/api/orgs";
 import { usersApi } from "@/api/users";
 import { useAuth } from "@/providers/use-auth";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/ui/empty-state";
 import { SecondaryHeader } from "@/components/ui/secondary-header";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -62,14 +63,27 @@ export default function OrganizationDetailPage() {
     enabled: !!id && !!consultancyId,
   });
 
-  const { data: usersData } = useQuery({
-    queryKey: ["users", "org", id],
-    queryFn: () =>
+  const [usersData, setUsersData] = useState<any>(null);
+  const [usersLoading, setUsersLoading] = useState(false);
+  const [usersError, setUsersError] = useState(null);
+
+  useEffect(() => {
+    if (org && canListUsers) {
+      setUsersLoading(true);
       usersApi
         .listUsers({ page: 1, limit: 100, org_id: id! })
-        .then((r) => r.data),
-    enabled: !!id && canListUsers,
-  });
+        .then((r) => {
+          setUsersData(r.data);
+          setUsersLoading(false);
+          setUsersError(null);
+        })
+        .catch((err) => {
+          setUsersLoading(false);
+          setUsersError(err);
+        });
+    }
+  }, [org, id, canListUsers]);
+
   const usersTotal = usersData?.total;
 
   const navigate = useNavigate();
@@ -90,7 +104,8 @@ export default function OrganizationDetailPage() {
   });
 
   const archiveOrgMutation = useMutation({
-    mutationFn: () => orgsApi.archiveOrg(consultancyId, id!).then((r) => r.data),
+    mutationFn: () =>
+      orgsApi.archiveOrg(consultancyId, id!).then((r) => r.data),
     onSuccess: (updated) => {
       queryClient.setQueryData(["org", consultancyId, id], updated);
       queryClient.invalidateQueries({ queryKey: ["orgs"] });
@@ -105,7 +120,8 @@ export default function OrganizationDetailPage() {
   });
 
   const unarchiveOrgMutation = useMutation({
-    mutationFn: () => orgsApi.unarchiveOrg(consultancyId, id!).then((r) => r.data),
+    mutationFn: () =>
+      orgsApi.unarchiveOrg(consultancyId, id!).then((r) => r.data),
     onSuccess: (updated) => {
       queryClient.setQueryData(["org", consultancyId, id], updated);
       queryClient.invalidateQueries({ queryKey: ["orgs"] });
@@ -151,21 +167,17 @@ export default function OrganizationDetailPage() {
     const backTo = "/organizations";
 
     return (
-      <div className="flex flex-col items-center justify-center space-y-4 py-20">
-        <div className="flex size-16 items-center justify-center rounded-full bg-zinc-100">
-          <Building2 className="size-8 text-zinc-400" />
-        </div>
-        <div className="space-y-1 text-center">
-          <h2 className="text-lg font-semibold text-foreground">
-            Organization not found
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            This organization may have been removed or you don't have access.
-          </p>
-        </div>
-        <Button asChild variant="outline" size="sm">
-          <Link to={backTo}>Back to organizations</Link>
-        </Button>
+      <div className="flex min-h-[calc(100dvh-4.5rem)] items-center justify-center px-4">
+        <EmptyState
+          variant="empty"
+          title="Organization not found"
+          subTitle="This organization may have been removed or you don't have access."
+          actions={
+            <Button>
+              <Link to={backTo}>Back to organizations</Link>
+            </Button>
+          }
+        />
       </div>
     );
   }
@@ -173,7 +185,9 @@ export default function OrganizationDetailPage() {
   if (!org) return null;
 
   const visibleSections = [
-    ...SECTIONS.filter((section) => section.id !== "settings" || canDelete || canArchive),
+    ...SECTIONS.filter(
+      (section) => section.id !== "settings" || canDelete || canArchive,
+    ),
   ].filter((section) => section.id !== "users" || canListUsers);
   const SECTION_IDS = visibleSections.map((section) => section.id);
   const rawTab = searchParams.get("tab");

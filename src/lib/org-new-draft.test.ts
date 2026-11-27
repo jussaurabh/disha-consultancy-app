@@ -34,7 +34,11 @@ describe("saveStepDraft / loadStepDraft", () => {
       email: "a@b.in",
       phone_number: "+91 1",
     });
-    expect(Object.keys(readDraft())).toEqual(["Contact", "Bank"]);
+    const draft = readDraft();
+    expect(draft.email).toBe("a@b.in");
+    expect(draft.phone_number).toBe("+91 1");
+    expect(draft.ifsc_code).toBe("SBIN0001234");
+    expect(draft.company_name).toBeUndefined();
   });
 
   it("merges saved keys over defaults", () => {
@@ -46,8 +50,15 @@ describe("saveStepDraft / loadStepDraft", () => {
   });
 
   it("falls back to defaults when a step value is corrupt", () => {
-    localStorage.setItem(ORG_NEW_DRAFT_KEY, JSON.stringify({ Payroll: "corrupt" }));
-    expect(loadStepDraft("Payroll", { bonus_percent: "" })).toEqual({ bonus_percent: "" });
+    localStorage.setItem(ORG_NEW_DRAFT_KEY, JSON.stringify({ pf_limit: "corrupt" }));
+    expect(loadStepDraft("PF", { pf_limit: "" })).toEqual({ pf_limit: "" });
+  });
+
+  it("only saves keys belonging to the step", () => {
+    saveStepDraft("Company", { company_name: "Acme", email: "should-not-save@test.com" });
+    const draft = readDraft();
+    expect(draft.company_name).toBe("Acme");
+    expect(draft.email).toBeUndefined();
   });
 });
 
@@ -80,7 +91,13 @@ describe("isDraftDirty", () => {
   });
 
   it("ignores keys that are not in the defaults", () => {
-    saveStepDraft("Company", { legacy_field: "x" });
+    saveStepDraft("Company", { legacy_field: "x" as any });
+    expect(isDraftDirty(defaults)).toBe(false);
+  });
+
+  it("only checks keys belonging to the step", () => {
+    saveStepDraft("Contact", { email: "different@test.com" });
+    // Contact not in defaults, should be clean
     expect(isDraftDirty(defaults)).toBe(false);
   });
 });

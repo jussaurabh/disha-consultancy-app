@@ -7,6 +7,8 @@ import LoginPage from "@/pages/login";
 import ForgotPasswordPage from "@/pages/forgot-password";
 import ResetPasswordPage from "@/pages/reset-password";
 import AcceptInvitePage from "@/pages/invite/accept";
+import InviteVerifiedPage from "@/pages/invite/verified";
+import EmailConfirmedPage from "@/pages/email-confirmed";
 import DashboardPage from "@/pages/dashboard";
 import OrganizationsPage from "@/pages/organizations/index";
 import NewOrganizationPage from "@/pages/organizations/new-org/new";
@@ -23,6 +25,8 @@ export default function App() {
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/invite/accept" element={<AcceptInvitePage />} />
+      <Route path="/invite/verified" element={<InviteVerifiedPage />} />
+      <Route path="/email-confirmed" element={<EmailConfirmedPage />} />
 
       {/* Protected routes */}
       <Route element={<ProtectedRoute />}>
