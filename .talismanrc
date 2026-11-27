@@ -51,4 +51,8 @@ fileignoreconfig:
   checksum: ab815a7c158b287209462c42108b0121fccd0955f75a58a55a402efe67d492d8
 - filename: src/pages/organizations/detail/index.tsx
   checksum: fb94e30b34fdafe234b4f6ae95e45409872577546466cc97d471c22b3eab7e59
+- filename: src/components/ui/date-picker/date-picker.stories.tsx
+  checksum: 8479d0c422198adadee835e671c4a765b1c8d091a9d2e2f5e10865c0fa47d722
+- filename: src/components/ui/date-picker/date-picker.tsx
+  checksum: b7f9c5fdb033f7e15d86d5b22bd7573aed68f8a1c8a770e3325d03d94e08ecc3
 version: "1.0"
