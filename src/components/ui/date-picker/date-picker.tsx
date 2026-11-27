@@ -67,12 +67,12 @@ export const datePickerCalendarProps = {
     dropdowns: "h-7 justify-start gap-1",
     caption_label: "text-sm font-semibold leading-[18px] text-foreground",
     month_grid:
-      "w-full border-separate border-spacing-x-0 border-spacing-y-0.5",
+      "border-separate border-spacing-x-0 border-spacing-y-0.5",
     weekday:
       "h-5 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted leading-tight",
     day: "aspect-auto h-8.5",
     day_button:
-      "aspect-auto h-8.5 rounded-(--cell-radius) text-[13px] text-foreground aria-disabled:text-muted-foreground/60",
+      "aspect-auto min-h-8.5 w-full rounded-(--cell-radius) text-[13px] text-foreground aria-disabled:text-muted-foreground/60",
     today:
       "bg-transparent text-foreground font-normal ring-[1.5px] ring-inset ring-copper data-[selected=true]:rounded-(--cell-radius) data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground data-[selected=true]:ring-0",
   },
@@ -103,6 +103,64 @@ function formatRange(range: DateRange | undefined, locale?: string) {
   return sameMonth
     ? `${String(range.from.getDate()).padStart(2, "0")} - ${to}`
     : `${formatDate(range.from, locale)} - ${to}`;
+}
+
+/** dd/mm/yyyy — the Input board's language for committed values. */
+function formatNumericDate(date: Date): string {
+  return date.toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    calendar: "gregory",
+  });
+}
+
+/**
+ * dd/mm/yyyy mask — separators appear while typing forward ("12/" → "12/11/")
+ * and dissolve while deleting, so backspace never gets stuck on a slash.
+ */
+function maskDateInput(raw: string, appending: boolean): string {
+  const digits = raw.replace(/\D/g, "").slice(0, 8);
+  if (!appending) {
+    return [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4, 8)]
+      .filter(Boolean)
+      .join("/");
+  }
+  let out = digits.slice(0, 2);
+  if (digits.length >= 2) {
+    out += "/";
+  }
+  if (digits.length > 2) {
+    out += digits.slice(2, 4);
+  }
+  if (digits.length >= 4) {
+    out += "/";
+  }
+  if (digits.length > 4) {
+    out += digits.slice(4, 8);
+  }
+  return out;
+}
+
+/** Caret position just after the n-th digit of the masked value (past its separator). */
+function caretInMasked(masked: string, digitCount: number): number {
+  if (digitCount <= 0) {
+    return 0;
+  }
+  let seen = 0;
+  for (let i = 0; i < masked.length; i++) {
+    if (/\d/.test(masked[i]!)) {
+      seen += 1;
+      if (seen === digitCount) {
+        let end = i + 1;
+        while (end < masked.length && masked[end] === "/") {
+          end += 1;
+        }
+        return end;
+      }
+    }
+  }
+  return masked.length;
 }
 
 /** dd/mm/yyyy per the "Input" board · falls back to d MMM yyyy parsing. */
@@ -173,6 +231,8 @@ export function DatePickerInput({
       defaultRange?.from ??
       (defaultValue ? parseDate(defaultValue) : undefined),
   );
+  // Digit count of the last input value — tells the mask apart typing from deleting.
+  const lastDigitsRef = React.useRef((defaultValue.match(/\d/g) ?? []).length);
 
   const value =
     trigger === "input"
@@ -187,7 +247,9 @@ export function DatePickerInput({
   const handleSingleSelect = (selected: Date | undefined) => {
     setDate(selected);
     if (trigger === "input") {
-      setTyped(selected ? formatDate(selected, formatLocale) : "");
+      const text = selected ? formatNumericDate(selected) : "";
+      setTyped(text);
+      lastDigitsRef.current = (text.match(/\d/g) ?? []).length;
     }
     setPreview(undefined);
     setOpen(false);
@@ -264,13 +326,24 @@ export function DatePickerInput({
                 placeholder="dd/mm/yyyy"
                 value={typed}
                 onChange={(e) => {
-                  const text = e.target.value;
-                  setTyped(text);
-                  const parsed = parseDate(text);
+                  const el = e.currentTarget;
+                  const caret = el.selectionStart ?? el.value.length;
+                  const digitCount = el.value
+                    .slice(0, caret)
+                    .replace(/\D/g, "").length;
+                  const appending = digitCount >= lastDigitsRef.current;
+                  const masked = maskDateInput(el.value, appending);
+                  lastDigitsRef.current = (masked.match(/\d/g) ?? []).length;
+                  setTyped(masked);
+                  const parsed = parseDate(masked);
                   setPreview(parsed);
                   if (parsed) {
                     setMonth(parsed);
                   }
+                  const nextCaret = caretInMasked(masked, digitCount);
+                  requestAnimationFrame(() =>
+                    el.setSelectionRange(nextCaret, nextCaret),
+                  );
                 }}
                 onKeyDown={(e) => {
                   if (e.key === "ArrowDown") {
