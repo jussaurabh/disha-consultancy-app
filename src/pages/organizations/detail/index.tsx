@@ -45,13 +45,14 @@ import { SECTIONS, type SectionId } from "./sections";
 
 export default function OrganizationDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const { hasPermission } = useAuth();
+  const { user, hasPermission } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const [isEditing, setIsEditing] = useState(false);
 
   const canEdit = hasPermission("org:update");
   const canDelete = hasPermission("org:delete");
   const canListUsers = hasPermission("org_user:list");
+  const consultancyId = user?.scope_id ?? "";
 
   const {
     data: org,
@@ -59,9 +60,9 @@ export default function OrganizationDetailPage() {
     isError,
     error,
   } = useQuery({
-    queryKey: ["org", id],
-    queryFn: () => orgsApi.getOrg(id!).then((r) => r.data),
-    enabled: !!id,
+    queryKey: ["org", consultancyId, id],
+    queryFn: () => orgsApi.getOrg(consultancyId, id!).then((r) => r.data),
+    enabled: !!id && !!consultancyId,
   });
 
   const { data: usersData } = useQuery({
@@ -78,7 +79,7 @@ export default function OrganizationDetailPage() {
   const [deleteOpen, setDeleteOpen] = useState(false);
 
   const deleteMutation = useMutation({
-    mutationFn: () => orgsApi.deleteOrg(id!).then((r) => r.data),
+    mutationFn: () => orgsApi.deleteOrg(consultancyId, id!).then((r) => r.data),
     onSuccess: () => {
       toast.success("Organization deleted");
       navigate("/organizations");

@@ -39,6 +39,7 @@ const org: Organization = {
   ot_on: "Basic",
   ot_ratio: 2,
   esi_on_ot: false,
+  consultancy_id: "consultancy-1",
 };
 
 function renderSection(props: Partial<Parameters<typeof PayrollSection>[0]> = {}) {
@@ -116,7 +117,7 @@ describe("PayrollSection — edit mode", () => {
     const form = container.querySelector("#payroll-details-form") as HTMLFormElement;
     fireEvent.submit(form);
     await waitFor(() =>
-      expect(orgsApi.updateOrg).toHaveBeenCalledWith("org-1", expect.objectContaining({ pan_no: "NEW PAN" })),
+      expect(orgsApi.updateOrg).toHaveBeenCalledWith("consultancy-1", "org-1", expect.objectContaining({ pan_no: "NEW PAN" })),
     );
     await waitFor(() => expect(onEditClose).toHaveBeenCalledTimes(1));
   });

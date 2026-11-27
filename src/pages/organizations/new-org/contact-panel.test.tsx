@@ -34,6 +34,6 @@ describe("ContactPanel", () => {
     render(<ContactPanel />);
     await userEvent.type(screen.getByLabelText(/Email/), "accounts@company.in");
     const draft = JSON.parse(localStorage.getItem(ORG_NEW_DRAFT_KEY)!);
-    expect(draft.Contact.email).toBe("accounts@company.in");
+    expect(draft.email).toBe("accounts@company.in");
   });
 });

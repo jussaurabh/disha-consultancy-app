@@ -32,7 +32,7 @@ const mockAxiosResponse = <T>(data: T): AxiosResponse<T> => ({
   status: 200,
   statusText: "OK",
   headers: {},
-  config: {} as any,
+  config: {} as unknown as AxiosResponse<T>["config"],
 });
 
 beforeEach(() => {
@@ -41,7 +41,7 @@ beforeEach(() => {
 
 describe("orgsApi", () => {
   it("creates through /api/orgs with consultancy_id", async () => {
-    (apiClient.post as any).mockResolvedValue(mockAxiosResponse(mockOrg));
+    vi.mocked(apiClient.post).mockResolvedValue(mockAxiosResponse(mockOrg));
     await orgsApi.createOrg(CID, { company_name: "Acme", state: "MH" });
     expect(apiClient.post).toHaveBeenCalledWith(
       "/api/orgs",
@@ -51,7 +51,7 @@ describe("orgsApi", () => {
   });
 
   it("lists through /api/orgs with pagination and archive flag", async () => {
-    (apiClient.get as any).mockResolvedValue(mockAxiosResponse(mockListResponse));
+    vi.mocked(apiClient.get).mockResolvedValue(mockAxiosResponse(mockListResponse));
     await orgsApi.listOrgs(CID, { page: 1, limit: 20, include_archived: true });
     expect(apiClient.get).toHaveBeenCalledWith("/api/orgs", {
       params: { consultancy_id: CID, page: 1, limit: 20, include_archived: true },
@@ -59,7 +59,7 @@ describe("orgsApi", () => {
   });
 
   it("gets one org through /api/orgs/:id", async () => {
-    (apiClient.get as any).mockResolvedValue(mockAxiosResponse(mockOrg));
+    vi.mocked(apiClient.get).mockResolvedValue(mockAxiosResponse(mockOrg));
     await orgsApi.getOrg(CID, OID);
     expect(apiClient.get).toHaveBeenCalledWith(`/api/orgs/${OID}`, {
       params: { consultancy_id: CID },
@@ -67,7 +67,7 @@ describe("orgsApi", () => {
   });
 
   it("updates one org through /api/orgs/:id", async () => {
-    (apiClient.patch as any).mockResolvedValue(mockAxiosResponse(mockOrg));
+    vi.mocked(apiClient.patch).mockResolvedValue(mockAxiosResponse(mockOrg));
     await orgsApi.updateOrg(CID, OID, { company_name: "Updated" });
     expect(apiClient.patch).toHaveBeenCalledWith(
       `/api/orgs/${OID}`,
@@ -77,7 +77,7 @@ describe("orgsApi", () => {
   });
 
   it("deletes one org through /api/orgs/:id", async () => {
-    (apiClient.delete as any).mockResolvedValue(mockAxiosResponse({ deleted: true }));
+    vi.mocked(apiClient.delete).mockResolvedValue(mockAxiosResponse({ deleted: true }));
     await orgsApi.deleteOrg(CID, OID);
     expect(apiClient.delete).toHaveBeenCalledWith(`/api/orgs/${OID}`, {
       params: { consultancy_id: CID },
@@ -85,7 +85,7 @@ describe("orgsApi", () => {
   });
 
   it("archives through /api/orgs/:id/archive", async () => {
-    (apiClient.patch as any).mockResolvedValue(mockAxiosResponse(mockOrg));
+    vi.mocked(apiClient.patch).mockResolvedValue(mockAxiosResponse(mockOrg));
     await orgsApi.archiveOrg(CID, OID);
     expect(apiClient.patch).toHaveBeenCalledWith(
       `/api/orgs/${OID}/archive`,
@@ -95,7 +95,7 @@ describe("orgsApi", () => {
   });
 
   it("unarchives through /api/orgs/:id/unarchive", async () => {
-    (apiClient.patch as any).mockResolvedValue(mockAxiosResponse(mockOrg));
+    vi.mocked(apiClient.patch).mockResolvedValue(mockAxiosResponse(mockOrg));
     await orgsApi.unarchiveOrg(CID, OID);
     expect(apiClient.patch).toHaveBeenCalledWith(
       `/api/orgs/${OID}/unarchive`,

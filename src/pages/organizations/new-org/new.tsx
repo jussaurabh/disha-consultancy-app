@@ -162,11 +162,9 @@ export default function NewOrganizationPage() {
                 blocker.proceed();
               }}
             >
-              Cancel & navigate away
+              Cancel & leave
             </Button>
-            <Button onClick={() => blocker.reset()}>
-              Continue filling the form
-            </Button>
+            <Button onClick={() => blocker.reset()}>Continue</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

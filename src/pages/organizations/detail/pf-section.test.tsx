@@ -39,6 +39,7 @@ const org: Organization = {
   pf_ac21_min: 1000,
   pf_ac22: 0.65,
   pf_ac22_min: 500,
+  consultancy_id: "consultancy-1",
 };
 
 function renderSection(props: Partial<Parameters<typeof PfSection>[0]> = {}) {
@@ -107,7 +108,7 @@ describe("PfSection — edit mode", () => {
     const form = container.querySelector("#pf-details-form") as HTMLFormElement;
     fireEvent.submit(form);
     await waitFor(() =>
-      expect(orgsApi.updateOrg).toHaveBeenCalledWith("org-1", expect.objectContaining({ pf_no: "NEW PF" })),
+      expect(orgsApi.updateOrg).toHaveBeenCalledWith("consultancy-1", "org-1", expect.objectContaining({ pf_no: "NEW PF" })),
     );
     await waitFor(() => expect(onEditClose).toHaveBeenCalledTimes(1));
   });

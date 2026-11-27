@@ -24,9 +24,9 @@ fileignoreconfig:
 - filename: src/pages/login.tsx
   checksum: 17497c93f94373e96e6402e6e3b5982f74c225e87a555a64364037e44b6d2231
 - filename: src/pages/forgot-password.tsx
-  checksum: be27c81204dd07de8e5dca1470dbbce1e55f7d021da88cd5d0ebe80bc231a558
+  checksum: 9bf74996438f87481961f3a1dbae6ee5062d3fc369d198ebeee55aea6f8d97d4
 - filename: src/pages/reset-password.tsx
-  checksum: c57f72dab5cab109871c120cc901cec0100cbe667e066a7eb5db85ef6412f657
+  checksum: eaadccdb959772dde825a9201aa627ec775c4258fe74a8ac25761a43c901de3a
 - filename: src/components/ui/input/input.stories.tsx
   checksum: 9f5c90ac3d47730443ad96c34dfb14eab33437dafe6b3aafc7163af48eb03f3e
 - filename: src/components/ui/input/input.tsx
@@ -41,4 +41,14 @@ fileignoreconfig:
   checksum: ac3d403c2e98e43104cc4858167bbb2b15a3c4753929a054e65bc73e8599f283
 - filename: src/components/ui/alert/alert.stories.tsx
   checksum: 88231b1ab58c5f47e3299cb93d22c50c8c7018d663b7a751fe597ee62ae726dd
+- filename: src/pages/forgot-password.tsx
+  checksum: 9bf74996438f87481961f3a1dbae6ee5062d3fc369d198ebeee55aea6f8d97d4
+- filename: src/pages/reset-password.tsx
+  checksum: eaadccdb959772dde825a9201aa627ec775c4258fe74a8ac25761a43c901de3a
+- filename: src/pages/dashboard.tsx
+  checksum: 2b2377f0ea7829028b9341515000bf93bcd3e3c06c713819aeedbefa62ab4b30
+- filename: src/pages/organizations/index.tsx
+  checksum: 5ab8899f1bb9115c4aee91a4ca6257c491d502a01802ebaa07d705c43612fdf9
+- filename: src/pages/organizations/detail/index.tsx
+  checksum: fec5d675fc49338354053ae6c0601e0ee5cf59365fc09002d90fee02d85ab97c
 version: "1.0"

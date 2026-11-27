@@ -31,6 +31,7 @@ const org: Organization = {
   esi_employee_percent: 0.75,
   esi_employer_percent: 3.25,
   esi_cal: "gross",
+  consultancy_id: "consultancy-1",
 };
 
 function renderSection(props: Partial<Parameters<typeof EsiSection>[0]> = {}) {
@@ -99,7 +100,7 @@ describe("EsiSection — edit mode", () => {
     const form = container.querySelector("#esi-details-form") as HTMLFormElement;
     fireEvent.submit(form);
     await waitFor(() =>
-      expect(orgsApi.updateOrg).toHaveBeenCalledWith("org-1", expect.objectContaining({ esi_no: "NEW ESI" })),
+      expect(orgsApi.updateOrg).toHaveBeenCalledWith("consultancy-1", "org-1", expect.objectContaining({ esi_no: "NEW ESI" })),
     );
     await waitFor(() => expect(onEditClose).toHaveBeenCalledTimes(1));
   });

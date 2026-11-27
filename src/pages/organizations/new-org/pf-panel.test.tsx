@@ -42,6 +42,6 @@ describe("PfPanel", () => {
     render(<PfPanel />);
     await userEvent.click(screen.getByRole("radio", { name: "Allowance" }));
     const draft = JSON.parse(localStorage.getItem(ORG_NEW_DRAFT_KEY)!);
-    expect(draft.PF.pf_calculated_on).toBe("allowance");
+    expect(draft.pf_calculated_on).toBe("allowance");
   });
 });

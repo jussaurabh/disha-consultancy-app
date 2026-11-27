@@ -25,14 +25,20 @@ function renderNewPage() {
 }
 
 async function clickContinue() {
-  await userEvent.click(await screen.findByRole("button", { name: /Continue to|Create organization/ }));
+  await userEvent.click(
+    await screen.findByRole("button", {
+      name: /Continue to|Create organization/,
+    }),
+  );
 }
 
 describe("NewOrganizationPage", () => {
   it("renders Cancel and no Save draft in the page header", () => {
     renderNewPage();
     expect(screen.getByRole("button", { name: "Cancel" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Save draft/ })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Save draft/ }),
+    ).not.toBeInTheDocument();
   });
 
   it("shows Create organization on the last step and prints the whole draft on click", async () => {
@@ -43,20 +49,24 @@ describe("NewOrganizationPage", () => {
     for (let i = 0; i < 5; i += 1) {
       await clickContinue();
     }
-    expect(screen.getByRole("button", { name: "Create organization" })).toBeEnabled();
+    expect(
+      screen.getByRole("button", { name: "Create organization" }),
+    ).toBeEnabled();
     expect(screen.queryByText("Coming soon")).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: "Create organization" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Create organization" }),
+    );
     const stored = JSON.parse(localStorage.getItem(ORG_NEW_DRAFT_KEY)!);
     expect(logSpy).toHaveBeenCalledWith(stored);
-    expect(stored.Company.company_name).toBe("Acme Pvt Ltd");
+    expect(stored.company_name).toBe("Acme Pvt Ltd");
   });
 });
 
 describe("NewOrganizationPage — navigation guard", () => {
   const DIRTY_DRAFT = JSON.stringify({
-    Company: { company_name: "Acme Pvt Ltd" },
-    Bank: { ifsc_code: "SBIN0001234" },
+    company_name: "Acme Pvt Ltd",
+    ifsc_code: "SBIN0001234",
   });
 
   it("does not block navigation when the draft is clean", async () => {
@@ -74,7 +84,7 @@ describe("NewOrganizationPage — navigation guard", () => {
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
     expect(screen.getByText("All changes will be lost.")).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: "Continue filling the form" }));
+    await userEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.getByLabelText(/Company name/)).toBeInTheDocument();
     expect(localStorage.getItem(ORG_NEW_DRAFT_KEY)).toBe(DIRTY_DRAFT);
@@ -84,9 +94,11 @@ describe("NewOrganizationPage — navigation guard", () => {
     localStorage.setItem(ORG_NEW_DRAFT_KEY, DIRTY_DRAFT);
     renderNewPage();
 
-    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
     await userEvent.click(
-      await screen.findByRole("button", { name: "Cancel & navigate away" }),
+      screen.getByRole("button", { name: "Cancel & leave" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Cancel & leave" }),
     );
     expect(await screen.findByText("organizations list")).toBeInTheDocument();
     expect(localStorage.getItem(ORG_NEW_DRAFT_KEY)).toBeNull();

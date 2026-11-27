@@ -11,19 +11,21 @@ export function getMutationErrorMessage(error: unknown) {
 
 export function useOrgSectionMutation({
   orgId,
+  consultancyId,
   section,
   onEditClose,
 }: {
   orgId: string;
+  consultancyId: string;
   section: SectionId;
   onEditClose: () => void;
 }) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (values: UpdateOrgBody) =>
-      orgsApi.updateOrg(orgId, values).then((r) => r.data),
+      orgsApi.updateOrg(consultancyId, orgId, values).then((r) => r.data),
     onSuccess: (updated) => {
-      queryClient.setQueryData(["org", orgId], updated);
+      queryClient.setQueryData(["org", consultancyId, orgId], updated);
       toast.success(SECTION_COPY[section].success);
       onEditClose();
     },

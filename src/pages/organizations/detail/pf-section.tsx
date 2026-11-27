@@ -82,6 +82,7 @@ export function PfSection({
 
   const mutation = useOrgSectionMutation({
     orgId: org._id,
+    consultancyId: org.consultancy_id,
     section: "pf",
     onEditClose,
   });

@@ -13,7 +13,7 @@ const authMock = vi.hoisted(() => ({
 }));
 
 vi.mock("@/providers/use-auth", () => ({
-  useAuth: () => ({ user: { email: "admin@dishatest.test" }, hasPermission: authMock.hasPermission }),
+  useAuth: () => ({ user: { email: "admin@dishatest.test", scope_id: "consultancy-1" }, hasPermission: authMock.hasPermission }),
 }));
 vi.mock("@/api/orgs", () => ({
   orgsApi: { getOrg: vi.fn(), updateOrg: vi.fn(), deleteOrg: vi.fn() },
@@ -32,6 +32,7 @@ export const orgFixture: Organization = {
   unit_cont_name: "Unit 1 — Mysuru",
   company_view: "Main",
   rule_type: "Minimum wages",
+  consultancy_id: "consultancy-1",
 };
 
 export function renderDetailPage(initialEntry = "/organizations/org-1") {
@@ -70,7 +71,7 @@ afterEach(() => {
 });
 
 describe("OrganizationDetailPage — context strip", () => {
-  it("renders the second header with breadcrumb, title, badge and actions", async () => {
+  it("renders the second header with breadcrumb, title, badge", async () => {
     renderDetailPage();
     const strip = await screen.findByTestId("detail-context-strip");
     expect(within(strip).getByRole("link", { name: "Organizations" })).toHaveAttribute(
@@ -79,8 +80,6 @@ describe("OrganizationDetailPage — context strip", () => {
     );
     expect(within(strip).getByText("Sri Venkateswara Textiles Pvt Ltd")).toBeInTheDocument();
     expect(within(strip).getByText("Active")).toBeInTheDocument();
-    expect(within(strip).getByRole("button", { name: "Edit organization" })).toBeInTheDocument();
-    expect(within(strip).getByRole("button", { name: "More actions" })).toBeInTheDocument();
   });
 
   it("renders the avatar initial from the company name", async () => {
@@ -90,23 +89,28 @@ describe("OrganizationDetailPage — context strip", () => {
     expect(title.firstElementChild).toHaveTextContent("S");
   });
 
-  it("opens the More actions menu and deletes the organization after confirm", async () => {
+  it("opens the Settings tab and deletes the organization after confirm", async () => {
     const user = userEvent.setup();
     vi.mocked(orgsApi.deleteOrg).mockResolvedValue({ data: orgFixture } as unknown as AxiosResponse<Organization>);
     renderDetailPage();
     await screen.findByTestId("detail-context-strip");
-    await user.click(screen.getByRole("button", { name: "More actions" }));
-    await user.click(await screen.findByRole("menuitem", { name: "Delete organization" }));
-    await user.click(screen.getByRole("button", { name: "Confirm" }));
-    await waitFor(() => expect(orgsApi.deleteOrg).toHaveBeenCalledWith("org-1"));
+    // Click Settings tab
+    await user.click(screen.getByRole("tab", { name: /settings/i }));
+    await screen.findByTestId("location");
+    // Click Delete organization button
+    await user.click(screen.getByRole("button", { name: "Delete organization" }));
+    // Confirm deletion
+    await user.click(screen.getByRole("button", { name: "Delete" }));
+    await waitFor(() => expect(orgsApi.deleteOrg).toHaveBeenCalledWith("consultancy-1", "org-1"));
     expect(screen.getByTestId("location")).toHaveTextContent("/organizations");
   });
 
-  it("renders no More actions button without the org:delete permission", async () => {
+  it("hides the Settings tab without the org:delete permission", async () => {
     authMock.hasPermission.mockImplementation((code: string) => code !== "org:delete");
     renderDetailPage();
     await screen.findByTestId("detail-context-strip");
-    expect(screen.queryByRole("button", { name: "More actions" })).not.toBeInTheDocument();
+    // Settings tab should not be rendered
+    expect(screen.queryByRole("tab", { name: /settings/i })).not.toBeInTheDocument();
   });
 });
 
@@ -238,10 +242,10 @@ describe("OrganizationDetailPage — company details", () => {
       expect(within(rows[0]).getByText("Renamed Textiles")).toBeInTheDocument();
     });
     expect(vi.mocked(queryClient.setQueryData)).toHaveBeenCalledWith(
-      ["org", "org-1"],
+      ["org", "consultancy-1", "org-1"],
       expect.objectContaining({ company_name: "Renamed Textiles" }),
     );
-    expect(orgsApi.updateOrg).toHaveBeenCalledWith("org-1", expect.objectContaining({ company_name: "Renamed Textiles" }));
+    expect(orgsApi.updateOrg).toHaveBeenCalledWith("consultancy-1", "org-1", expect.objectContaining({ company_name: "Renamed Textiles" }));
     expect(screen.queryByRole("button", { name: "Update" })).not.toBeInTheDocument();
   });
 
@@ -249,7 +253,7 @@ describe("OrganizationDetailPage — company details", () => {
     const user = userEvent.setup();
     renderDetailPage();
     await screen.findByText("Company Details");
-    await user.click(screen.getByRole("button", { name: "Edit organization" }));
+    await user.click(screen.getByRole("button", { name: "Edit" }));
     expect(screen.getByRole("button", { name: "Update" })).toBeInTheDocument();
   });
 
@@ -257,7 +261,6 @@ describe("OrganizationDetailPage — company details", () => {
     authMock.hasPermission.mockImplementation((code: string) => code !== "org:update");
     renderDetailPage();
     await screen.findByText("Company Details");
-    expect(screen.getByRole("button", { name: "Edit organization" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Edit" })).toBeDisabled();
   });
 });

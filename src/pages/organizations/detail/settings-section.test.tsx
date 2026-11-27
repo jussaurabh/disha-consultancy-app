@@ -9,6 +9,7 @@ const org: Organization = {
   company_name: "Sri Venkateswara Textiles Pvt Ltd",
   cno: "CNO-2019-4471",
   state: "karnataka",
+  consultancy_id: "consultancy-1",
 };
 
 function renderSection(props: Partial<Parameters<typeof SettingsSection>[0]> = {}) {

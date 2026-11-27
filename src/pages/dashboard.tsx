@@ -68,9 +68,10 @@ export default function DashboardPage() {
   });
 
   const { data: orgs, isLoading: isOrgLoading } = useQuery({
-    queryKey: ["orgs-recent"],
-    queryFn: () => orgsApi.listOrgs({ limit: 5 }).then((r) => r.data),
+    queryKey: ["orgs-recent", user?.scope_id],
+    queryFn: () => orgsApi.listOrgs(user?.scope_id ?? "", { limit: 5 }).then((r) => r.data),
     refetchOnWindowFocus: false,
+    enabled: !!user?.scope_id,
   });
 
   // Greeting

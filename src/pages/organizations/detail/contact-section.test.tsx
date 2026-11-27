@@ -22,6 +22,7 @@ const org: Organization = {
   city: "Bengaluru",
   district: "Bengaluru Urban",
   pincode: "560024",
+  consultancy_id: "consultancy-1",
 };
 
 function renderSection(props: Partial<Parameters<typeof ContactSection>[0]> = {}) {
@@ -89,7 +90,7 @@ describe("ContactSection — edit mode", () => {
     await user.type(emailInput, "billing@svt.in");
     await user.click(screen.getByRole("button", { name: "Update" }));
     await waitFor(() =>
-      expect(orgsApi.updateOrg).toHaveBeenCalledWith("org-1", expect.objectContaining({ email: "billing@svt.in" })),
+      expect(orgsApi.updateOrg).toHaveBeenCalledWith("consultancy-1", "org-1", expect.objectContaining({ email: "billing@svt.in" })),
     );
     await waitFor(() => expect(onEditClose).toHaveBeenCalledTimes(1));
   });

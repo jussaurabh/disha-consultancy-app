@@ -19,6 +19,7 @@ const org: Organization = {
   ifsc_code: "SBIN0001234",
   account_no: "50123456789",
   bank_address: "MG Road Branch, Bengaluru",
+  consultancy_id: "consultancy-1",
 };
 
 function renderSection(props: Partial<Parameters<typeof BankSection>[0]> = {}) {
@@ -88,7 +89,7 @@ describe("BankSection — edit mode", () => {
     const form = container.querySelector("#bank-details-form") as HTMLFormElement;
     fireEvent.submit(form);
     await waitFor(() =>
-      expect(orgsApi.updateOrg).toHaveBeenCalledWith("org-1", expect.objectContaining({ ifsc_code: "SBIN0009999" })),
+      expect(orgsApi.updateOrg).toHaveBeenCalledWith("consultancy-1", "org-1", expect.objectContaining({ ifsc_code: "SBIN0009999" })),
     );
     await waitFor(() => expect(onEditClose).toHaveBeenCalledTimes(1));
   });

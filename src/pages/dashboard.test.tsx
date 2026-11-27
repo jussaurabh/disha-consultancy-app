@@ -27,13 +27,13 @@ vi.mock("@/api/orgs", () => ({
 // Mock useAuth - the mock is created inside vi.hoisted so the hoisted
 // vi.mock factory can reference it before the module body runs
 type AuthValue = {
-  user: { email: string }
+  user: { email: string; scope_id: string }
   hasPermission: (code: string) => boolean
 }
 
 const authMock = vi.hoisted(() =>
   vi.fn((): AuthValue => ({
-    user: { email: "arjun@dishagroup.in" },
+    user: { email: "arjun@dishagroup.in", scope_id: "consultancy-1" },
     hasPermission: (code: string) =>
       code === "org:list" || code === "consultancy_user:list" || code === "role:read",
   })),
@@ -57,7 +57,7 @@ function renderPage() {
 // Set up the auth mock return value before each test
 beforeEach(() => {
   authMock.mockReturnValue({
-    user: { email: "arjun@dishagroup.in" },
+    user: { email: "arjun@dishagroup.in", scope_id: "consultancy-1" },
     hasPermission: (code: string) =>
       code === "org:list" || code === "consultancy_user:list" || code === "role:read",
   })
@@ -75,6 +75,7 @@ describe("DashboardPage", () => {
             state: "Karnataka",
             status: "active",
             created_at: "2026-11-12T00:00:00Z",
+            consultancy_id: "consultancy-1",
           },
         ],
         total: 1,
@@ -88,6 +89,7 @@ describe("DashboardPage", () => {
     expect(screen.getByText("132")).toBeInTheDocument()
     expect(screen.getByText("6")).toBeInTheDocument()
     await waitFor(() => expect(screen.getByText("Sri Venkateswara Textiles Pvt Ltd")).toBeInTheDocument())
+    expect(orgsApi.listOrgs).toHaveBeenCalledWith("consultancy-1", { limit: 5 })
   })
 
   it("falls back to a muted dot and the raw value for an unknown status", async () => {
@@ -101,6 +103,7 @@ describe("DashboardPage", () => {
             state: "Gujarat",
             status: "pending",
             created_at: "2026-10-28T00:00:00Z",
+            consultancy_id: "consultancy-1",
           },
         ],
         total: 1,
@@ -131,7 +134,7 @@ describe("DashboardPage", () => {
 
   it("hides the recent organizations section without org:list permission", () => {
     authMock.mockReturnValue({
-      user: { email: "x@y.z" },
+      user: { email: "x@y.z", scope_id: "consultancy-1" },
       hasPermission: () => false,
     })
     vi.mocked(consultancyApi.getStats).mockResolvedValue({ data: { orgs: 1, users: 1, roles: 1 } } as never)
@@ -150,6 +153,7 @@ describe("DashboardPage", () => {
             state: "Karnataka",
             status: "active",
             created_at: "2026-11-12T00:00:00Z",
+            consultancy_id: "consultancy-1",
           },
         ],
         total: 1,

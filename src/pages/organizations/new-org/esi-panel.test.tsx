@@ -34,6 +34,6 @@ describe("EsiPanel", () => {
     render(<EsiPanel />);
     await userEvent.click(screen.getByRole("radio", { name: "All components" }));
     const draft = JSON.parse(localStorage.getItem(ORG_NEW_DRAFT_KEY)!);
-    expect(draft.ESI.esi_calculated_on).toBe("all_components");
+    expect(draft.esi_calculated_on).toBe("all_components");
   });
 });

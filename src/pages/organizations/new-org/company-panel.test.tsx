@@ -32,13 +32,13 @@ describe("CompanyPanel", () => {
     render(<CompanyPanel />);
     await userEvent.type(screen.getByLabelText(/Company name/), "Acme Pvt Ltd");
     const draft = JSON.parse(localStorage.getItem(ORG_NEW_DRAFT_KEY)!);
-    expect(draft.Company.company_name).toBe("Acme Pvt Ltd");
+    expect(draft.company_name).toBe("Acme Pvt Ltd");
   });
 
   it("restores saved values from the draft on mount", () => {
     localStorage.setItem(
       ORG_NEW_DRAFT_KEY,
-      JSON.stringify({ Company: { company_name: "Acme Pvt Ltd" } }),
+      JSON.stringify({ company_name: "Acme Pvt Ltd" }),
     );
     render(<CompanyPanel />);
     expect(screen.getByLabelText(/Company name/)).toHaveValue("Acme Pvt Ltd");

@@ -22,6 +22,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FiltersBar } from "./filters-bar";
 import { EmptyState } from "@/components/ui/empty-state";
+import { useAuth } from "@/providers/use-auth";
 import {
   Plus,
   Loader2,
@@ -43,12 +44,16 @@ type TabId = (typeof TABS)[number]["id"];
 export default function OrganizationsPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const { user } = useAuth();
   const rawTab = searchParams.get("tab");
   const tab: TabId = rawTab === "employees" ? "employees" : "organizations";
 
+  const consultancyId = user?.scope_id ?? "";
+
   const { data: response, isLoading } = useQuery({
-    queryKey: ["orgs"],
-    queryFn: () => orgsApi.listOrgs().then((r) => r.data),
+    queryKey: ["orgs", consultancyId],
+    queryFn: () => orgsApi.listOrgs(consultancyId).then((r) => r.data),
+    enabled: !!consultancyId,
   });
 
   const orgs = response?.data ?? [];

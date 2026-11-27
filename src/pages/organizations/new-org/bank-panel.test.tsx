@@ -28,6 +28,6 @@ describe("BankPanel", () => {
     // Directly test persistence by typing in the IFSC code field (which is an Input)
     await userEvent.type(screen.getByLabelText(/IFSC code/), "HDFC0001234");
     const draft = JSON.parse(localStorage.getItem(ORG_NEW_DRAFT_KEY)!);
-    expect(draft.Bank.ifsc_code).toBe("HDFC0001234");
+    expect(draft.ifsc_code).toBe("HDFC0001234");
   });
 });

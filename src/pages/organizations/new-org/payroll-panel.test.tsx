@@ -43,6 +43,6 @@ describe("PayrollPanel", () => {
     render(<PayrollPanel />);
     await userEvent.click(screen.getByRole("switch", { name: "IT auto" }));
     const draft = JSON.parse(localStorage.getItem(ORG_NEW_DRAFT_KEY)!);
-    expect(draft.Payroll.it_auto).toBe(true);
+    expect(draft.it_auto).toBe(true);
   });
 });

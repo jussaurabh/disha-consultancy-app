@@ -57,6 +57,7 @@ export function BankSection({
 
   const mutation = useOrgSectionMutation({
     orgId: org._id,
+    consultancyId: org.consultancy_id,
     section: "bank",
     onEditClose,
   });

@@ -74,6 +74,7 @@ export function CompanyDetailsSection({
 
   const mutation = useOrgSectionMutation({
     orgId: org._id,
+    consultancyId: org.consultancy_id,
     section: "company",
     onEditClose,
   });
