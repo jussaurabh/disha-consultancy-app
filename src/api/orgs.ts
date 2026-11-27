@@ -15,6 +15,8 @@ export interface Organization {
   status?: "active" | "inactive";
   created_at?: string;
   updated_at?: string;
+  consultancy_id: string;
+  is_archived?: boolean;
   // Company Info additions
   est_type?: string;
   unit_cont_name?: string;
@@ -137,6 +139,12 @@ export interface UpdateOrgBody {
   esi_cal?: "gross" | "all";
 }
 
+export interface ListOrgsParams {
+  page?: number;
+  limit?: number;
+  include_archived?: boolean;
+}
+
 export interface ListOrgsResponse {
   data: Organization[];
   total: number;
@@ -146,18 +154,26 @@ export interface ListOrgsResponse {
 }
 
 export const orgsApi = {
-  createOrg: (body: CreateOrgBody) =>
-    apiClient.post<Organization>("/api/consultancy/orgs", body),
+  createOrg: (consultancyId: string, body: CreateOrgBody) =>
+    apiClient.post<Organization>("/api/orgs", body, { params: { consultancy_id: consultancyId } }),
 
-  listOrgs: (params?: { page?: number; limit?: number }) =>
-    apiClient.get<ListOrgsResponse>("/api/consultancy/orgs", { params }),
+  listOrgs: (consultancyId: string, params?: ListOrgsParams) =>
+    apiClient.get<ListOrgsResponse>("/api/orgs", {
+      params: { consultancy_id: consultancyId, ...params },
+    }),
 
-  getOrg: (id: string) =>
-    apiClient.get<Organization>(`/api/consultancy/orgs/${id}`),
+  getOrg: (consultancyId: string, id: string) =>
+    apiClient.get<Organization>(`/api/orgs/${id}`, { params: { consultancy_id: consultancyId } }),
 
-  updateOrg: (id: string, body: UpdateOrgBody) =>
-    apiClient.patch<Organization>(`/api/consultancy/orgs/${id}`, body),
+  updateOrg: (consultancyId: string, id: string, body: UpdateOrgBody) =>
+    apiClient.patch<Organization>(`/api/orgs/${id}`, body, { params: { consultancy_id: consultancyId } }),
 
-  deleteOrg: (id: string) =>
-    apiClient.delete<{ deleted: true }>(`/api/consultancy/orgs/${id}`),
+  deleteOrg: (consultancyId: string, id: string) =>
+    apiClient.delete<{ deleted: true }>(`/api/orgs/${id}`, { params: { consultancy_id: consultancyId } }),
+
+  archiveOrg: (consultancyId: string, id: string) =>
+    apiClient.patch<Organization>(`/api/orgs/${id}/archive`, {}, { params: { consultancy_id: consultancyId } }),
+
+  unarchiveOrg: (consultancyId: string, id: string) =>
+    apiClient.patch<Organization>(`/api/orgs/${id}/unarchive`, {}, { params: { consultancy_id: consultancyId } }),
 };

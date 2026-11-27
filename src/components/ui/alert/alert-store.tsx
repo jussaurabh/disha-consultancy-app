@@ -62,17 +62,19 @@ export function AlertProvider({ children }: { children: ReactNode }) {
   const registerSlot = useCallback(
     (position: AlertPosition, node: HTMLElement | null): (() => void) => {
       setSlots((prev) => {
+        const next = { ...prev }
         if (node === null) {
-          const { [position]: _removed, ...rest } = prev;
-          return rest;
+          delete next[position]
+          return next
         }
-        return { ...prev, [position]: node };
-      });
+        return { ...prev, [position]: node }
+      })
       return () => {
         setSlots((prev) => {
-          const { [position]: _removed, ...rest } = prev;
-          return rest;
-        });
+          const next = { ...prev }
+          delete next[position]
+          return next
+        })
       };
     },
     [],
