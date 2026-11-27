@@ -1,6 +1,8 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { cn } from "@/lib/utils";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { orgsApi } from "@/api/orgs";
 import { Button } from "@/components/ui/button";
@@ -31,8 +33,12 @@ import {
   Upload,
   Ellipsis,
   Settings,
+  Archive,
+  ArchiveRestore,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { toast } from "sonner";
+import { ArchiveOrgConfirmDialog } from "@/components/dialogs/archive-org-confirm-dialog";
 
 const TABS = [
   { id: "organizations", label: "All organizations" },
@@ -44,15 +50,21 @@ type TabId = (typeof TABS)[number]["id"];
 export default function OrganizationsPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { user } = useAuth();
+  const { user, hasPermission } = useAuth();
+  const queryClient = useQueryClient();
   const rawTab = searchParams.get("tab");
   const tab: TabId = rawTab === "employees" ? "employees" : "organizations";
 
   const consultancyId = user?.scope_id ?? "";
+  const [showArchived, setShowArchived] = useState(false);
+  const [archiveDialogOpen, setArchiveDialogOpen] = useState(false);
+  const [archiveDialogOrg, setArchiveDialogOrg] = useState<{ id: string; name: string; isArchiving: boolean } | null>(null);
+
+  const canArchive = hasPermission("org:archive");
 
   const { data: response, isLoading } = useQuery({
-    queryKey: ["orgs", consultancyId],
-    queryFn: () => orgsApi.listOrgs(consultancyId).then((r) => r.data),
+    queryKey: ["orgs", consultancyId, showArchived],
+    queryFn: () => orgsApi.listOrgs(consultancyId, { include_archived: showArchived }).then((r) => r.data),
     enabled: !!consultancyId,
   });
 
@@ -66,6 +78,54 @@ export default function OrganizationsPage() {
 
   const isOrganizationsTab = tab === "organizations";
   const filtersBarKey = isOrganizationsTab ? "organizations" : "employees";
+
+  const archiveOrgMutation = useMutation({
+    mutationFn: (orgId: string) => orgsApi.archiveOrg(consultancyId, orgId).then((r) => r.data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["orgs"] });
+      toast.success("Organization archived");
+    },
+    onError: (error) => {
+      toast.error(
+        (error as { response?: { data?: { message?: string } } })?.response
+          ?.data?.message ?? "Failed to archive organization",
+      );
+    },
+  });
+
+  const unarchiveOrgMutation = useMutation({
+    mutationFn: (orgId: string) => orgsApi.unarchiveOrg(consultancyId, orgId).then((r) => r.data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["orgs"] });
+      toast.success("Organization unarchived");
+    },
+    onError: (error) => {
+      toast.error(
+        (error as { response?: { data?: { message?: string } } })?.response
+          ?.data?.message ?? "Failed to unarchive organization",
+      );
+    },
+  });
+
+  const handleArchiveConfirm = async () => {
+    if (!archiveDialogOrg) return;
+    try {
+      if (archiveDialogOrg.isArchiving) {
+        await archiveOrgMutation.mutateAsync(archiveDialogOrg.id);
+      } else {
+        await unarchiveOrgMutation.mutateAsync(archiveDialogOrg.id);
+      }
+      setArchiveDialogOpen(false);
+      setArchiveDialogOrg(null);
+    } catch {
+      // Error is handled by mutation onError
+    }
+  };
+
+  const handleArchiveClick = (org: { _id: string; company_name: string; is_archived?: boolean }) => {
+    setArchiveDialogOrg({ id: org._id, name: org.company_name, isArchiving: !org.is_archived });
+    setArchiveDialogOpen(true);
+  };
 
   const uiVariationProps = isOrganizationsTab
     ? {
@@ -145,7 +205,13 @@ export default function OrganizationsPage() {
       </Tabs>
 
       <PageHeader {...uiVariationProps} />
-      <FiltersBar key={filtersBarKey} tab={tab} className="mt-6" />
+      <FiltersBar
+        key={filtersBarKey}
+        tab={tab}
+        className="mt-6"
+        showArchived={showArchived}
+        onShowArchivedChange={setShowArchived}
+      />
 
       {tab === "organizations" && (
         <div className="mx-4 mt-6 md:mx-6">
@@ -179,23 +245,34 @@ export default function OrganizationsPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {orgs.map((org, index) => (
+                  {orgs.map((org) => (
                     <TableRow
-                      key={index}
-                      className="cursor-pointer"
+                      key={org._id}
+                      className={cn(
+                        "cursor-pointer",
+                        org.is_archived && "opacity-50"
+                      )}
                       onClick={() => navigate(`/organizations/${org._id}`)}
                     >
                       <TableCell className="font-medium">
                         <Link
                           to={`/organizations/${org._id}`}
-                          className="text-foreground hover:underline"
+                          className={cn(
+                            "text-foreground hover:underline",
+                            org.is_archived && "line-through"
+                          )}
                         >
                           {org.company_name}
                         </Link>
                       </TableCell>
                       <TableCell>{org.state}</TableCell>
                       <TableCell>
-                        {org.status === "active" ? (
+                        {org.is_archived ? (
+                          <Badge variant="secondary" shape="tag">
+                            <Archive className="mr-1.5 size-3" />
+                            Archived
+                          </Badge>
+                        ) : org.status === "active" ? (
                           <Badge dot shape="tag">
                             Active
                           </Badge>
@@ -226,6 +303,24 @@ export default function OrganizationsPage() {
                                 Settings
                               </Link>
                             </DropdownMenuItem>
+                            {canArchive && !org.is_archived && (
+                              <DropdownMenuItem
+                                onClick={() => handleArchiveClick(org)}
+                              >
+                                <Archive className="mr-2 h-4 w-4" />
+                                Archive
+                              </DropdownMenuItem>
+                            )}
+                            {canArchive && org.is_archived && (
+                              <DropdownMenuItem
+                                onClick={() => {
+                                  unarchiveOrgMutation.mutate(org._id);
+                                }}
+                              >
+                                <ArchiveRestore className="mr-2 h-4 w-4" />
+                                Unarchive
+                              </DropdownMenuItem>
+                            )}
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </TableCell>
@@ -253,6 +348,17 @@ export default function OrganizationsPage() {
           />
         </div>
       )}
+
+      <ArchiveOrgConfirmDialog
+        open={archiveDialogOpen}
+        orgName={archiveDialogOrg?.name ?? ""}
+        isArchiving={archiveDialogOrg?.isArchiving ?? true}
+        onConfirm={handleArchiveConfirm}
+        onCancel={() => {
+          setArchiveDialogOpen(false);
+          setArchiveDialogOrg(null);
+        }}
+      />
     </div>
   );
 }

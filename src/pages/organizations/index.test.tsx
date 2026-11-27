@@ -89,7 +89,7 @@ describe("OrganizationsPage", () => {
     expect(screen.getByText("Sri Venkateswara Textiles")).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: /all organizations/i })).toHaveAttribute("data-state", "active");
     expect(screen.getByTestId("location")).toHaveTextContent("/organizations");
-    expect(listOrgsMock).toHaveBeenCalledWith("consultancy-1");
+    expect(listOrgsMock).toHaveBeenCalledWith("consultancy-1", { include_archived: false });
   });
 
   it("clicking Employees updates the URL and swaps the variant", async () => {

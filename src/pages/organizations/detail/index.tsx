@@ -5,8 +5,8 @@ import {
   useSearchParams,
   useNavigate,
 } from "react-router-dom";
-import { useQuery, useMutation } from "@tanstack/react-query";
-import { Building2, Pencil, Ellipsis } from "lucide-react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Building2, Archive } from "lucide-react";
 import { toast } from "sonner";
 import { orgsApi } from "@/api/orgs";
 import { usersApi } from "@/api/users";
@@ -15,12 +15,6 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SecondaryHeader } from "@/components/ui/secondary-header";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown";
 import {
   Dialog,
   DialogClose,
@@ -40,17 +34,20 @@ import { SettingsSection } from "./settings-section";
 import OrgUsersSection from "./users-section";
 import { StatsRail } from "./detail-shared";
 import { SECTIONS, type SectionId } from "./sections";
+import { Badge } from "@/components/ui/badge";
 
 // --- Main page ---
 
 export default function OrganizationDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { user, hasPermission } = useAuth();
+  const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
   const [isEditing, setIsEditing] = useState(false);
 
   const canEdit = hasPermission("org:update");
   const canDelete = hasPermission("org:delete");
+  const canArchive = hasPermission("org:archive");
   const canListUsers = hasPermission("org_user:list");
   const consultancyId = user?.scope_id ?? "";
 
@@ -88,6 +85,36 @@ export default function OrganizationDetailPage() {
       toast.error(
         (error as { response?: { data?: { message?: string } } })?.response
           ?.data?.message ?? "Failed to delete organization",
+      );
+    },
+  });
+
+  const archiveOrgMutation = useMutation({
+    mutationFn: () => orgsApi.archiveOrg(consultancyId, id!).then((r) => r.data),
+    onSuccess: (updated) => {
+      queryClient.setQueryData(["org", consultancyId, id], updated);
+      queryClient.invalidateQueries({ queryKey: ["orgs"] });
+      toast.success("Organization archived");
+    },
+    onError: (error) => {
+      toast.error(
+        (error as { response?: { data?: { message?: string } } })?.response
+          ?.data?.message ?? "Failed to archive organization",
+      );
+    },
+  });
+
+  const unarchiveOrgMutation = useMutation({
+    mutationFn: () => orgsApi.unarchiveOrg(consultancyId, id!).then((r) => r.data),
+    onSuccess: (updated) => {
+      queryClient.setQueryData(["org", consultancyId, id], updated);
+      queryClient.invalidateQueries({ queryKey: ["orgs"] });
+      toast.success("Organization unarchived");
+    },
+    onError: (error) => {
+      toast.error(
+        (error as { response?: { data?: { message?: string } } })?.response
+          ?.data?.message ?? "Failed to unarchive organization",
       );
     },
   });
@@ -146,7 +173,7 @@ export default function OrganizationDetailPage() {
   if (!org) return null;
 
   const visibleSections = [
-    ...SECTIONS.filter((section) => section.id !== "settings" || canDelete),
+    ...SECTIONS.filter((section) => section.id !== "settings" || canDelete || canArchive),
   ].filter((section) => section.id !== "users" || canListUsers);
   const SECTION_IDS = visibleSections.map((section) => section.id);
   const rawTab = searchParams.get("tab");
@@ -178,6 +205,12 @@ export default function OrganizationDetailPage() {
             name={org.company_name}
             badge={statusBadge}
           />
+          {org.is_archived && (
+            <Badge variant="secondary" className="ml-2">
+              <Archive className="mr-1.5 size-3" />
+              Archived
+            </Badge>
+          )}
         </SecondaryHeader>
 
         {/* Section tabs */}
@@ -271,7 +304,11 @@ export default function OrganizationDetailPage() {
             <SettingsSection
               org={org}
               canDelete={canDelete}
+              canArchive={canArchive}
+              isArchived={!!org.is_archived}
               onDelete={() => setDeleteOpen(true)}
+              onArchive={() => archiveOrgMutation.mutate()}
+              onUnarchive={() => unarchiveOrgMutation.mutate()}
             />
           </div>
         )}

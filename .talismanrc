@@ -48,7 +48,7 @@ fileignoreconfig:
 - filename: src/pages/dashboard.tsx
   checksum: 2b2377f0ea7829028b9341515000bf93bcd3e3c06c713819aeedbefa62ab4b30
 - filename: src/pages/organizations/index.tsx
-  checksum: 5ab8899f1bb9115c4aee91a4ca6257c491d502a01802ebaa07d705c43612fdf9
+  checksum: ab815a7c158b287209462c42108b0121fccd0955f75a58a55a402efe67d492d8
 - filename: src/pages/organizations/detail/index.tsx
-  checksum: fec5d675fc49338354053ae6c0601e0ee5cf59365fc09002d90fee02d85ab97c
+  checksum: fb94e30b34fdafe234b4f6ae95e45409872577546466cc97d471c22b3eab7e59
 version: "1.0"

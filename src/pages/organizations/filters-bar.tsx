@@ -3,16 +3,20 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { Search, ChevronDown } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 
 export type FiltersBarTab = "organizations" | "employees";
 
 export interface FiltersBarProps {
   tab: FiltersBarTab;
   className?: string;
+  showArchived?: boolean;
+  onShowArchivedChange?: (value: boolean) => void;
 }
 
 export function FiltersBar(props: FiltersBarProps): React.JSX.Element {
-  const { tab, className } = props;
+  const { tab, className, showArchived, onShowArchivedChange } = props;
   const [query, setQuery] = useState("");
 
   const handleClear = () => {
@@ -73,6 +77,16 @@ export function FiltersBar(props: FiltersBarProps): React.JSX.Element {
         </div>
       ))}
       <div className="flex-1" />
+      {isOrganizations && onShowArchivedChange && (
+        <Label className="flex items-center gap-2 text-[13px] leading-4 font-medium text-ink cursor-pointer">
+          <Switch
+            checked={showArchived}
+            onCheckedChange={onShowArchivedChange}
+            data-slot="filters-bar-archived-switch"
+          />
+          Show archived
+        </Label>
+      )}
       <button
         data-slot="filters-bar-clear"
         type="button"

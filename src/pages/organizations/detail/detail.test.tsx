@@ -105,8 +105,8 @@ describe("OrganizationDetailPage — context strip", () => {
     expect(screen.getByTestId("location")).toHaveTextContent("/organizations");
   });
 
-  it("hides the Settings tab without the org:delete permission", async () => {
-    authMock.hasPermission.mockImplementation((code: string) => code !== "org:delete");
+  it("hides the Settings tab without org:delete or org:archive permission", async () => {
+    authMock.hasPermission.mockImplementation((code: string) => code !== "org:delete" && code !== "org:archive");
     renderDetailPage();
     await screen.findByTestId("detail-context-strip");
     // Settings tab should not be rendered
