@@ -45,4 +45,35 @@ describe("PayrollPanel", () => {
     const draft = JSON.parse(localStorage.getItem(ORG_NEW_DRAFT_KEY)!);
     expect(draft.it_auto).toBe(true);
   });
+
+  it("persists Bonus % typed 8.33 as the number 8.33", async () => {
+    render(<PayrollPanel />);
+    await userEvent.type(screen.getByLabelText("Bonus %"), "8.33");
+    const draft = JSON.parse(localStorage.getItem(ORG_NEW_DRAFT_KEY)!);
+    expect(draft.bonus_percent).toBe(8.33);
+    expect(typeof draft.bonus_percent).toBe("number");
+  });
+
+  it("persists clearing Bonus % as an empty string, not NaN", async () => {
+    render(<PayrollPanel />);
+    const bonus = screen.getByLabelText("Bonus %");
+    await userEvent.type(bonus, "8.33");
+    await userEvent.type(bonus, "{backspace}{backspace}{backspace}{backspace}");
+    const draft = JSON.parse(localStorage.getItem(ORG_NEW_DRAFT_KEY)!);
+    expect(draft.bonus_percent).toBe("");
+  });
+
+  it("persists PAN typed aact1234a as AACT1234A", async () => {
+    render(<PayrollPanel />);
+    await userEvent.type(screen.getByLabelText(/PAN number/), "aact1234a");
+    const draft = JSON.parse(localStorage.getItem(ORG_NEW_DRAFT_KEY)!);
+    expect(draft.pan_number).toBe("AACT1234A");
+  });
+
+  it("persists TAN typed blrm12345c as BLRM12345C", async () => {
+    render(<PayrollPanel />);
+    await userEvent.type(screen.getByLabelText("TAN number"), "blrm12345c");
+    const draft = JSON.parse(localStorage.getItem(ORG_NEW_DRAFT_KEY)!);
+    expect(draft.tan_number).toBe("BLRM12345C");
+  });
 });

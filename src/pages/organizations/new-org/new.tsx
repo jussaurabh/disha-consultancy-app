@@ -24,7 +24,12 @@ import { BankPanel, BANK_DEFAULTS } from "./bank-panel";
 import { PayrollPanel, PAYROLL_DEFAULTS } from "./payroll-panel";
 import { PfPanel, PF_DEFAULTS } from "./pf-panel";
 import { EsiPanel, ESI_DEFAULTS } from "./esi-panel";
-import { readDraft, clearDraft, isDraftDirty } from "@/lib/org-new-draft";
+import {
+  readDraft,
+  clearDraft,
+  isDraftDirty,
+  type DraftValue,
+} from "@/lib/org-new-draft";
 
 const PANEL_COMPONENTS: Record<StepKey, ComponentType> = {
   Company: CompanyPanel,
@@ -35,7 +40,7 @@ const PANEL_COMPONENTS: Record<StepKey, ComponentType> = {
   ESI: EsiPanel,
 };
 
-const DEFAULTS_BY_STEP: Record<StepKey, Record<string, string | boolean>> = {
+const DEFAULTS_BY_STEP: Record<StepKey, Record<string, DraftValue>> = {
   Company: COMPANY_DEFAULTS,
   Contact: CONTACT_DEFAULTS,
   Bank: BANK_DEFAULTS,

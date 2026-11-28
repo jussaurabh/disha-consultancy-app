@@ -36,11 +36,11 @@ export type PayrollValues = {
   pay_scale_on: string;
   leave_method: string;
   leave_calculated_on: string;
-  min_wage_limit: string;
-  bonus_percent: string;
-  bonus_limit: string;
+  min_wage_limit: number | "";
+  bonus_percent: number | "";
+  bonus_limit: number | "";
   ot_on: string;
-  ot_ratio: string;
+  ot_ratio: number | "";
   esi_on_ot: boolean;
 };
 
@@ -122,7 +122,13 @@ export function PayrollPanel() {
                     PAN number <span className="text-copper">*</span>
                   </FormLabel>
                   <FormControl>
-                    <Input placeholder="AACCT1234A" {...field} />
+                    <Input
+                      placeholder="AACCT1234A"
+                      {...field}
+                      onChange={(e) =>
+                        field.onChange(e.target.value.toUpperCase())
+                      }
+                    />
                   </FormControl>
                 </FormItem>
               )}
@@ -134,7 +140,13 @@ export function PayrollPanel() {
                 <FormItem>
                   <FormLabel>TAN number</FormLabel>
                   <FormControl>
-                    <Input placeholder="BLRM12345C" {...field} />
+                    <Input
+                      placeholder="BLRM12345C"
+                      {...field}
+                      onChange={(e) =>
+                        field.onChange(e.target.value.toUpperCase())
+                      }
+                    />
                   </FormControl>
                 </FormItem>
               )}
@@ -262,7 +274,16 @@ export function PayrollPanel() {
                 <FormItem>
                   <FormLabel>Min. wage limit</FormLabel>
                   <FormControl>
-                    <Input placeholder="15000" {...field} />
+                    <Input
+                      type="number"
+                      placeholder="15000"
+                      {...field}
+                      onChange={(e) =>
+                        field.onChange(
+                          e.target.value === "" ? "" : e.target.valueAsNumber,
+                        )
+                      }
+                    />
                   </FormControl>
                 </FormItem>
               )}
@@ -274,7 +295,16 @@ export function PayrollPanel() {
                 <FormItem>
                   <FormLabel>Bonus %</FormLabel>
                   <FormControl>
-                    <Input placeholder="8.33" {...field} />
+                    <Input
+                      type="number"
+                      placeholder="8.33"
+                      {...field}
+                      onChange={(e) =>
+                        field.onChange(
+                          e.target.value === "" ? "" : e.target.valueAsNumber,
+                        )
+                      }
+                    />
                   </FormControl>
                 </FormItem>
               )}
@@ -286,7 +316,16 @@ export function PayrollPanel() {
                 <FormItem>
                   <FormLabel>Bonus limit</FormLabel>
                   <FormControl>
-                    <Input placeholder="21000" {...field} />
+                    <Input
+                      type="number"
+                      placeholder="21000"
+                      {...field}
+                      onChange={(e) =>
+                        field.onChange(
+                          e.target.value === "" ? "" : e.target.valueAsNumber,
+                        )
+                      }
+                    />
                   </FormControl>
                 </FormItem>
               )}
@@ -328,7 +367,16 @@ export function PayrollPanel() {
                 <FormItem>
                   <FormLabel>OT ratio</FormLabel>
                   <FormControl>
-                    <Input placeholder="2" {...field} />
+                    <Input
+                      type="number"
+                      placeholder="2"
+                      {...field}
+                      onChange={(e) =>
+                        field.onChange(
+                          e.target.value === "" ? "" : e.target.valueAsNumber,
+                        )
+                      }
+                    />
                   </FormControl>
                   <FormDescription>
                     Multiplier applied to the OT wage base.
