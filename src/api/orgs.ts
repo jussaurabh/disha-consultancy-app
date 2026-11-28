@@ -7,7 +7,7 @@ export interface Organization {
   state: string;
   address?: string;
   email?: string;
-  phone_no?: string;
+  phone_number?: string;
   branch_location?: string;
   city?: string;
   district?: string;
@@ -19,24 +19,24 @@ export interface Organization {
   is_archived?: boolean;
   // Company Info additions
   est_type?: string;
-  unit_cont_name?: string;
+  unit_contractor_name?: string;
   company_view?: string;
   rule_type?: string;
   // Bank
   bank_name?: string;
   ifsc_code?: string;
-  account_no?: string;
+  account_number?: string;
   bank_address?: string;
   // Payroll & Leave
-  pan_no?: string;
-  tan_no?: string;
+  pan_number?: string;
+  tan_number?: string;
   pt_number?: string;
   pt_as_per_employee_state?: boolean;
   professional_tax?: boolean;
   it_auto?: boolean;
   pay_scale_on?: string;
   leave_method?: string;
-  leave_cal_on?: string;
+  leave_calculated_on?: string;
   min_wage_limit?: number;
   bonus_percent?: number;
   bonus_limit?: number;
@@ -44,99 +44,96 @@ export interface Organization {
   ot_ratio?: number;
   esi_on_ot?: boolean;
   // PF
-  pf_no?: string;
+  pf_number?: string;
   pf_start_date?: string;
   pf_limit?: number;
-  pf_ext_code?: string;
-  pf_diff_epf?: number;
-  pf_ac10?: number;
-  pf_ac2?: number;
-  pf_ac2_min?: number;
-  pf_ac21?: number;
-  pf_ac21_min?: number;
-  pf_ac22?: number;
-  pf_ac22_min?: number;
+  extension_code?: string;
+  diff_epf?: number;
+  pension_ac10?: number;
+  ac2?: number;
+  ac2_min?: number;
+  ac21?: number;
+  ac21_min?: number;
+  ac22?: number;
+  ac22_min?: number;
   pf_group?: string;
-  pf_cmp_gr?: string;
+  pf_company_group?: string;
   pf_office?: string;
-  pf_cal?: "basic" | "allowance";
+  pf_calculated_on?: "basic" | "allowance";
   // ESI
-  esi_no?: string;
+  esi_number?: string;
   esi_start_date?: string;
   esi_limit?: number;
-  esi_comp_gr?: string;
-  esi_employee_percent?: number;
-  esi_employer_percent?: number;
-  esi_local_office?: string;
-  esi_cal?: "gross" | "all";
+  esi_company_group?: string;
+  employee_percent?: number;
+  employer_percent?: number;
+  local_office?: string;
+  esi_calculated_on?: "gross" | "all_components";
 }
 
 export interface CreateOrgBody {
   company_name: string;
-  /** CNO is auto-generated server-side and should be omitted on create. */
-  cno?: string;
   state: string;
 }
 
 export interface UpdateOrgBody {
   company_name?: string;
-  cno?: string;
   state?: string;
   address?: string;
   email?: string;
-  phone_no?: string;
+  phone_number?: string;
   branch_location?: string;
   city?: string;
   district?: string;
   pincode?: string;
   status?: "active" | "inactive";
   est_type?: string;
-  unit_cont_name?: string;
+  unit_contractor_name?: string;
   company_view?: string;
   rule_type?: string;
   bank_name?: string;
   ifsc_code?: string;
-  account_no?: string;
+  account_number?: string;
   bank_address?: string;
-  pan_no?: string;
-  tan_no?: string;
+  pan_number?: string;
+  tan_number?: string;
   pt_number?: string;
   pt_as_per_employee_state?: boolean;
   professional_tax?: boolean;
   it_auto?: boolean;
   pay_scale_on?: string;
   leave_method?: string;
-  leave_cal_on?: string;
+  leave_calculated_on?: string;
   min_wage_limit?: number;
   bonus_percent?: number;
   bonus_limit?: number;
   ot_on?: string;
   ot_ratio?: number;
   esi_on_ot?: boolean;
-  pf_no?: string;
+  pf_number?: string;
   pf_start_date?: string;
   pf_limit?: number;
-  pf_ext_code?: string;
-  pf_diff_epf?: number;
-  pf_ac10?: number;
-  pf_ac2?: number;
-  pf_ac2_min?: number;
-  pf_ac21?: number;
-  pf_ac21_min?: number;
-  pf_ac22?: number;
-  pf_ac22_min?: number;
+  extension_code?: string;
+  diff_epf?: number;
+  pension_ac10?: number;
+  ac2?: number;
+  ac2_min?: number;
+  ac21?: number;
+  ac21_min?: number;
+  ac22?: number;
+  ac22_min?: number;
   pf_group?: string;
-  pf_cmp_gr?: string;
+  pf_company_group?: string;
   pf_office?: string;
-  pf_cal?: "basic" | "allowance";
-  esi_no?: string;
+  pf_calculated_on?: "basic" | "allowance";
+  esi_number?: string;
   esi_start_date?: string;
   esi_limit?: number;
-  esi_comp_gr?: string;
-  esi_employee_percent?: number;
-  esi_employer_percent?: number;
-  esi_local_office?: string;
-  esi_cal?: "gross" | "all";
+  esi_company_group?: string;
+  employee_percent?: number;
+  employer_percent?: number;
+  local_office?: string;
+  esi_calculated_on?: "gross" | "all_components";
 }
 
 export interface ListOrgsParams {
