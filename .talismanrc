@@ -59,4 +59,6 @@ fileignoreconfig:
   checksum: b7f9c5fdb033f7e15d86d5b22bd7573aed68f8a1c8a770e3325d03d94e08ecc3
 - filename: src/api/banks/use-banks-query.ts
   checksum: 2bcff107651b68fc7bb3b6820e94fe79a370e2d16f51d6b42ffb463f2aa3af47
+- filename: src/pages/organizations/new-org/esi-panel.test.tsx
+  checksum: 2627a3d06810ff5b2b352eeba349e6c17d361d85604e3a251df344ba5e7e2fbe
 version: "1.0"
