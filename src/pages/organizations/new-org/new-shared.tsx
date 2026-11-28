@@ -9,7 +9,7 @@ const STEPS = [
     short: "Company",
     title: "Company details",
     description: "Basic registration information for the organization.",
-    subtitle: "Registration basics · 8 fields",
+    subtitle: "Registration basics · 7 fields",
   },
   {
     key: "Contact",
