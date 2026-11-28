@@ -1,6 +1,6 @@
 import { Clock } from "lucide-react";
 import { useEffect } from "react";
-import { useForm, type UseFormReturn, type FieldValues } from "react-hook-form";
+import { type UseFormReturn, type FieldValues } from "react-hook-form";
 import { saveStepDraft } from "@/lib/org-new-draft";
 
 const STEPS = [
@@ -36,14 +36,16 @@ const STEPS = [
     key: "PF",
     short: "PF",
     title: "Provident Fund",
-    description: "PF registration, statutory limits, and contribution accounts.",
+    description:
+      "PF registration, statutory limits, and contribution accounts.",
     subtitle: "Provident fund · 16 fields",
   },
   {
     key: "ESI",
     short: "ESI",
     title: "Employee State Insurance",
-    description: "ESI registration, contribution rates, and calculation method.",
+    description:
+      "ESI registration, contribution rates, and calculation method.",
     subtitle: "State insurance · 8 fields",
   },
 ] as const;

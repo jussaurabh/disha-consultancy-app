@@ -10,6 +10,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioOption } from "@/components/ui/radio-group";
 import { FormPanel } from "@/components/ui/form-panel";
+import { DatePickerSegmented } from "@/components/ui/date-picker";
 import { loadStepDraft } from "@/lib/org-new-draft";
 import { usePersistStep, STEPS, panelHeaderProps } from "./new-shared";
 
@@ -91,7 +92,16 @@ export function PfPanel() {
                 <FormItem>
                   <FormLabel>PF start date</FormLabel>
                   <FormControl>
-                    <Input type="date" {...field} />
+                    <DatePickerSegmented
+                      label="PF start date"
+                      className="w-full"
+                      today={new Date().toISOString().split("T")[0]}
+                      defaultMonth={new Date().toISOString().slice(0, 7)}
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      hint="DD/MM/YYYY"
+                      align="start"
+                    />
                   </FormControl>
                 </FormItem>
               )}

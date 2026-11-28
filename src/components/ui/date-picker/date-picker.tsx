@@ -190,6 +190,12 @@ type DatePickerSegmentedProps = Omit<
   label?: string
   /** Calendars shown in the popup, side by side. */
   months?: number
+  /** Element to anchor the calendar popup to (HTMLElement or virtual anchor). */
+  anchor?: HTMLElement | { getBoundingClientRect: () => { x: number; y: number; width: number; height: number } } | { x: number; y: number } | null
+  /** Alignment of the popup relative to the anchor. */
+  align?: "start" | "center" | "end"
+  /** Hint text shown below the field (e.g., format description). */
+  hint?: string
 }
 
 /**
@@ -214,6 +220,9 @@ function DatePickerSegmented({
   locale,
   disabled,
   readOnly,
+  anchor,
+  align = "start",
+  hint,
   ...props
 }: DatePickerSegmentedProps) {
   const controlled = value !== undefined
@@ -227,10 +236,18 @@ function DatePickerSegmented({
     date ? date.slice(0, 7) : undefined,
   )
 
+  // Use a callback ref pattern like the Range story - store the anchor element in state
+  const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null)
+  const anchorRef = anchor ?? anchorEl
+
   const change = (next: DatePickerValue, details: DatePickerValueDetails) => {
     if (!controlled) setInternal(next)
     if (typeof next === "string") setMonth(next.slice(0, 7))
     onValueChange?.(next, details)
+  }
+
+  const setFieldRef = (el: HTMLElement | null) => {
+    if (!anchor) setAnchorEl(el)
   }
 
   return (
@@ -246,7 +263,11 @@ function DatePickerSegmented({
       className={cn(className)}
       {...props}
     >
-      <div data-slot="date-picker-field" className="flex items-center gap-1">
+      <div
+        ref={setFieldRef}
+        data-slot="date-picker-field"
+        className="flex items-center gap-1"
+      >
         <DateInput
           className="flex-1"
           aria-label={label}
@@ -264,7 +285,12 @@ function DatePickerSegmented({
         />
         <DatePickerTrigger />
       </div>
-      <DatePickerContent>
+      {hint && (
+        <DatePickerHint className="mt-1.5">
+          {hint}
+        </DatePickerHint>
+      )}
+      <DatePickerContent anchor={anchorRef} align={align} side="bottom" sideOffset={4}>
         <CalendarDefault months={months} />
       </DatePickerContent>
     </DatePickerPrimitive>
