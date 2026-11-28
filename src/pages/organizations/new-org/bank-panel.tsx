@@ -18,7 +18,7 @@ import {
 import { FormPanel } from "@/components/ui/form-panel";
 import { InfoNote } from "@/components/ui/info-note";
 import { loadStepDraft } from "@/lib/org-new-draft";
-import { BANK_NAME_OPTIONS } from "@/lib/org-options";
+import { useBanksQuery } from "@/api/banks/use-banks-query";
 import { usePersistStep, STEPS, panelHeaderProps } from "./new-shared";
 
 export type BankValues = {
@@ -43,6 +43,9 @@ export function BankPanel() {
   });
   usePersistStep(STEPS[stepIndex].key, form);
 
+  const { data: banks, isLoading, isError } = useBanksQuery();
+  const bankNameOptions = (banks ?? []).map((bank) => bank.name);
+
   return (
     <FormPanel
       {...panelHeaderProps(STEPS[stepIndex], stepIndex)}
@@ -56,17 +59,15 @@ export function BankPanel() {
               name="bank_name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>
-                    Bank name <span className="text-copper">*</span>
-                  </FormLabel>
+                  <FormLabel>Bank name</FormLabel>
                   <Select value={field.value} onValueChange={field.onChange}>
                     <FormControl>
-                      <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Select bank" />
+                      <SelectTrigger className="w-full" disabled={isLoading || isError}>
+                        <SelectValue placeholder={isLoading ? "Loading banks…" : "Select bank"} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {BANK_NAME_OPTIONS.map((option) => (
+                      {bankNameOptions.map((option) => (
                         <SelectItem key={option} value={option}>
                           {option}
                         </SelectItem>
@@ -81,9 +82,7 @@ export function BankPanel() {
               name="ifsc_code"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>
-                    IFSC code <span className="text-copper">*</span>
-                  </FormLabel>
+                  <FormLabel>IFSC code</FormLabel>
                   <FormControl>
                     <Input placeholder="SBIN0001234" {...field} />
                   </FormControl>
@@ -97,9 +96,7 @@ export function BankPanel() {
             name="account_number"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>
-                  Account number <span className="text-copper">*</span>
-                </FormLabel>
+                <FormLabel>Account number</FormLabel>
                 <FormControl>
                   <Input placeholder="50123456789" {...field} />
                 </FormControl>

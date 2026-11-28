@@ -6,6 +6,19 @@ import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { ORG_NEW_DRAFT_KEY } from "@/lib/org-new-draft";
 import NewOrganizationPage from "./new";
 
+// BankPanel consumes useBanksQuery; this suite has no QueryClientProvider.
+vi.mock("@/api/banks/use-banks-query", () => ({
+  useBanksQuery: () => ({
+    data: [
+      { _id: "1", name: "State Bank of India" },
+      { _id: "2", name: "HDFC Bank" },
+    ],
+    isLoading: false,
+    isError: false,
+    error: null,
+  }),
+}));
+
 afterEach(() => {
   cleanup();
   localStorage.removeItem(ORG_NEW_DRAFT_KEY);
