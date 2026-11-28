@@ -11,11 +11,10 @@ afterEach(() => {
 });
 
 describe("CompanyPanel", () => {
-  it("renders all eight fields and the state as a searchable select", () => {
+  it("renders all seven fields and the state as a searchable select", () => {
     render(<CompanyPanel />);
     for (const label of [
       "Company name",
-      "CNO",
       "State",
       "Status",
       "Establishment type",
@@ -33,6 +32,7 @@ describe("CompanyPanel", () => {
     await userEvent.type(screen.getByLabelText(/Company name/), "Acme Pvt Ltd");
     const draft = JSON.parse(localStorage.getItem(ORG_NEW_DRAFT_KEY)!);
     expect(draft.company_name).toBe("Acme Pvt Ltd");
+    expect(draft.cno).toBeUndefined();
   });
 
   it("restores saved values from the draft on mount", () => {

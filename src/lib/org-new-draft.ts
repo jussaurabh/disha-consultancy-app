@@ -5,11 +5,10 @@ export type DraftValue = string | number | boolean;
 // Flat object with all fields across all steps
 export type OrgNewDraft = Record<string, DraftValue>;
 
-// All field names across all 6 steps (58 fields total)
+// All field names across all 6 steps (57 fields total)
 export const ALL_DRAFT_FIELDS = [
-  // Company (8)
+  // Company (7)
   "company_name",
-  "cno",
   "state",
   "status",
   "est_type",
@@ -138,7 +137,6 @@ function getStepKeys(step: string): string[] {
     case "Company":
       return [
         "company_name",
-        "cno",
         "state",
         "status",
         "est_type",

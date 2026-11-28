@@ -29,24 +29,24 @@ import { usePersistStep, STEPS, panelHeaderProps } from "./new-shared";
 
 export type CompanyDetailsValues = {
   company_name: string;
-  cno: string;
   state: string;
   status: "active" | "inactive";
-  est_type: string;
-  company_view: string;
-  rule_type: string;
-  unit_cont_name: string;
+  est_type: (typeof EST_TYPE_OPTIONS)[number];
+  company_view: (typeof COMPANY_VIEW_OPTIONS)[number];
+  rule_type: (typeof RULE_TYPE_OPTIONS)[number];
+  unit_contractor_name: string;
 };
 
 export const COMPANY_DEFAULTS: CompanyDetailsValues = {
   company_name: "",
-  cno: "",
   state: "",
   status: "active",
-  est_type: "",
-  company_view: "",
-  rule_type: "",
-  unit_cont_name: "",
+  // Empty string means "nothing selected yet" — cast keeps the tightened
+  // option-derived unions while defaults stay blank before user input.
+  est_type: "" as CompanyDetailsValues["est_type"],
+  company_view: "" as CompanyDetailsValues["company_view"],
+  rule_type: "" as CompanyDetailsValues["rule_type"],
+  unit_contractor_name: "",
 };
 
 const STATUS_OPTIONS = ["active", "inactive"] as const;
@@ -85,21 +85,6 @@ export function CompanyPanel() {
           />
 
           <div className="grid gap-5 md:grid-cols-3">
-            <FormField
-              control={form.control}
-              name="cno"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>
-                    CNO <span className="text-copper">*</span>
-                  </FormLabel>
-                  <FormControl>
-                    <Input placeholder="CNO-2026-0001" {...field} />
-                  </FormControl>
-                </FormItem>
-              )}
-            />
-
             <FormField
               control={form.control}
               name="state"
@@ -233,7 +218,7 @@ export function CompanyPanel() {
 
           <FormField
             control={form.control}
-            name="unit_cont_name"
+            name="unit_contractor_name"
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Unit / Contractor name</FormLabel>
