@@ -72,8 +72,66 @@ export interface Organization {
 }
 
 export interface CreateOrgBody {
+  // Required (5)
   company_name: string;
   state: string;
+  pan_number: string;
+  pf_number: string;
+  esi_number: string;
+
+  // Optional (52)
+  address?: string;
+  email?: string;
+  phone_number?: string;
+  branch_location?: string;
+  city?: string;
+  district?: string;
+  pincode?: string;
+  status?: "active" | "inactive";
+  est_type?: string;
+  unit_contractor_name?: string;
+  company_view?: string;
+  rule_type?: string;
+  bank_name?: string;
+  ifsc_code?: string;
+  account_number?: string;
+  bank_address?: string;
+  tan_number?: string;
+  pt_number?: string;
+  pt_as_per_employee_state?: boolean;
+  professional_tax?: boolean;
+  it_auto?: boolean;
+  pay_scale_on?: string;
+  leave_method?: string;
+  leave_calculated_on?: string;
+  min_wage_limit?: number;
+  bonus_percent?: number;
+  bonus_limit?: number;
+  ot_on?: string;
+  ot_ratio?: number;
+  esi_on_ot?: boolean;
+  pf_start_date?: string;
+  pf_limit?: number;
+  extension_code?: string;
+  diff_epf?: number;
+  pension_ac10?: number;
+  ac2?: number;
+  ac2_min?: number;
+  ac21?: number;
+  ac21_min?: number;
+  ac22?: number;
+  ac22_min?: number;
+  pf_group?: string;
+  pf_company_group?: string;
+  pf_office?: string;
+  pf_calculated_on?: "basic" | "allowance";
+  esi_start_date?: string;
+  esi_limit?: number;
+  esi_company_group?: string;
+  employee_percent?: number;
+  employer_percent?: number;
+  local_office?: string;
+  esi_calculated_on?: "gross" | "all_components";
 }
 
 export interface UpdateOrgBody {

@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useBlocker } from "react-router-dom";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ComponentType } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { SecondaryHeader } from "@/components/ui/secondary-header";
@@ -17,6 +18,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+
 import { STEPS, type StepKey } from "./new-shared";
 import { CompanyPanel, COMPANY_DEFAULTS } from "./company-panel";
 import { ContactPanel, CONTACT_DEFAULTS } from "./contact-panel";
@@ -30,6 +32,10 @@ import {
   isDraftDirty,
   type DraftValue,
 } from "@/lib/org-new-draft";
+import { buildSubmitPayload } from "@/lib/org-submit";
+import { orgsApi } from "@/api/orgs";
+import { useAuth } from "@/providers/use-auth";
+import { useAlert } from "@/components/ui/alert/use-alert";
 
 const PANEL_COMPONENTS: Record<StepKey, ComponentType> = {
   Company: CompanyPanel,
@@ -51,7 +57,19 @@ const DEFAULTS_BY_STEP: Record<StepKey, Record<string, DraftValue>> = {
 
 export default function NewOrganizationPage() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
+  const alert = useAlert();
   const [current, setCurrent] = useState(0);
+  const [stepErrors, setStepErrors] = useState<Record<StepKey, boolean>>({
+    Company: false,
+    Contact: false,
+    Bank: false,
+    Payroll: false,
+    PF: false,
+    ESI: false,
+  });
+  const consultancyId = user?.scope_id ?? "";
   const step = STEPS[current];
   const isLast = current === STEPS.length - 1;
   const filledSegments = Math.min(current + 1, STEPS.length - 1);
@@ -62,9 +80,50 @@ export default function NewOrganizationPage() {
     setCurrent(Math.max(0, Math.min(STEPS.length - 1, index)));
   const advance = () => goToStep(current + 1);
 
+  const createOrgMutation = useMutation({
+    mutationFn: (body: ReturnType<typeof buildSubmitPayload>) =>
+      orgsApi.createOrg(consultancyId, body).then((r) => r.data),
+    onSuccess: () => {
+      clearDraft();
+      queryClient.invalidateQueries({ queryKey: ["orgs", consultancyId] });
+      alert.success("Organization created successfully");
+      navigate("/organizations");
+    },
+    onError: (error: unknown) => {
+      const message = (error as { response?: { data?: { message?: string } } })?.response?.data?.message ?? "Failed to create organization";
+      alert.error(message);
+      // Determine which steps have errors based on the error message
+      // For now, mark all steps as error - the user can navigate to fix
+      setStepErrors({
+        Company: true,
+        Contact: true,
+        Bank: true,
+        Payroll: true,
+        PF: true,
+        ESI: true,
+      });
+    },
+  });
+
   const handleCreate = () => {
-    console.log(readDraft());
+    try {
+      const draft = readDraft();
+      const payload = buildSubmitPayload(draft);
+      createOrgMutation.mutate(payload);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Validation failed";
+      alert.error(message);
+    }
   };
+
+  const stepsWithErrorState = useMemo(
+    () =>
+      STEPS.map((s) => ({
+        ...s,
+        state: stepErrors[s.key] ? ("error" as const) : undefined,
+      })),
+    [stepErrors]
+  );
 
   const Panel = PANEL_COMPONENTS[step.key];
 
@@ -100,7 +159,7 @@ export default function NewOrganizationPage() {
       <div className="grid flex-1 items-start gap-7 px-4 pt-6 pb-8 md:grid-cols-[268px_1fr] md:px-6">
         <div>
           <Stepper
-            steps={STEPS.map((s) => ({ title: s.short, subtitle: s.subtitle }))}
+            steps={stepsWithErrorState.map((s) => ({ title: s.short, subtitle: s.subtitle, state: s.state }))}
             current={current}
           />
           <InfoNote className="mt-3.5">

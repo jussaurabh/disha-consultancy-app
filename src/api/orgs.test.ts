@@ -42,10 +42,22 @@ beforeEach(() => {
 describe("orgsApi", () => {
   it("creates through /api/orgs with consultancy_id", async () => {
     vi.mocked(apiClient.post).mockResolvedValue(mockAxiosResponse(mockOrg));
-    await orgsApi.createOrg(CID, { company_name: "Acme", state: "MH" });
+    await orgsApi.createOrg(CID, {
+      company_name: "Acme",
+      state: "MH",
+      pan_number: "ABCDE1234F",
+      pf_number: "MH12345",
+      esi_number: "1234567890",
+    });
     expect(apiClient.post).toHaveBeenCalledWith(
       "/api/orgs",
-      { company_name: "Acme", state: "MH" },
+      {
+        company_name: "Acme",
+        state: "MH",
+        pan_number: "ABCDE1234F",
+        pf_number: "MH12345",
+        esi_number: "1234567890",
+      },
       { params: { consultancy_id: CID } },
     );
   });

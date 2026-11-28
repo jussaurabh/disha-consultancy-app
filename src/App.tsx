@@ -15,7 +15,6 @@ import NewOrganizationPage from "@/pages/organizations/new-org/new";
 import OrganizationDetailPage from "@/pages/organizations/detail";
 import UsersPage from "@/pages/users/index";
 import RolesPage from "@/pages/roles/index";
-import PermissionsPage from "@/pages/permissions/index";
 
 export default function App() {
   return (
@@ -74,15 +73,6 @@ export default function App() {
             element={
               <RequirePermission permissionCodes={["role:read"]}>
                 <RolesPage />
-              </RequirePermission>
-            }
-          />
-
-          <Route
-            path="/permissions"
-            element={
-              <RequirePermission permissionCodes={["permission:list"]}>
-                <PermissionsPage />
               </RequirePermission>
             }
           />

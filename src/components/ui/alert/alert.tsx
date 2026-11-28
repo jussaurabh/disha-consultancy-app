@@ -1,14 +1,14 @@
-import * as React from "react"
-import { cva, type VariantProps } from "class-variance-authority"
+import * as React from "react";
+import { cva, type VariantProps } from "class-variance-authority";
 import {
   CircleAlertIcon,
   CircleCheckIcon,
   InfoIcon,
   TriangleAlertIcon,
   XIcon,
-} from "lucide-react"
-import { cn } from "@/lib/utils"
-import type { AlertVariant } from "./alert-types"
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import type { AlertVariant } from "./alert-types";
 
 /**
  * DC design system — "13 / Alerts" board (DC DESIGN SYSTEM · V1.0).
@@ -26,24 +26,24 @@ const iconMap: Record<AlertVariant, React.ElementType> = {
   success: CircleCheckIcon,
   destructive: CircleAlertIcon,
   caution: TriangleAlertIcon,
-}
+};
 
 const iconTone: Record<AlertVariant, string> = {
   info: "text-muted",
   success: "text-accent",
   destructive: "text-danger",
   caution: "text-copper",
-}
+};
 
 const titleTone: Record<AlertVariant, string> = {
   info: "text-ink",
   success: "text-accent",
   destructive: "text-danger",
   caution: "text-copper",
-}
+};
 
 export const alertVariants = cva(
-  "relative flex items-start gap-2.5 rounded-lg border py-3 pr-3 pl-3.5 font-body",
+  "relative flex items-center gap-2.5 rounded-lg border py-3 pr-3 pl-3.5 font-body",
   {
     variants: {
       variant: {
@@ -61,16 +61,15 @@ export const alertVariants = cva(
       variant: "info",
       width: "full",
     },
-  }
-)
+  },
+);
 
 interface AlertProps
-  extends React.ComponentProps<"div">,
-    VariantProps<typeof alertVariants> {
-  title?: string
-  icon?: boolean
-  onClose?: () => void
-  action?: ReactNode
+  extends React.ComponentProps<"div">, VariantProps<typeof alertVariants> {
+  title?: string;
+  icon?: boolean;
+  onClose?: () => void;
+  action?: ReactNode;
 }
 
 function Alert({
@@ -84,8 +83,8 @@ function Alert({
   action,
   ...props
 }: AlertProps) {
-  const Icon = iconMap[variant ?? "info"]
-  const resolvedVariant = variant ?? "info"
+  const Icon = iconMap[variant ?? "info"];
+  const resolvedVariant = variant ?? "info";
   const corner = action ? (
     <div data-slot="alert-action" className="flex shrink-0 items-center">
       {action}
@@ -100,37 +99,49 @@ function Alert({
     >
       <XIcon className="size-3" aria-hidden />
     </button>
-  ) : null
+  ) : null;
 
   return (
     <div
       data-slot="alert"
       data-variant={resolvedVariant}
       role={resolvedVariant === "destructive" ? "alert" : "status"}
-      className={cn(alertVariants({ variant: resolvedVariant, width, className }))}
+      className={cn(
+        alertVariants({ variant: resolvedVariant, width, className }),
+      )}
       {...props}
     >
       {icon ? (
-        <Icon aria-hidden data-slot="alert-icon" className={cn("size-4 shrink-0", iconTone[resolvedVariant])} />
+        <Icon
+          aria-hidden
+          data-slot="alert-icon"
+          className={cn("size-4 shrink-0", iconTone[resolvedVariant])}
+        />
       ) : null}
       <div className="min-w-0 flex-1">
         {title ? (
           <div
             data-slot="alert-title"
-            className={cn("font-body text-[13px] font-semibold leading-[18px]", titleTone[resolvedVariant])}
+            className={cn(
+              "font-body text-[13px] font-semibold leading-[18px]",
+              titleTone[resolvedVariant],
+            )}
           >
             {title}
           </div>
         ) : null}
         {children ? (
-          <div data-slot="alert-description" className="font-body text-xs leading-normal text-muted">
+          <div
+            data-slot="alert-description"
+            className="font-body text-xs leading-normal text-muted"
+          >
             {children}
           </div>
         ) : null}
       </div>
       {corner}
     </div>
-  )
+  );
 }
 
-export { Alert, type AlertProps }
+export { Alert, type AlertProps };
