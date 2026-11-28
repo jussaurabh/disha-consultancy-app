@@ -20,22 +20,22 @@ import { useOrgSectionMutation } from "./use-org-section-mutation";
 import { SECTION_COPY } from "./sections";
 
 const pfSchema = z.object({
-  pf_no: z.string().optional(),
+  pf_number: z.string().optional(),
   pf_start_date: z.string().optional(),
   pf_office: z.string().optional(),
   pf_group: z.string().optional(),
-  pf_cmp_gr: z.string().optional(),
+  pf_company_group: z.string().optional(),
   pf_limit: z.number().optional(),
-  pf_ext_code: z.string().optional(),
-  pf_diff_epf: z.number().optional(),
-  pf_cal: z.enum(["basic", "allowance"]).optional(),
-  pf_ac10: z.number().optional(),
-  pf_ac2: z.number().optional(),
-  pf_ac2_min: z.number().optional(),
-  pf_ac21: z.number().optional(),
-  pf_ac21_min: z.number().optional(),
-  pf_ac22: z.number().optional(),
-  pf_ac22_min: z.number().optional(),
+  extension_code: z.string().optional(),
+  diff_epf: z.number().optional(),
+  pf_calculated_on: z.enum(["basic", "allowance"]).optional(),
+  pension_ac10: z.number().optional(),
+  ac2: z.number().optional(),
+  ac2_min: z.number().optional(),
+  ac21: z.number().optional(),
+  ac21_min: z.number().optional(),
+  ac22: z.number().optional(),
+  ac22_min: z.number().optional(),
 });
 
 type PfValues = z.infer<typeof pfSchema>;
@@ -61,22 +61,22 @@ export function PfSection({
   const form = useForm<PfValues>({
     resolver: zodResolver(pfSchema),
     defaultValues: {
-      pf_no: org.pf_no ?? "",
+      pf_number: org.pf_number ?? "",
       pf_start_date: org.pf_start_date ?? "",
       pf_office: org.pf_office ?? "",
       pf_group: org.pf_group ?? "",
-      pf_cmp_gr: org.pf_cmp_gr ?? "",
+      pf_company_group: org.pf_company_group ?? "",
       pf_limit: org.pf_limit ?? 0,
-      pf_ext_code: org.pf_ext_code ?? "",
-      pf_diff_epf: org.pf_diff_epf ?? 0,
-      pf_cal: org.pf_cal ?? undefined,
-      pf_ac10: org.pf_ac10 ?? 0,
-      pf_ac2: org.pf_ac2 ?? 0,
-      pf_ac2_min: org.pf_ac2_min ?? 0,
-      pf_ac21: org.pf_ac21 ?? 0,
-      pf_ac21_min: org.pf_ac21_min ?? 0,
-      pf_ac22: org.pf_ac22 ?? 0,
-      pf_ac22_min: org.pf_ac22_min ?? 0,
+      extension_code: org.extension_code ?? "",
+      diff_epf: org.diff_epf ?? 0,
+      pf_calculated_on: org.pf_calculated_on ?? undefined,
+      pension_ac10: org.pension_ac10 ?? 0,
+      ac2: org.ac2 ?? 0,
+      ac2_min: org.ac2_min ?? 0,
+      ac21: org.ac21 ?? 0,
+      ac21_min: org.ac21_min ?? 0,
+      ac22: org.ac22 ?? 0,
+      ac22_min: org.ac22_min ?? 0,
     },
   });
 
@@ -113,7 +113,7 @@ export function PfSection({
               <DetailRow label="PF number">
                 <FormField
                   control={form.control}
-                  name="pf_no"
+                  name="pf_number"
                   render={({ field }) => (
                     <FormItem className="w-full">
                       <FormControl>
@@ -169,7 +169,7 @@ export function PfSection({
               <DetailRow label="PF company group">
                 <FormField
                   control={form.control}
-                  name="pf_cmp_gr"
+                  name="pf_company_group"
                   render={({ field }) => (
                     <FormItem className="w-full">
                       <FormControl>
@@ -204,7 +204,7 @@ export function PfSection({
               <DetailRow label="Extension code">
                 <FormField
                   control={form.control}
-                  name="pf_ext_code"
+                  name="extension_code"
                   render={({ field }) => (
                     <FormItem className="w-full">
                       <FormControl>
@@ -218,7 +218,7 @@ export function PfSection({
               <DetailRow label="Diff EPF">
                 <FormField
                   control={form.control}
-                  name="pf_diff_epf"
+                  name="diff_epf"
                   render={({ field }) => (
                     <FormItem className="w-full">
                       <FormControl>
@@ -239,7 +239,7 @@ export function PfSection({
               <DetailRow label="PF calculated on">
                 <FormField
                   control={form.control}
-                  name="pf_cal"
+                  name="pf_calculated_on"
                   render={({ field }) => (
                     <FormItem className="w-full">
                       <FormControl>
@@ -261,7 +261,7 @@ export function PfSection({
               <DetailRow label="Pension (A/C 10)">
                 <FormField
                   control={form.control}
-                  name="pf_ac10"
+                  name="pension_ac10"
                   render={({ field }) => (
                     <FormItem className="w-full">
                       <FormControl>
@@ -282,7 +282,7 @@ export function PfSection({
               <DetailRow label="A/C-2">
                 <FormField
                   control={form.control}
-                  name="pf_ac2"
+                  name="ac2"
                   render={({ field }) => (
                     <FormItem className="w-full">
                       <FormControl>
@@ -303,7 +303,7 @@ export function PfSection({
               <DetailRow label="A/C-2 min (Rs.)">
                 <FormField
                   control={form.control}
-                  name="pf_ac2_min"
+                  name="ac2_min"
                   render={({ field }) => (
                     <FormItem className="w-full">
                       <FormControl>
@@ -324,7 +324,7 @@ export function PfSection({
               <DetailRow label="A/C-21">
                 <FormField
                   control={form.control}
-                  name="pf_ac21"
+                  name="ac21"
                   render={({ field }) => (
                     <FormItem className="w-full">
                       <FormControl>
@@ -345,7 +345,7 @@ export function PfSection({
               <DetailRow label="A/C-21 min (Rs.)">
                 <FormField
                   control={form.control}
-                  name="pf_ac21_min"
+                  name="ac21_min"
                   render={({ field }) => (
                     <FormItem className="w-full">
                       <FormControl>
@@ -366,7 +366,7 @@ export function PfSection({
               <DetailRow label="A/C-22">
                 <FormField
                   control={form.control}
-                  name="pf_ac22"
+                  name="ac22"
                   render={({ field }) => (
                     <FormItem className="w-full">
                       <FormControl>
@@ -387,7 +387,7 @@ export function PfSection({
               <DetailRow label="A/C-22 min (Rs.)">
                 <FormField
                   control={form.control}
-                  name="pf_ac22_min"
+                  name="ac22_min"
                   render={({ field }) => (
                     <FormItem className="w-full">
                       <FormControl>
@@ -409,7 +409,7 @@ export function PfSection({
           ) : (
             <div>
               <DetailRow label="PF number">
-                <DetailRowValue muted={!org.pf_no}>{org.pf_no ?? "—"}</DetailRowValue>
+                <DetailRowValue muted={!org.pf_number}>{org.pf_number ?? "—"}</DetailRowValue>
               </DetailRow>
               <DetailRow label="PF start date">
                 <DetailRowValue muted={!org.pf_start_date}>{org.pf_start_date ?? "—"}</DetailRowValue>
@@ -421,7 +421,7 @@ export function PfSection({
                 <DetailRowValue muted={!org.pf_group}>{org.pf_group ?? "—"}</DetailRowValue>
               </DetailRow>
               <DetailRow label="PF company group">
-                <DetailRowValue muted={!org.pf_cmp_gr}>{org.pf_cmp_gr ?? "—"}</DetailRowValue>
+                <DetailRowValue muted={!org.pf_company_group}>{org.pf_company_group ?? "—"}</DetailRowValue>
               </DetailRow>
               <DetailRow label="PF limit">
                 <DetailRowValue muted={org.pf_limit === undefined}>
@@ -429,51 +429,51 @@ export function PfSection({
                 </DetailRowValue>
               </DetailRow>
               <DetailRow label="Extension code">
-                <DetailRowValue muted={!org.pf_ext_code}>{org.pf_ext_code ?? "—"}</DetailRowValue>
+                <DetailRowValue muted={!org.extension_code}>{org.extension_code ?? "—"}</DetailRowValue>
               </DetailRow>
               <DetailRow label="Diff EPF">
-                <DetailRowValue muted={org.pf_diff_epf === undefined}>
-                  {org.pf_diff_epf ?? "—"}
+                <DetailRowValue muted={org.diff_epf === undefined}>
+                  {org.diff_epf ?? "—"}
                 </DetailRowValue>
               </DetailRow>
               <DetailRow label="PF calculated on">
-                <DetailRowValue muted={org.pf_cal === undefined}>
-                  <PfCalDisplay value={org.pf_cal} />
+                <DetailRowValue muted={org.pf_calculated_on === undefined}>
+                  <PfCalDisplay value={org.pf_calculated_on} />
                 </DetailRowValue>
               </DetailRow>
               <DetailRow label="Pension (A/C 10)">
-                <DetailRowValue muted={org.pf_ac10 === undefined}>
-                  {org.pf_ac10 ?? "—"}
+                <DetailRowValue muted={org.pension_ac10 === undefined}>
+                  {org.pension_ac10 ?? "—"}
                 </DetailRowValue>
               </DetailRow>
               <DetailRow label="A/C-2">
-                <DetailRowValue muted={org.pf_ac2 === undefined}>
-                  {org.pf_ac2 ?? "—"}
+                <DetailRowValue muted={org.ac2 === undefined}>
+                  {org.ac2 ?? "—"}
                 </DetailRowValue>
               </DetailRow>
               <DetailRow label="A/C-2 min (Rs.)">
-                <DetailRowValue muted={org.pf_ac2_min === undefined}>
-                  {org.pf_ac2_min ?? "—"}
+                <DetailRowValue muted={org.ac2_min === undefined}>
+                  {org.ac2_min ?? "—"}
                 </DetailRowValue>
               </DetailRow>
               <DetailRow label="A/C-21">
-                <DetailRowValue muted={org.pf_ac21 === undefined}>
-                  {org.pf_ac21 ?? "—"}
+                <DetailRowValue muted={org.ac21 === undefined}>
+                  {org.ac21 ?? "—"}
                 </DetailRowValue>
               </DetailRow>
               <DetailRow label="A/C-21 min (Rs.)">
-                <DetailRowValue muted={org.pf_ac21_min === undefined}>
-                  {org.pf_ac21_min ?? "—"}
+                <DetailRowValue muted={org.ac21_min === undefined}>
+                  {org.ac21_min ?? "—"}
                 </DetailRowValue>
               </DetailRow>
               <DetailRow label="A/C-22">
-                <DetailRowValue muted={org.pf_ac22 === undefined}>
-                  {org.pf_ac22 ?? "—"}
+                <DetailRowValue muted={org.ac22 === undefined}>
+                  {org.ac22 ?? "—"}
                 </DetailRowValue>
               </DetailRow>
               <DetailRow label="A/C-22 min (Rs.)">
-                <DetailRowValue muted={org.pf_ac22_min === undefined}>
-                  {org.pf_ac22_min ?? "—"}
+                <DetailRowValue muted={org.ac22_min === undefined}>
+                  {org.ac22_min ?? "—"}
                 </DetailRowValue>
               </DetailRow>
             </div>

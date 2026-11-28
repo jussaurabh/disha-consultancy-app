@@ -30,15 +30,15 @@ import {
 } from "@/lib/org-options";
 
 const payrollSchema = z.object({
-  pan_no: z.string().optional(),
-  tan_no: z.string().optional(),
+  pan_number: z.string().optional(),
+  tan_number: z.string().optional(),
   pt_number: z.string().optional(),
   pt_as_per_employee_state: z.boolean().optional(),
   professional_tax: z.boolean().optional(),
   it_auto: z.boolean().optional(),
   pay_scale_on: z.string().optional(),
   leave_method: z.string().optional(),
-  leave_cal_on: z.string().optional(),
+  leave_calculated_on: z.string().optional(),
   min_wage_limit: z.number().optional(),
   bonus_percent: z.number().optional(),
   bonus_limit: z.number().optional(),
@@ -70,15 +70,15 @@ export function PayrollSection({
   const form = useForm<PayrollValues>({
     resolver: zodResolver(payrollSchema),
     defaultValues: {
-      pan_no: org.pan_no ?? "",
-      tan_no: org.tan_no ?? "",
+      pan_number: org.pan_number ?? "",
+      tan_number: org.tan_number ?? "",
       pt_number: org.pt_number ?? "",
       pt_as_per_employee_state: org.pt_as_per_employee_state ?? false,
       professional_tax: org.professional_tax ?? false,
       it_auto: org.it_auto ?? false,
       pay_scale_on: org.pay_scale_on ?? "",
       leave_method: org.leave_method ?? "",
-      leave_cal_on: org.leave_cal_on ?? "",
+      leave_calculated_on: org.leave_calculated_on ?? "",
       min_wage_limit: org.min_wage_limit ?? 0,
       bonus_percent: org.bonus_percent ?? 0,
       bonus_limit: org.bonus_limit ?? 0,
@@ -121,7 +121,7 @@ export function PayrollSection({
               <DetailRow label="PAN number">
                 <FormField
                   control={form.control}
-                  name="pan_no"
+                  name="pan_number"
                   render={({ field }) => (
                     <FormItem className="w-full">
                       <FormControl>
@@ -135,7 +135,7 @@ export function PayrollSection({
               <DetailRow label="TAN number">
                 <FormField
                   control={form.control}
-                  name="tan_no"
+                  name="tan_number"
                   render={({ field }) => (
                     <FormItem className="w-full">
                       <FormControl>
@@ -270,7 +270,7 @@ export function PayrollSection({
               <DetailRow label="Leave calculated on">
                 <FormField
                   control={form.control}
-                  name="leave_cal_on"
+                  name="leave_calculated_on"
                   render={({ field }) => (
                     <FormItem className="w-full">
                       <Select
@@ -428,10 +428,10 @@ export function PayrollSection({
           ) : (
             <div>
               <DetailRow label="PAN number">
-                <DetailRowValue muted={!org.pan_no}>{org.pan_no ?? "—"}</DetailRowValue>
+                <DetailRowValue muted={!org.pan_number}>{org.pan_number ?? "—"}</DetailRowValue>
               </DetailRow>
               <DetailRow label="TAN number">
-                <DetailRowValue muted={!org.tan_no}>{org.tan_no ?? "—"}</DetailRowValue>
+                <DetailRowValue muted={!org.tan_number}>{org.tan_number ?? "—"}</DetailRowValue>
               </DetailRow>
               <DetailRow label="PT number">
                 <DetailRowValue muted={!org.pt_number}>{org.pt_number ?? "—"}</DetailRowValue>
@@ -458,7 +458,7 @@ export function PayrollSection({
                 <DetailRowValue muted={!org.leave_method}>{org.leave_method ?? "—"}</DetailRowValue>
               </DetailRow>
               <DetailRow label="Leave calculated on">
-                <DetailRowValue muted={!org.leave_cal_on}>{org.leave_cal_on ?? "—"}</DetailRowValue>
+                <DetailRowValue muted={!org.leave_calculated_on}>{org.leave_calculated_on ?? "—"}</DetailRowValue>
               </DetailRow>
               <DetailRow label="Min. wage limit">
                 <DetailRowValue muted={org.min_wage_limit === undefined}>

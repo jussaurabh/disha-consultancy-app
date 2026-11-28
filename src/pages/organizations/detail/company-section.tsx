@@ -38,7 +38,7 @@ const companyDetailsSchema = z.object({
   state: z.string().min(1, "State is required"),
   status: z.enum(["active", "inactive"]).optional(),
   est_type: z.string().optional(),
-  unit_cont_name: z.string().optional(),
+  unit_contractor_name: z.string().optional(),
   company_view: z.string().optional(),
   rule_type: z.string().optional(),
 });
@@ -66,7 +66,7 @@ export function CompanyDetailsSection({
       state: org.state,
       status: org.status ?? "active",
       est_type: org.est_type ?? "",
-      unit_cont_name: org.unit_cont_name ?? "",
+      unit_contractor_name: org.unit_contractor_name ?? "",
       company_view: org.company_view ?? "",
       rule_type: org.rule_type ?? "",
     },
@@ -211,7 +211,7 @@ export function CompanyDetailsSection({
               <DetailRow label="Unit / Contractor name">
                 <FormField
                   control={form.control}
-                  name="unit_cont_name"
+                  name="unit_contractor_name"
                   render={({ field }) => (
                     <FormItem className="w-full">
                       <FormControl>
@@ -307,8 +307,8 @@ export function CompanyDetailsSection({
                 </DetailRowValue>
               </DetailRow>
               <DetailRow label="Unit / Contractor name">
-                <DetailRowValue muted={!org.unit_cont_name}>
-                  {org.unit_cont_name ?? "—"}
+                <DetailRowValue muted={!org.unit_contractor_name}>
+                  {org.unit_contractor_name ?? "—"}
                 </DetailRowValue>
               </DetailRow>
               <DetailRow label="Company view">

@@ -17,7 +17,7 @@ const org: Organization = {
   state: "karnataka",
   bank_name: "State Bank of India",
   ifsc_code: "SBIN0001234",
-  account_no: "50123456789",
+  account_number: "50123456789",
   bank_address: "MG Road Branch, Bengaluru",
   consultancy_id: "consultancy-1",
 };

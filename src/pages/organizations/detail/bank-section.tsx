@@ -26,7 +26,7 @@ import { BANK_NAME_OPTIONS } from "@/lib/org-options";
 const bankSchema = z.object({
   bank_name: z.string().optional(),
   ifsc_code: z.string().optional(),
-  account_no: z.string().optional(),
+  account_number: z.string().optional(),
   bank_address: z.string().optional(),
 });
 
@@ -50,7 +50,7 @@ export function BankSection({
     defaultValues: {
       bank_name: org.bank_name ?? "",
       ifsc_code: org.ifsc_code ?? "",
-      account_no: org.account_no ?? "",
+      account_number: org.account_number ?? "",
       bank_address: org.bank_address ?? "",
     },
   });
@@ -130,7 +130,7 @@ export function BankSection({
               <DetailRow label="Account number">
                 <FormField
                   control={form.control}
-                  name="account_no"
+                  name="account_number"
                   render={({ field }) => (
                     <FormItem className="w-full">
                       <FormControl>
@@ -165,7 +165,7 @@ export function BankSection({
                 <DetailRowValue muted={!org.ifsc_code}>{org.ifsc_code ?? "—"}</DetailRowValue>
               </DetailRow>
               <DetailRow label="Account number">
-                <DetailRowValue muted={!org.account_no}>{org.account_no ?? "—"}</DetailRowValue>
+                <DetailRowValue muted={!org.account_number}>{org.account_number ?? "—"}</DetailRowValue>
               </DetailRow>
               <DetailRow label="Bank address">
                 <DetailRowValue muted={!org.bank_address}>{org.bank_address ?? "—"}</DetailRowValue>

@@ -29,7 +29,7 @@ export const orgFixture: Organization = {
   state: "karnataka",
   status: "active",
   est_type: "Factory",
-  unit_cont_name: "Unit 1 — Mysuru",
+  unit_contractor_name: "Unit 1 — Mysuru",
   company_view: "Main",
   rule_type: "Minimum wages",
   consultancy_id: "consultancy-1",

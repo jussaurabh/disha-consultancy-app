@@ -23,14 +23,14 @@ const org: Organization = {
   company_name: "Sri Venkateswara Textiles Pvt Ltd",
   cno: "CNO-2019-4471",
   state: "karnataka",
-  esi_no: "ESI/BNG/12345",
+  esi_number: "ESI/BNG/12345",
   esi_start_date: "2019-04-01",
-  esi_local_office: "Bengaluru Local Office",
-  esi_comp_gr: "SVT-MAIN",
+  local_office: "Bengaluru Local Office",
+  esi_company_group: "SVT-MAIN",
   esi_limit: 21000,
-  esi_employee_percent: 0.75,
-  esi_employer_percent: 3.25,
-  esi_cal: "gross",
+  employee_percent: 0.75,
+  employer_percent: 3.25,
+  esi_calculated_on: "gross",
   consultancy_id: "consultancy-1",
 };
 
@@ -67,10 +67,10 @@ describe("EsiSection — read-only", () => {
   });
 
   it("renders an em dash for missing values", () => {
-    renderSection({ org: { ...org, esi_no: undefined, esi_cal: undefined } });
+    renderSection({ org: { ...org, esi_number: undefined, esi_calculated_on: undefined } });
     const rows = screen.getAllByTestId("detail-row");
     expect(within(rows[0]).getByText("—")).toBeInTheDocument();
-    expect(within(rows[7]).getByText("—")).toBeInTheDocument(); // esi_cal is row 7 (0-indexed)
+    expect(within(rows[7]).getByText("—")).toBeInTheDocument(); // esi_calculated_on is row 7 (0-indexed)
   });
 });
 
@@ -90,7 +90,7 @@ describe("EsiSection — edit mode", () => {
   it("submits the edited values on Update and exits edit mode", async () => {
     const user = userEvent.setup();
     vi.mocked(orgsApi.updateOrg).mockResolvedValue({
-      data: { ...org, esi_no: "NEW ESI" },
+      data: { ...org, esi_number: "NEW ESI" },
     } as unknown as AxiosResponse<Organization>);
     const onEditClose = vi.fn();
     const { container } = renderSection({ isEditing: true, onEditClose });
@@ -100,7 +100,7 @@ describe("EsiSection — edit mode", () => {
     const form = container.querySelector("#esi-details-form") as HTMLFormElement;
     fireEvent.submit(form);
     await waitFor(() =>
-      expect(orgsApi.updateOrg).toHaveBeenCalledWith("consultancy-1", "org-1", expect.objectContaining({ esi_no: "NEW ESI" })),
+      expect(orgsApi.updateOrg).toHaveBeenCalledWith("consultancy-1", "org-1", expect.objectContaining({ esi_number: "NEW ESI" })),
     );
     await waitFor(() => expect(onEditClose).toHaveBeenCalledTimes(1));
   });

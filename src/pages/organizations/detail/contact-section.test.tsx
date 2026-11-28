@@ -16,7 +16,7 @@ const org: Organization = {
   cno: "CNO-2019-4471",
   state: "karnataka",
   email: "accounts@svt.in",
-  phone_no: "+91 98450 12345",
+  phone_number: "+91 98450 12345",
   address: "Plot 14, Hebbal Industrial Area",
   branch_location: "Unit 1 — Mysuru",
   city: "Bengaluru",

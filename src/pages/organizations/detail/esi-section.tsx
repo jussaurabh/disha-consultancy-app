@@ -20,19 +20,19 @@ import { useOrgSectionMutation } from "./use-org-section-mutation";
 import { SECTION_COPY } from "./sections";
 
 const esiSchema = z.object({
-  esi_no: z.string().optional(),
+  esi_number: z.string().optional(),
   esi_start_date: z.string().optional(),
-  esi_local_office: z.string().optional(),
-  esi_comp_gr: z.string().optional(),
+  local_office: z.string().optional(),
+  esi_company_group: z.string().optional(),
   esi_limit: z.number().optional(),
-  esi_employee_percent: z.number().optional(),
-  esi_employer_percent: z.number().optional(),
-  esi_cal: z.enum(["gross", "all"]).optional(),
+  employee_percent: z.number().optional(),
+  employer_percent: z.number().optional(),
+  esi_calculated_on: z.enum(["gross", "all_components"]).optional(),
 });
 
 type EsiValues = z.infer<typeof esiSchema>;
 
-function EsiCalDisplay({ value }: { value: "gross" | "all" | undefined }) {
+function EsiCalDisplay({ value }: { value: "gross" | "all_components" | undefined }) {
   if (value === undefined) return "—";
   return value === "gross" ? "Gross" : "All";
 }
@@ -53,14 +53,14 @@ export function EsiSection({
   const form = useForm<EsiValues>({
     resolver: zodResolver(esiSchema),
     defaultValues: {
-      esi_no: org.esi_no ?? "",
+      esi_number: org.esi_number ?? "",
       esi_start_date: org.esi_start_date ?? "",
-      esi_local_office: org.esi_local_office ?? "",
-      esi_comp_gr: org.esi_comp_gr ?? "",
+      local_office: org.local_office ?? "",
+      esi_company_group: org.esi_company_group ?? "",
       esi_limit: org.esi_limit ?? 0,
-      esi_employee_percent: org.esi_employee_percent ?? 0,
-      esi_employer_percent: org.esi_employer_percent ?? 0,
-      esi_cal: org.esi_cal ?? undefined,
+      employee_percent: org.employee_percent ?? 0,
+      employer_percent: org.employer_percent ?? 0,
+      esi_calculated_on: org.esi_calculated_on ?? undefined,
     },
   });
 
@@ -97,7 +97,7 @@ export function EsiSection({
               <DetailRow label="ESI number">
                 <FormField
                   control={form.control}
-                  name="esi_no"
+                  name="esi_number"
                   render={({ field }) => (
                     <FormItem className="w-full">
                       <FormControl>
@@ -125,7 +125,7 @@ export function EsiSection({
               <DetailRow label="ESI local office">
                 <FormField
                   control={form.control}
-                  name="esi_local_office"
+                  name="local_office"
                   render={({ field }) => (
                     <FormItem className="w-full">
                       <FormControl>
@@ -139,7 +139,7 @@ export function EsiSection({
               <DetailRow label="ESI company group">
                 <FormField
                   control={form.control}
-                  name="esi_comp_gr"
+                  name="esi_company_group"
                   render={({ field }) => (
                     <FormItem className="w-full">
                       <FormControl>
@@ -174,7 +174,7 @@ export function EsiSection({
               <DetailRow label="Employee %">
                 <FormField
                   control={form.control}
-                  name="esi_employee_percent"
+                  name="employee_percent"
                   render={({ field }) => (
                     <FormItem className="w-full">
                       <FormControl>
@@ -195,7 +195,7 @@ export function EsiSection({
               <DetailRow label="Employer %">
                 <FormField
                   control={form.control}
-                  name="esi_employer_percent"
+                  name="employer_percent"
                   render={({ field }) => (
                     <FormItem className="w-full">
                       <FormControl>
@@ -216,7 +216,7 @@ export function EsiSection({
               <DetailRow label="ESI calculated on">
                 <FormField
                   control={form.control}
-                  name="esi_cal"
+                  name="esi_calculated_on"
                   render={({ field }) => (
                     <FormItem className="w-full">
                       <FormControl>
@@ -227,7 +227,7 @@ export function EsiSection({
                           className="flex flex-wrap gap-3"
                         >
                           <RadioOption value="gross" label="Gross" />
-                          <RadioOption value="all" label="All" />
+                          <RadioOption value="all_components" label="All" />
                         </RadioGroup>
                       </FormControl>
                       <FormMessage />
@@ -239,16 +239,16 @@ export function EsiSection({
           ) : (
             <div>
               <DetailRow label="ESI number">
-                <DetailRowValue muted={!org.esi_no}>{org.esi_no ?? "—"}</DetailRowValue>
+                <DetailRowValue muted={!org.esi_number}>{org.esi_number ?? "—"}</DetailRowValue>
               </DetailRow>
               <DetailRow label="ESI start date">
                 <DetailRowValue muted={!org.esi_start_date}>{org.esi_start_date ?? "—"}</DetailRowValue>
               </DetailRow>
               <DetailRow label="ESI local office">
-                <DetailRowValue muted={!org.esi_local_office}>{org.esi_local_office ?? "—"}</DetailRowValue>
+                <DetailRowValue muted={!org.local_office}>{org.local_office ?? "—"}</DetailRowValue>
               </DetailRow>
               <DetailRow label="ESI company group">
-                <DetailRowValue muted={!org.esi_comp_gr}>{org.esi_comp_gr ?? "—"}</DetailRowValue>
+                <DetailRowValue muted={!org.esi_company_group}>{org.esi_company_group ?? "—"}</DetailRowValue>
               </DetailRow>
               <DetailRow label="ESI limit">
                 <DetailRowValue muted={org.esi_limit === undefined}>
@@ -256,18 +256,18 @@ export function EsiSection({
                 </DetailRowValue>
               </DetailRow>
               <DetailRow label="Employee %">
-                <DetailRowValue muted={org.esi_employee_percent === undefined}>
-                  {org.esi_employee_percent ?? "—"}
+                <DetailRowValue muted={org.employee_percent === undefined}>
+                  {org.employee_percent ?? "—"}
                 </DetailRowValue>
               </DetailRow>
               <DetailRow label="Employer %">
-                <DetailRowValue muted={org.esi_employer_percent === undefined}>
-                  {org.esi_employer_percent ?? "—"}
+                <DetailRowValue muted={org.employer_percent === undefined}>
+                  {org.employer_percent ?? "—"}
                 </DetailRowValue>
               </DetailRow>
               <DetailRow label="ESI calculated on">
-                <DetailRowValue muted={org.esi_cal === undefined}>
-                  <EsiCalDisplay value={org.esi_cal} />
+                <DetailRowValue muted={org.esi_calculated_on === undefined}>
+                  <EsiCalDisplay value={org.esi_calculated_on} />
                 </DetailRowValue>
               </DetailRow>
             </div>

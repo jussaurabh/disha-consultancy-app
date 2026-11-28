@@ -23,22 +23,22 @@ const org: Organization = {
   company_name: "Sri Venkateswara Textiles Pvt Ltd",
   cno: "CNO-2019-4471",
   state: "karnataka",
-  pf_no: "KRBNG/45219",
+  pf_number: "KRBNG/45219",
   pf_start_date: "2019-04-01",
   pf_office: "Bengaluru — KR Puram",
   pf_group: "Group A",
-  pf_cmp_gr: "SVT-MAIN",
+  pf_company_group: "SVT-MAIN",
   pf_limit: 15000,
-  pf_ext_code: "EXT-01",
-  pf_diff_epf: 0.5,
-  pf_cal: "basic",
-  pf_ac10: 8.33,
-  pf_ac2: 3.67,
-  pf_ac2_min: 15000,
-  pf_ac21: 0.5,
-  pf_ac21_min: 1000,
-  pf_ac22: 0.65,
-  pf_ac22_min: 500,
+  extension_code: "EXT-01",
+  diff_epf: 0.5,
+  pf_calculated_on: "basic",
+  pension_ac10: 8.33,
+  ac2: 3.67,
+  ac2_min: 15000,
+  ac21: 0.5,
+  ac21_min: 1000,
+  ac22: 0.65,
+  ac22_min: 500,
   consultancy_id: "consultancy-1",
 };
 
@@ -75,10 +75,10 @@ describe("PfSection — read-only", () => {
   });
 
   it("renders an em dash for missing values", () => {
-    renderSection({ org: { ...org, pf_no: undefined, pf_cal: undefined } });
+    renderSection({ org: { ...org, pf_number: undefined, pf_calculated_on: undefined } });
     const rows = screen.getAllByTestId("detail-row");
     expect(within(rows[0]).getByText("—")).toBeInTheDocument();
-    expect(within(rows[8]).getByText("—")).toBeInTheDocument(); // pf_cal is row 8 (0-indexed)
+    expect(within(rows[8]).getByText("—")).toBeInTheDocument(); // pf_calculated_on is row 8 (0-indexed)
   });
 });
 
@@ -98,7 +98,7 @@ describe("PfSection — edit mode", () => {
   it("submits the edited values on Update and exits edit mode", async () => {
     const user = userEvent.setup();
     vi.mocked(orgsApi.updateOrg).mockResolvedValue({
-      data: { ...org, pf_no: "NEW PF" },
+      data: { ...org, pf_number: "NEW PF" },
     } as unknown as AxiosResponse<Organization>);
     const onEditClose = vi.fn();
     const { container } = renderSection({ isEditing: true, onEditClose });
@@ -108,7 +108,7 @@ describe("PfSection — edit mode", () => {
     const form = container.querySelector("#pf-details-form") as HTMLFormElement;
     fireEvent.submit(form);
     await waitFor(() =>
-      expect(orgsApi.updateOrg).toHaveBeenCalledWith("consultancy-1", "org-1", expect.objectContaining({ pf_no: "NEW PF" })),
+      expect(orgsApi.updateOrg).toHaveBeenCalledWith("consultancy-1", "org-1", expect.objectContaining({ pf_number: "NEW PF" })),
     );
     await waitFor(() => expect(onEditClose).toHaveBeenCalledTimes(1));
   });

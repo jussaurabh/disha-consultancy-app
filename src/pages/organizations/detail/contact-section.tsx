@@ -17,7 +17,7 @@ import { SECTION_COPY } from "./sections";
 
 const contactSchema = z.object({
   email: z.email("Invalid email").optional(),
-  phone_no: z.string().optional(),
+  phone_number: z.string().optional(),
   address: z.string().optional(),
   branch_location: z.string().optional(),
   city: z.string().optional(),
@@ -44,7 +44,7 @@ export function ContactSection({
     resolver: zodResolver(contactSchema),
     defaultValues: {
       email: org.email ?? "",
-      phone_no: org.phone_no ?? "",
+      phone_number: org.phone_number ?? "",
       address: org.address ?? "",
       branch_location: org.branch_location ?? "",
       city: org.city ?? "",
@@ -100,7 +100,7 @@ export function ContactSection({
               <DetailRow label="Phone number">
                 <FormField
                   control={form.control}
-                  name="phone_no"
+                  name="phone_number"
                   render={({ field }) => (
                     <FormItem className="w-full">
                       <FormControl>
@@ -190,8 +190,8 @@ export function ContactSection({
                 </DetailRowValue>
               </DetailRow>
               <DetailRow label="Phone number">
-                <DetailRowValue muted={!org.phone_no}>
-                  {org.phone_no ?? "—"}
+                <DetailRowValue muted={!org.phone_number}>
+                  {org.phone_number ?? "—"}
                 </DetailRowValue>
               </DetailRow>
               <DetailRow label="Address">

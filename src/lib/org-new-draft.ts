@@ -15,7 +15,7 @@ export const ALL_DRAFT_FIELDS = [
   "est_type",
   "company_view",
   "rule_type",
-  "unit_cont_name",
+  "unit_contractor_name",
   // Contact (7)
   "email",
   "phone_number",
@@ -144,7 +144,7 @@ function getStepKeys(step: string): string[] {
         "est_type",
         "company_view",
         "rule_type",
-        "unit_cont_name",
+        "unit_contractor_name",
       ];
     case "Contact":
       return [
