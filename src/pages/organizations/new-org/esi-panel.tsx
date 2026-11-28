@@ -19,9 +19,9 @@ export type EsiValues = {
   esi_start_date: string;
   local_office: string;
   esi_company_group: string;
-  esi_limit: string;
-  employee_percent: string;
-  employer_percent: string;
+  esi_limit: number | "";
+  employee_percent: number | "";
+  employer_percent: number | "";
   esi_calculated_on: string; // "gross" | "all_components"
 };
 
@@ -131,7 +131,16 @@ export function EsiPanel() {
                 <FormItem>
                   <FormLabel>ESI limit</FormLabel>
                   <FormControl>
-                    <Input placeholder="21000" {...field} />
+                    <Input
+                      type="number"
+                      placeholder="21000"
+                      {...field}
+                      onChange={(e) =>
+                        field.onChange(
+                          e.target.value === "" ? "" : e.target.valueAsNumber,
+                        )
+                      }
+                    />
                   </FormControl>
                   <FormDescription>
                     Statutory wage ceiling for ESI coverage.
@@ -146,7 +155,16 @@ export function EsiPanel() {
                 <FormItem>
                   <FormLabel>Employee %</FormLabel>
                   <FormControl>
-                    <Input placeholder="0.75" {...field} />
+                    <Input
+                      type="number"
+                      placeholder="0.75"
+                      {...field}
+                      onChange={(e) =>
+                        field.onChange(
+                          e.target.value === "" ? "" : e.target.valueAsNumber,
+                        )
+                      }
+                    />
                   </FormControl>
                 </FormItem>
               )}
@@ -158,7 +176,16 @@ export function EsiPanel() {
                 <FormItem>
                   <FormLabel>Employer %</FormLabel>
                   <FormControl>
-                    <Input placeholder="3.25" {...field} />
+                    <Input
+                      type="number"
+                      placeholder="3.25"
+                      {...field}
+                      onChange={(e) =>
+                        field.onChange(
+                          e.target.value === "" ? "" : e.target.valueAsNumber,
+                        )
+                      }
+                    />
                   </FormControl>
                 </FormItem>
               )}

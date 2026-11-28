@@ -20,17 +20,17 @@ export type PfValues = {
   pf_office: string;
   pf_group: string;
   pf_company_group: string;
-  pf_limit: string;
+  pf_limit: number | "";
   extension_code: string;
-  diff_epf: string;
+  diff_epf: number | "";
   pf_calculated_on: string; // "basic" | "allowance"
-  pension_ac10: string;
-  ac2: string;
-  ac2_min: string;
-  ac21: string;
-  ac21_min: string;
-  ac22: string;
-  ac22_min: string;
+  pension_ac10: number | "";
+  ac2: number | "";
+  ac2_min: number | "";
+  ac21: number | "";
+  ac21_min: number | "";
+  ac22: number | "";
+  ac22_min: number | "";
 };
 
 export const PF_DEFAULTS: PfValues = {
@@ -159,7 +159,16 @@ export function PfPanel() {
                 <FormItem>
                   <FormLabel>PF limit</FormLabel>
                   <FormControl>
-                    <Input placeholder="15000" {...field} />
+                    <Input
+                      type="number"
+                      placeholder="15000"
+                      {...field}
+                      onChange={(e) =>
+                        field.onChange(
+                          e.target.value === "" ? "" : e.target.valueAsNumber,
+                        )
+                      }
+                    />
                   </FormControl>
                   <FormDescription>
                     Statutory wage ceiling for PF.
@@ -186,7 +195,16 @@ export function PfPanel() {
                 <FormItem>
                   <FormLabel>Diff EPF</FormLabel>
                   <FormControl>
-                    <Input placeholder="0" {...field} />
+                    <Input
+                      type="number"
+                      placeholder="0"
+                      {...field}
+                      onChange={(e) =>
+                        field.onChange(
+                          e.target.value === "" ? "" : e.target.valueAsNumber,
+                        )
+                      }
+                    />
                   </FormControl>
                 </FormItem>
               )}
@@ -234,7 +252,16 @@ export function PfPanel() {
                 <FormItem>
                   <FormLabel>Pension (A/C 10)</FormLabel>
                   <FormControl>
-                    <Input placeholder="8.33" {...field} />
+                    <Input
+                      type="number"
+                      placeholder="8.33"
+                      {...field}
+                      onChange={(e) =>
+                        field.onChange(
+                          e.target.value === "" ? "" : e.target.valueAsNumber,
+                        )
+                      }
+                    />
                   </FormControl>
                 </FormItem>
               )}
@@ -246,7 +273,16 @@ export function PfPanel() {
                 <FormItem>
                   <FormLabel>A/C-2</FormLabel>
                   <FormControl>
-                    <Input placeholder="3.67" {...field} />
+                    <Input
+                      type="number"
+                      placeholder="3.67"
+                      {...field}
+                      onChange={(e) =>
+                        field.onChange(
+                          e.target.value === "" ? "" : e.target.valueAsNumber,
+                        )
+                      }
+                    />
                   </FormControl>
                 </FormItem>
               )}
@@ -258,7 +294,16 @@ export function PfPanel() {
                 <FormItem>
                   <FormLabel>A/C-2 min (Rs.)</FormLabel>
                   <FormControl>
-                    <Input placeholder="15000" {...field} />
+                    <Input
+                      type="number"
+                      placeholder="15000"
+                      {...field}
+                      onChange={(e) =>
+                        field.onChange(
+                          e.target.value === "" ? "" : e.target.valueAsNumber,
+                        )
+                      }
+                    />
                   </FormControl>
                 </FormItem>
               )}
@@ -273,7 +318,16 @@ export function PfPanel() {
                 <FormItem>
                   <FormLabel>A/C-21</FormLabel>
                   <FormControl>
-                    <Input placeholder="0.50" {...field} />
+                    <Input
+                      type="number"
+                      placeholder="0.50"
+                      {...field}
+                      onChange={(e) =>
+                        field.onChange(
+                          e.target.value === "" ? "" : e.target.valueAsNumber,
+                        )
+                      }
+                    />
                   </FormControl>
                 </FormItem>
               )}
@@ -285,7 +339,16 @@ export function PfPanel() {
                 <FormItem>
                   <FormLabel>A/C-21 min (Rs.)</FormLabel>
                   <FormControl>
-                    <Input placeholder="15000" {...field} />
+                    <Input
+                      type="number"
+                      placeholder="15000"
+                      {...field}
+                      onChange={(e) =>
+                        field.onChange(
+                          e.target.value === "" ? "" : e.target.valueAsNumber,
+                        )
+                      }
+                    />
                   </FormControl>
                 </FormItem>
               )}
@@ -297,7 +360,16 @@ export function PfPanel() {
                 <FormItem>
                   <FormLabel>A/C-22</FormLabel>
                   <FormControl>
-                    <Input placeholder="0.50" {...field} />
+                    <Input
+                      type="number"
+                      placeholder="0.50"
+                      {...field}
+                      onChange={(e) =>
+                        field.onChange(
+                          e.target.value === "" ? "" : e.target.valueAsNumber,
+                        )
+                      }
+                    />
                   </FormControl>
                 </FormItem>
               )}
@@ -312,7 +384,16 @@ export function PfPanel() {
                 <FormItem>
                   <FormLabel>A/C-22 min (Rs.)</FormLabel>
                   <FormControl>
-                    <Input placeholder="15000" {...field} />
+                    <Input
+                      type="number"
+                      placeholder="15000"
+                      {...field}
+                      onChange={(e) =>
+                        field.onChange(
+                          e.target.value === "" ? "" : e.target.valueAsNumber,
+                        )
+                      }
+                    />
                   </FormControl>
                 </FormItem>
               )}
