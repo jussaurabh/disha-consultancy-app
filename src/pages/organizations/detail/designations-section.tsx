@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { designationsApi, type Designation } from "@/api/designations";
+import { departmentsApi, type Department } from "@/api/departments";
 import { useAuth } from "@/providers/use-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -52,12 +53,15 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { SearchableSelect } from "@/components/ui/select/searchable-select";
 
 type ApiError = { response?: { data?: { message?: string } } };
 
 const designationSchema = z.object({
   name: z.string().min(1, "Name is required").max(120, "Name must be 120 characters or fewer"),
   description: z.string().max(500, "Description must be 500 characters or fewer").optional(),
+  superior_designation_id: z.string().optional(),
+  department_id: z.string().optional(),
 });
 
 type DesignationFormValues = z.infer<typeof designationSchema>;
@@ -69,6 +73,7 @@ function DesignationDialog({
   editing,
   onClose,
   onSuccess,
+  departments,
 }: {
   open: boolean;
   orgId: string;
@@ -76,10 +81,11 @@ function DesignationDialog({
   editing: Designation | null;
   onClose: () => void;
   onSuccess: (message: string) => void;
+  departments: Department[];
 }) {
   const form = useForm<DesignationFormValues>({
     resolver: zodResolver(designationSchema),
-    defaultValues: { name: "", description: "" },
+    defaultValues: { name: "", description: "", superior_designation_id: "", department_id: "" },
   });
 
   const isEditMode = !!editing;
@@ -103,8 +109,14 @@ function DesignationDialog({
     form.reset({
       name: editing.name,
       description: editing.description ?? "",
+      superior_designation_id: editing.superior_designation_id ?? "",
+      department_id: editing.department_id ?? "",
     });
   }
+
+  const departmentOptions = departments
+    .filter((d) => !d.is_archived)
+    .map((d) => ({ value: d._id, label: d.name }));
 
   return (
     <Dialog
@@ -153,6 +165,39 @@ function DesignationDialog({
                 </FormItem>
               )}
             />
+            <FormField
+              control={form.control}
+              name="superior_designation_id"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Superior Designation (Optional)</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Superior designation ID" {...field} maxLength={24} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="department_id"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Department (Optional)</FormLabel>
+                  <FormControl>
+                    <SearchableSelect
+                      options={departmentOptions}
+                      placeholder="Select department…"
+                      searchPlaceholder="Type to filter departments…"
+                      value={field.value || ""}
+                      onValueChange={(value) => field.onChange(value)}
+                      disabled={mutation.isPending}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
             <DialogFooter>
               <DialogClose asChild>
                 <Button variant="secondary" type="button">
@@ -183,6 +228,15 @@ export default function OrgDesignationsSection({ orgId }: { orgId: string }) {
 
   const consultancyId = user?.scope_id ?? "";
   const canCreate = hasPermission("designation:create");
+
+  // Fetch departments for the SearchableSelect
+  const { data: departmentsResponse } = useQuery({
+    queryKey: ["departments", orgId, "all"],
+    queryFn: () =>
+      departmentsApi.list({ org_id: orgId, consultancy_id: consultancyId, limit: 1000 }).then((r) => r.data.data),
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
+  const departments = departmentsResponse ?? [];
 
   const { data: response, isLoading, isError } = useQuery({
     queryKey: ["designations", orgId, page],
@@ -411,6 +465,7 @@ export default function OrgDesignationsSection({ orgId }: { orgId: string }) {
         editing={editing}
         onClose={() => { setCreateOpen(false); setEditing(null); }}
         onSuccess={handleSuccess}
+        departments={departments}
       />
 
       {/* Archive confirmation dialog */}

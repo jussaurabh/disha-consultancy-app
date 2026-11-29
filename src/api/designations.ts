@@ -5,6 +5,7 @@ export interface Designation {
   name: string;
   description: string | null;
   superior_designation_id: string | null;
+  department_id: string | null;
   department_name: string | null;
   is_archived: boolean;
   created_at: string;
@@ -25,11 +26,15 @@ export interface CreateDesignationInput {
   consultancy_id: string;
   name: string;
   description?: string;
+  superior_designation_id?: string;
+  department_id?: string;
 }
 
 export interface UpdateDesignationInput {
   name?: string;
   description?: string;
+  superior_designation_id?: string;
+  department_id?: string;
 }
 
 export interface ListDesignationsParams {

@@ -120,7 +120,7 @@ describe("OrgDesignationsSection", () => {
     await userEvent.type(screen.getByLabelText(/name/i), "Machine Operator");
     const saveButtons = screen.getAllByRole("button", { name: /^create$/i });
     await userEvent.click(saveButtons[saveButtons.length - 1]);
-    expect(create).toHaveBeenCalledWith({ org_id: ORG, consultancy_id: "consultancy-1", name: "Machine Operator", description: "" });
+    expect(create).toHaveBeenCalledWith({ org_id: ORG, consultancy_id: "consultancy-1", name: "Machine Operator", description: "", superior_designation_id: "", department_id: "" });
     expect(await screen.findByText("Designation created")).toBeInTheDocument();
   });
 
