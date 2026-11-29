@@ -33,6 +33,8 @@ import { PfSection } from "./pf-section";
 import { EsiSection } from "./esi-section";
 import { SettingsSection } from "./settings-section";
 import OrgUsersSection from "./users-section";
+import OrgDepartmentsSection from "./departments-section";
+import OrgDesignationsSection from "./designations-section";
 import { StatsRail } from "./detail-shared";
 import { SECTIONS, type SectionId } from "./sections";
 import { Badge } from "@/components/ui/badge";
@@ -45,7 +47,9 @@ export default function OrganizationDetailPage() {
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
   const [isEditing, setIsEditing] = useState(false);
-  const [dirtySections, setDirtySections] = useState<Record<SectionId, boolean>>({});
+  const [dirtySections, setDirtySections] = useState<Record<SectionId, boolean>>(
+    {} as Record<SectionId, boolean>
+  );
   const [pendingTab, setPendingTab] = useState<SectionId | null>(null);
   const [showUnsavedChangesDialog, setShowUnsavedChangesDialog] = useState(false);
 
@@ -53,6 +57,8 @@ export default function OrganizationDetailPage() {
   const canDelete = hasPermission("org:delete");
   const canArchive = hasPermission("org:archive");
   const canListUsers = hasPermission("org_user:list");
+  const canListDepartments = hasPermission("department:list");
+  const canListDesignations = hasPermission("designation:list");
   const consultancyId = user?.scope_id ?? "";
 
   const {
@@ -167,7 +173,7 @@ export default function OrganizationDetailPage() {
 
   const handleCancelEditing = () => {
     // Reset all dirty forms
-    setDirtySections({});
+    setDirtySections({} as Record<SectionId, boolean>);
     if (pendingTab) {
       setSearchParams(pendingTab === "company" ? {} : { tab: pendingTab });
       setPendingTab(null);
@@ -180,7 +186,10 @@ export default function OrganizationDetailPage() {
     ...SECTIONS.filter(
       (section) => section.id !== "settings" || canDelete || canArchive,
     ),
-  ].filter((section) => section.id !== "users" || canListUsers);
+  ]
+    .filter((section) => section.id !== "users" || canListUsers)
+    .filter((section) => section.id !== "departments" || canListDepartments)
+    .filter((section) => section.id !== "designations" || canListDesignations);
   const SECTION_IDS = visibleSections.map((section) => section.id);
   const tab = SECTION_IDS.includes(rawTab as SectionId)
     ? (rawTab as SectionId)
@@ -352,6 +361,16 @@ export default function OrganizationDetailPage() {
               onEditClose={() => setIsEditing(false)}
               onDirtyChange={(dirty) => handleDirtyChange("esi", dirty)}
             />
+          </div>
+        )}
+        {tab === "departments" && (
+          <div className="px-4 pt-8 pb-14 md:px-6">
+            <OrgDepartmentsSection orgId={org._id} />
+          </div>
+        )}
+        {tab === "designations" && (
+          <div className="px-4 pt-8 pb-14 md:px-6">
+            <OrgDesignationsSection orgId={org._id} />
           </div>
         )}
         {tab === "settings" && (

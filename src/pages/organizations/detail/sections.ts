@@ -5,6 +5,8 @@ export const SECTIONS = [
   { id: "payroll", label: "Payroll" },
   { id: "pf", label: "PF" },
   { id: "esi", label: "ESI" },
+  { id: "departments", label: "Departments" },
+  { id: "designations", label: "Designations" },
   { id: "users", label: "Users" },
   { id: "settings", label: "Settings" },
 ] as const;
@@ -44,6 +46,16 @@ export const SECTION_COPY: Record<
     title: "Employee State Insurance",
     description: "ESI registration, contribution rates, and calculation method",
     success: "ESI settings saved",
+  },
+  departments: {
+    title: "Departments",
+    description: "Teams and cost centres for this organization",
+    success: "Department saved",
+  },
+  designations: {
+    title: "Designations",
+    description: "Job titles used across this organization's employees",
+    success: "Designation saved",
   },
   settings: {
     title: "Settings",
