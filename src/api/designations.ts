@@ -22,6 +22,7 @@ export interface ListDesignationsResponse {
 
 export interface CreateDesignationInput {
   org_id: string;
+  consultancy_id: string;
   name: string;
   description?: string;
 }
@@ -31,19 +32,26 @@ export interface UpdateDesignationInput {
   description?: string;
 }
 
+export interface ListDesignationsParams {
+  org_id: string;
+  consultancy_id: string;
+  page?: number;
+  limit?: number;
+}
+
 export const designationsApi = {
-  list: (params: { org_id: string; page?: number; limit?: number }) =>
+  list: (params: ListDesignationsParams) =>
     apiClient.get<ListDesignationsResponse>("/api/designations", {
       params: { ...params, include_archived: "true" as const },
     }),
   create: (input: CreateDesignationInput) =>
-    apiClient.post<Designation>("/api/designations", input, { params: { org_id: input.org_id } }),
-  update: (id: string, input: UpdateDesignationInput, orgId: string) =>
-    apiClient.patch<Designation>(`/api/designations/${id}`, input, { params: { org_id: orgId } }),
-  archive: (id: string, orgId: string) =>
-    apiClient.patch<Designation>(`/api/designations/${id}/archive`, {}, { params: { org_id: orgId } }),
-  unarchive: (id: string, orgId: string) =>
-    apiClient.patch<Designation>(`/api/designations/${id}/unarchive`, {}, { params: { org_id: orgId } }),
-  delete: (id: string, orgId: string) =>
-    apiClient.delete<Designation>(`/api/designations/${id}`, { params: { org_id: orgId } }),
+    apiClient.post<Designation>("/api/designations", input, { params: { org_id: input.org_id, consultancy_id: input.consultancy_id } }),
+  update: (id: string, input: UpdateDesignationInput, orgId: string, consultancyId: string) =>
+    apiClient.patch<Designation>(`/api/designations/${id}`, input, { params: { org_id: orgId, consultancy_id: consultancyId } }),
+  archive: (id: string, orgId: string, consultancyId: string) =>
+    apiClient.patch<Designation>(`/api/designations/${id}/archive`, {}, { params: { org_id: orgId, consultancy_id: consultancyId } }),
+  unarchive: (id: string, orgId: string, consultancyId: string) =>
+    apiClient.patch<Designation>(`/api/designations/${id}/unarchive`, {}, { params: { org_id: orgId, consultancy_id: consultancyId } }),
+  delete: (id: string, orgId: string, consultancyId: string) =>
+    apiClient.delete<Designation>(`/api/designations/${id}`, { params: { org_id: orgId, consultancy_id: consultancyId } }),
 };

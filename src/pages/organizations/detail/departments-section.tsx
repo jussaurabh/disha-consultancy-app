@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { MoreHorizontal, Plus } from "lucide-react";
 import { format } from "date-fns";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { departmentsApi, type Department, type ListDepartmentsResponse } from "@/api/departments";
+import { departmentsApi, type Department } from "@/api/departments";
 import { useAuth } from "@/providers/use-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -65,12 +65,14 @@ type DepartmentFormValues = z.infer<typeof departmentSchema>;
 function DepartmentDialog({
   open,
   orgId,
+  consultancyId,
   editing,
   onClose,
   onSuccess,
 }: {
   open: boolean;
   orgId: string;
+  consultancyId: string;
   editing: Department | null;
   onClose: () => void;
   onSuccess: (message: string) => void;
@@ -84,8 +86,8 @@ function DepartmentDialog({
   const mutation = useMutation({
     mutationFn: (values: DepartmentFormValues) =>
       isEditMode
-        ? departmentsApi.update(editing._id, values, orgId).then((r) => r.data)
-        : departmentsApi.create({ org_id: orgId, ...values }).then((r) => r.data),
+        ? departmentsApi.update(editing._id, values, orgId, consultancyId).then((r) => r.data)
+        : departmentsApi.create({ org_id: orgId, consultancy_id: consultancyId, ...values }).then((r) => r.data),
     onSuccess: () => {
       onSuccess(isEditMode ? "Department updated" : "Department created");
       form.reset();
@@ -169,7 +171,7 @@ function DepartmentDialog({
 }
 
 export default function OrgDepartmentsSection({ orgId }: { orgId: string }) {
-  const { hasPermission } = useAuth();
+  const { hasPermission, user } = useAuth();
   const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
   const [listError, setListError] = useState<string | null>(null);
@@ -179,23 +181,26 @@ export default function OrgDepartmentsSection({ orgId }: { orgId: string }) {
   const [deleteRow, setDeleteRow] = useState<Department | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
+  const consultancyId = user?.scope_id ?? "";
   const canCreate = hasPermission("department:create");
 
-  const { data: response, isLoading, error, refetch } = useQuery({
+  const { data: response, isLoading, isError } = useQuery({
     queryKey: ["departments", orgId, page],
     queryFn: () =>
-      departmentsApi.list({ org_id: orgId, page, limit: 20 }).then((r) => r.data),
-    onError: (err) => {
-      setListError((err as ApiError)?.response?.data?.message ?? "Failed to load departments");
-    },
-    onSuccess: () => {
-      setListError(null);
-    },
+      departmentsApi.list({ org_id: orgId, consultancy_id: consultancyId, page, limit: 20 }).then((r) => r.data),
   });
+
+  // Handle query errors and success
+  useEffect(() => {
+    if (isError) {
+      setListError((response as unknown as ApiError)?.response?.data?.message ?? "Failed to load departments");
+    } else {
+      setListError(null);
+    }
+  }, [isError, response]);
 
   const departments = response?.data ?? [];
   const totalPages = response?.totalPages ?? 1;
-  const total = response?.total ?? 0;
 
   const handleSuccess = (message: string) => {
     setSuccessMessage(message);
@@ -205,7 +210,7 @@ export default function OrgDepartmentsSection({ orgId }: { orgId: string }) {
   };
 
   const archiveMutation = useMutation({
-    mutationFn: (id: string) => departmentsApi.archive(id, orgId),
+    mutationFn: (id: string) => departmentsApi.archive(id, orgId, consultancyId),
     onSuccess: () => {
       handleSuccess("Department archived");
       setArchiveRow(null);
@@ -216,7 +221,7 @@ export default function OrgDepartmentsSection({ orgId }: { orgId: string }) {
   });
 
   const unarchiveMutation = useMutation({
-    mutationFn: (id: string) => departmentsApi.unarchive(id, orgId),
+    mutationFn: (id: string) => departmentsApi.unarchive(id, orgId, consultancyId),
     onSuccess: () => {
       handleSuccess("Department unarchived");
     },
@@ -226,7 +231,7 @@ export default function OrgDepartmentsSection({ orgId }: { orgId: string }) {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => departmentsApi.delete(id, orgId),
+    mutationFn: (id: string) => departmentsApi.delete(id, orgId, consultancyId),
     onSuccess: () => {
       handleSuccess("Department deleted");
       setDeleteRow(null);
@@ -398,6 +403,7 @@ export default function OrgDepartmentsSection({ orgId }: { orgId: string }) {
       <DepartmentDialog
         open={createOpen}
         orgId={orgId}
+        consultancyId={consultancyId}
         editing={editing}
         onClose={() => { setCreateOpen(false); setEditing(null); }}
         onSuccess={handleSuccess}

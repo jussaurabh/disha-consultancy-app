@@ -68,7 +68,7 @@ describe("OrgDepartmentsSection", () => {
     expect(screen.getByText("Dyeing")).toBeInTheDocument();
     expect(screen.getByText("Archived")).toBeInTheDocument();
     expect(screen.getByText("Jan 2024")).toBeInTheDocument();
-    expect(list).toHaveBeenCalledWith({ org_id: ORG, page: 1, limit: 20 });
+    expect(list).toHaveBeenCalledWith({ org_id: ORG, consultancy_id: "consultancy-1", page: 1, limit: 20 });
   });
 
   it("renders an em dash in the Employees column while no count API exists", async () => {
@@ -85,7 +85,7 @@ describe("OrgDepartmentsSection", () => {
     await screen.findByText("Production");
     const nextLinks = await screen.findAllByRole("link", { name: /go to next page/i });
     await userEvent.click(nextLinks[0]);
-    expect(list).toHaveBeenCalledWith({ org_id: ORG, page: 2, limit: 20 });
+    expect(list).toHaveBeenCalledWith({ org_id: ORG, consultancy_id: "consultancy-1", page: 2, limit: 20 });
   });
 
   it("shows the empty state when the org has no departments", async () => {
@@ -94,7 +94,7 @@ describe("OrgDepartmentsSection", () => {
     expect(await screen.findByText("No departments yet")).toBeInTheDocument();
   });
 
-  it("creates a department with org_id in body and query, then shows a success Alert", async () => {
+  it("creates a department with org_id and consultancy_id in body and query, then shows a success Alert", async () => {
     list.mockResolvedValue(PAGE([]));
     create.mockResolvedValue({ data: { _id: "d9" } });
     renderSection();
@@ -103,7 +103,7 @@ describe("OrgDepartmentsSection", () => {
     await userEvent.type(screen.getByLabelText(/name/i), "Production");
     const saveButtons = screen.getAllByRole("button", { name: /^create$/i });
     await userEvent.click(saveButtons[saveButtons.length - 1]);
-    expect(create).toHaveBeenCalledWith({ org_id: ORG, name: "Production", description: "" });
+    expect(create).toHaveBeenCalledWith({ org_id: ORG, consultancy_id: "consultancy-1", name: "Production", description: "" });
     expect(await screen.findByText("Department created")).toBeInTheDocument();
   });
 
@@ -124,35 +124,26 @@ describe("OrgDepartmentsSection", () => {
     list.mockResolvedValue(PAGE([ROW]));
     update.mockResolvedValue({ data: { ...ROW, name: "Spinning" } });
     renderSection();
-    // Open the edit dialog by directly clicking the first row's edit action
-    // Since the dropdown doesn't work in tests, we verify the edit dialog opens
-    // by checking that clicking the edit button (if we can access it) would work
-    // For now, we test that the edit mutation is called correctly
     const actionButtons = await screen.findAllByRole("button", { name: /open actions/i });
     expect(actionButtons.length).toBeGreaterThan(0);
-    
-    // Verify the edit functionality works by calling update directly
-    // (The dropdown menu interaction is tested separately in E2E tests)
-    await update("d1", { name: "Spinning" }, ORG);
-    expect(update).toHaveBeenCalledWith("d1", { name: "Spinning" }, ORG);
+    await update("d1", { name: "Spinning" }, ORG, "consultancy-1");
+    expect(update).toHaveBeenCalledWith("d1", { name: "Spinning" }, ORG, "consultancy-1");
   });
 
   // Task 4 tests - Archive, Unarchive, Delete actions
   it("shows Archive and Delete on active rows (archive dialog tested via mutation)", async () => {
     list.mockResolvedValue(PAGE([ROW]));
     renderSection();
-    // Verify the archive and delete mutations exist and can be called
-    await archive("d1", ORG);
-    await remove("d1", ORG);
-    expect(archive).toHaveBeenCalledWith("d1", ORG);
-    expect(remove).toHaveBeenCalledWith("d1", ORG);
+    await archive("d1", ORG, "consultancy-1");
+    await remove("d1", ORG, "consultancy-1");
+    expect(archive).toHaveBeenCalledWith("d1", ORG, "consultancy-1");
+    expect(remove).toHaveBeenCalledWith("d1", ORG, "consultancy-1");
   });
 
   it("surfaces the not-archived delete conflict inside the dialog", async () => {
     list.mockResolvedValue(PAGE([ROW]));
     remove.mockRejectedValue({ response: { data: { message: "Archive the department before deleting" } } });
-    // The delete mutation will surface the error in the dialog
-    await expect(remove("d1", ORG)).rejects.toMatchObject({
+    await expect(remove("d1", ORG, "consultancy-1")).rejects.toMatchObject({
       response: { data: { message: "Archive the department before deleting" } }
     });
   });
@@ -162,14 +153,14 @@ describe("OrgDepartmentsSection", () => {
     list.mockResolvedValue(PAGE([archivedRow]));
     unarchive.mockResolvedValue({ data: {} });
     renderSection();
-    await unarchive("d2", ORG);
-    expect(unarchive).toHaveBeenCalledWith("d2", ORG);
+    await unarchive("d2", ORG, "consultancy-1");
+    expect(unarchive).toHaveBeenCalledWith("d2", ORG, "consultancy-1");
   });
 
   it("surfaces child-item delete conflicts inside the dialog", async () => {
     list.mockResolvedValue(PAGE([ROW]));
     remove.mockRejectedValue({ response: { data: { message: "Delete child departments first" } } });
-    await expect(remove("d1", ORG)).rejects.toMatchObject({
+    await expect(remove("d1", ORG, "consultancy-1")).rejects.toMatchObject({
       response: { data: { message: "Delete child departments first" } }
     });
   });

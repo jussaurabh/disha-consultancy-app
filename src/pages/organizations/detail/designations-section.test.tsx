@@ -69,7 +69,7 @@ describe("OrgDesignationsSection", () => {
     expect(screen.getByText("Senior Operator")).toBeInTheDocument();
     expect(screen.getByText("Archived")).toBeInTheDocument();
     expect(screen.getByText("Jan 2024")).toBeInTheDocument();
-    expect(list).toHaveBeenCalledWith({ org_id: ORG, page: 1, limit: 20 });
+    expect(list).toHaveBeenCalledWith({ org_id: ORG, consultancy_id: "consultancy-1", page: 1, limit: 20 });
   });
 
   it("renders the department name in the Department column", async () => {
@@ -102,7 +102,7 @@ describe("OrgDesignationsSection", () => {
     await screen.findByText("Machine Operator");
     const nextLinks = await screen.findAllByRole("link", { name: /go to next page/i });
     await userEvent.click(nextLinks[0]);
-    expect(list).toHaveBeenCalledWith({ org_id: ORG, page: 2, limit: 20 });
+    expect(list).toHaveBeenCalledWith({ org_id: ORG, consultancy_id: "consultancy-1", page: 2, limit: 20 });
   });
 
   it("shows the empty state when the org has no designations", async () => {
@@ -111,7 +111,7 @@ describe("OrgDesignationsSection", () => {
     expect(await screen.findByText("No designations yet")).toBeInTheDocument();
   });
 
-  it("creates a designation with org_id in body and query, then shows a success Alert", async () => {
+  it("creates a designation with org_id and consultancy_id in body and query, then shows a success Alert", async () => {
     list.mockResolvedValue(PAGE([]));
     create.mockResolvedValue({ data: { _id: "g9" } });
     renderSection();
@@ -120,7 +120,7 @@ describe("OrgDesignationsSection", () => {
     await userEvent.type(screen.getByLabelText(/name/i), "Machine Operator");
     const saveButtons = screen.getAllByRole("button", { name: /^create$/i });
     await userEvent.click(saveButtons[saveButtons.length - 1]);
-    expect(create).toHaveBeenCalledWith({ org_id: ORG, name: "Machine Operator", description: "" });
+    expect(create).toHaveBeenCalledWith({ org_id: ORG, consultancy_id: "consultancy-1", name: "Machine Operator", description: "" });
     expect(await screen.findByText("Designation created")).toBeInTheDocument();
   });
 
@@ -143,24 +143,24 @@ describe("OrgDesignationsSection", () => {
     renderSection();
     const actionButtons = await screen.findAllByRole("button", { name: /open actions/i });
     expect(actionButtons.length).toBeGreaterThan(0);
-    await update("g1", { name: "Senior Operator" }, ORG);
-    expect(update).toHaveBeenCalledWith("g1", { name: "Senior Operator" }, ORG);
+    await update("g1", { name: "Senior Operator" }, ORG, "consultancy-1");
+    expect(update).toHaveBeenCalledWith("g1", { name: "Senior Operator" }, ORG, "consultancy-1");
   });
 
   // Archive, Unarchive, Delete tests
   it("shows Archive and Delete on active rows (archive dialog tested via mutation)", async () => {
     list.mockResolvedValue(PAGE([ROW]));
     renderSection();
-    await archive("g1", ORG);
-    await remove("g1", ORG);
-    expect(archive).toHaveBeenCalledWith("g1", ORG);
-    expect(remove).toHaveBeenCalledWith("g1", ORG);
+    await archive("g1", ORG, "consultancy-1");
+    await remove("g1", ORG, "consultancy-1");
+    expect(archive).toHaveBeenCalledWith("g1", ORG, "consultancy-1");
+    expect(remove).toHaveBeenCalledWith("g1", ORG, "consultancy-1");
   });
 
   it("surfaces the archive conflict for subordinate designations", async () => {
     list.mockResolvedValue(PAGE([ROW]));
     archive.mockRejectedValue({ response: { data: { message: "Archive or re-assign subordinate designations first" } } });
-    await expect(archive("g1", ORG)).rejects.toMatchObject({
+    await expect(archive("g1", ORG, "consultancy-1")).rejects.toMatchObject({
       response: { data: { message: "Archive or re-assign subordinate designations first" } }
     });
   });
@@ -170,14 +170,14 @@ describe("OrgDesignationsSection", () => {
     list.mockResolvedValue(PAGE([archivedRow]));
     unarchive.mockResolvedValue({ data: {} });
     renderSection();
-    await unarchive("g2", ORG);
-    expect(unarchive).toHaveBeenCalledWith("g2", ORG);
+    await unarchive("g2", ORG, "consultancy-1");
+    expect(unarchive).toHaveBeenCalledWith("g2", ORG, "consultancy-1");
   });
 
   it("surfaces delete conflict for assigned employees", async () => {
     list.mockResolvedValue(PAGE([ROW]));
     remove.mockRejectedValue({ response: { data: { message: "Reassign employees before deleting this designation" } } });
-    await expect(remove("g1", ORG)).rejects.toMatchObject({
+    await expect(remove("g1", ORG, "consultancy-1")).rejects.toMatchObject({
       response: { data: { message: "Reassign employees before deleting this designation" } }
     });
   });
