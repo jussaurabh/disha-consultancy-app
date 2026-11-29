@@ -1,0 +1,479 @@
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { MoreHorizontal, Plus } from "lucide-react";
+import { format } from "date-fns";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { designationsApi, type Designation, type ListDesignationsResponse } from "@/api/designations";
+import { useAuth } from "@/providers/use-auth";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Alert } from "@/components/ui/alert";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationPrevious,
+  PaginationNext,
+} from "@/components/ui/pagination";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+
+type ApiError = { response?: { data?: { message?: string } } };
+
+const designationSchema = z.object({
+  name: z.string().min(1, "Name is required").max(120, "Name must be 120 characters or fewer"),
+  description: z.string().max(500, "Description must be 500 characters or fewer").optional(),
+});
+
+type DesignationFormValues = z.infer<typeof designationSchema>;
+
+function DesignationDialog({
+  open,
+  orgId,
+  editing,
+  onClose,
+  onSuccess,
+}: {
+  open: boolean;
+  orgId: string;
+  editing: Designation | null;
+  onClose: () => void;
+  onSuccess: (message: string) => void;
+}) {
+  const form = useForm<DesignationFormValues>({
+    resolver: zodResolver(designationSchema),
+    defaultValues: { name: "", description: "" },
+  });
+
+  const isEditMode = !!editing;
+  const mutation = useMutation({
+    mutationFn: (values: DesignationFormValues) =>
+      isEditMode
+        ? designationsApi.update(editing._id, values, orgId).then((r) => r.data)
+        : designationsApi.create({ org_id: orgId, ...values }).then((r) => r.data),
+    onSuccess: () => {
+      onSuccess(isEditMode ? "Designation updated" : "Designation created");
+      form.reset();
+      onClose();
+    },
+    onError: (error) => {
+      // Error is handled by the Alert inside the dialog
+    },
+  });
+
+  // Reset form when editing changes
+  if (isEditMode && editing) {
+    form.reset({
+      name: editing.name,
+      description: editing.description ?? "",
+    });
+  }
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) onClose();
+      }}
+    >
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{isEditMode ? "Edit designation" : "Create designation"}</DialogTitle>
+          <DialogDescription>
+            {isEditMode ? "Update the designation details." : "Add a new designation to this organization."}
+          </DialogDescription>
+        </DialogHeader>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit((v) => mutation.mutate(v))} className="space-y-4">
+            {mutation.isError && (
+              <Alert variant="destructive" title="Failed to save designation">
+                {(mutation.error as ApiError)?.response?.data?.message ?? "Failed to save designation"}
+              </Alert>
+            )}
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Name</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g., Machine Operator" {...field} maxLength={120} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="description"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Description</FormLabel>
+                  <FormControl>
+                    <Textarea placeholder="Optional description" {...field} maxLength={500} rows={3} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button variant="secondary" type="button">
+                  Cancel
+                </Button>
+              </DialogClose>
+              <Button type="submit" disabled={mutation.isPending}>
+                {mutation.isPending ? (isEditMode ? "Saving…" : "Creating…") : isEditMode ? "Save" : "Create"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export default function OrgDesignationsSection({ orgId }: { orgId: string }) {
+  const { hasPermission } = useAuth();
+  const queryClient = useQueryClient();
+  const [page, setPage] = useState(1);
+  const [listError, setListError] = useState<string | null>(null);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [editing, setEditing] = useState<Designation | null>(null);
+  const [archiveRow, setArchiveRow] = useState<Designation | null>(null);
+  const [deleteRow, setDeleteRow] = useState<Designation | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+  const canCreate = hasPermission("designation:create");
+
+  const { data: response, isLoading, error, refetch } = useQuery({
+    queryKey: ["designations", orgId, page],
+    queryFn: () =>
+      designationsApi.list({ org_id: orgId, page, limit: 20 }).then((r) => r.data),
+    onError: (err) => {
+      setListError((err as ApiError)?.response?.data?.message ?? "Failed to load designations");
+    },
+    onSuccess: () => {
+      setListError(null);
+    },
+  });
+
+  const designations = response?.data ?? [];
+  const totalPages = response?.totalPages ?? 1;
+  const total = response?.total ?? 0;
+
+  const handleSuccess = (message: string) => {
+    setSuccessMessage(message);
+    queryClient.invalidateQueries({ queryKey: ["designations", orgId] });
+    // Clear success message after 3 seconds
+    setTimeout(() => setSuccessMessage(null), 3000);
+  };
+
+  const archiveMutation = useMutation({
+    mutationFn: (id: string) => designationsApi.archive(id, orgId),
+    onSuccess: () => {
+      handleSuccess("Designation archived");
+      setArchiveRow(null);
+    },
+    onError: (error) => {
+      // Error handled by Alert in dialog
+    },
+  });
+
+  const unarchiveMutation = useMutation({
+    mutationFn: (id: string) => designationsApi.unarchive(id, orgId),
+    onSuccess: () => {
+      handleSuccess("Designation unarchived");
+    },
+    onError: (error) => {
+      // Error handled by Alert in dialog
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => designationsApi.delete(id, orgId),
+    onSuccess: () => {
+      handleSuccess("Designation deleted");
+      setDeleteRow(null);
+    },
+    onError: (error) => {
+      // Error handled by Alert in dialog
+    },
+  });
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-lg font-semibold">Designations</h2>
+          <p className="text-sm text-muted-foreground">
+            Job titles used across this organization's employees.
+          </p>
+        </div>
+        {canCreate && (
+          <Button onClick={() => { setEditing(null); setCreateOpen(true); }}>
+            <Plus className="size-4" />
+            Create
+          </Button>
+        )}
+      </div>
+
+      {listError && (
+        <Alert variant="destructive" title="List failed" onClose={() => setListError(null)}>
+          {listError}
+        </Alert>
+      )}
+
+      {successMessage && (
+        <Alert variant="success" title={successMessage} onClose={() => setSuccessMessage(null)} />
+      )}
+
+      {isLoading && (
+        <div className="space-y-2">
+          {[1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-12 w-full rounded-lg" />
+          ))}
+        </div>
+      )}
+
+      {!isLoading && designations.length === 0 && (
+        <EmptyState
+          variant="no-data"
+          title="No designations yet"
+          subTitle="Create the first designation to get started."
+        />
+      )}
+
+      {!isLoading && designations.length > 0 && (
+        <div className="rounded-lg border">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead>Department</TableHead>
+                <TableHead>Employees</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Created at</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {designations.map((row) => (
+                <TableRow
+                  key={row._id}
+                  className={`hover:bg-muted/30 ${row.is_archived ? "opacity-50" : ""}`}
+                >
+                  <TableCell className="font-medium">{row.name}</TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {row.department_name ?? "—"}
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {row.employee_count ?? "—"}
+                  </TableCell>
+                  <TableCell>
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium ${
+                        row.is_archived
+                          ? "bg-muted text-muted-foreground"
+                          : "bg-primary/10 text-primary"
+                      }`}
+                    >
+                      <span
+                        className={`size-1.5 rounded-full ${
+                          row.is_archived ? "bg-muted-foreground" : "bg-primary"
+                        }`}
+                      />
+                      {row.is_archived ? "Archived" : "Active"}
+                    </span>
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {row.created_at
+                      ? format(new Date(row.created_at), "MMM yyyy")
+                      : "—"}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="outline" size="sm" aria-label="Open actions">
+                          <MoreHorizontal className="size-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        {hasPermission("designation:update") && (
+                          <DropdownMenuItem onClick={() => { setEditing(row); setCreateOpen(true); }}>
+                            Edit
+                          </DropdownMenuItem>
+                        )}
+                        {hasPermission("designation:archive") && !row.is_archived && (
+                          <DropdownMenuItem onClick={() => setArchiveRow(row)}>
+                            Archive
+                          </DropdownMenuItem>
+                        )}
+                        {hasPermission("designation:unarchive") && row.is_archived && (
+                          <DropdownMenuItem onClick={() => unarchiveMutation.mutate(row._id)}>
+                            Unarchive
+                          </DropdownMenuItem>
+                        )}
+                        {hasPermission("designation:delete") && (
+                          <DropdownMenuItem variant="destructive" onClick={() => setDeleteRow(row)}>
+                            Delete
+                          </DropdownMenuItem>
+                        )}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+
+      {totalPages > 1 && (
+        <Pagination>
+          <PaginationContent>
+            <PaginationItem>
+              <PaginationPrevious
+                href="#"
+                onClick={(e) => {
+                  e.preventDefault();
+                  if (page > 1) setPage(page - 1);
+                }}
+              />
+            </PaginationItem>
+            <PaginationItem>
+              <PaginationLink
+                aria-current="page"
+                className="text-sm text-muted-foreground"
+                onClick={(e) => e.preventDefault()}
+              >
+                Page {page} of {totalPages}
+              </PaginationLink>
+            </PaginationItem>
+            <PaginationItem>
+              <PaginationNext
+                href="#"
+                onClick={(e) => {
+                  e.preventDefault();
+                  if (page < totalPages) setPage(page + 1);
+                }}
+              />
+            </PaginationItem>
+          </PaginationContent>
+        </Pagination>
+      )}
+
+      {/* Create/Edit Dialog */}
+      <DesignationDialog
+        open={createOpen}
+        orgId={orgId}
+        editing={editing}
+        onClose={() => { setCreateOpen(false); setEditing(null); }}
+        onSuccess={handleSuccess}
+      />
+
+      {/* Archive confirmation dialog */}
+      <Dialog
+        open={!!archiveRow}
+        onOpenChange={(open) => {
+          if (!open) setArchiveRow(null);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Archive "{archiveRow?.name ?? "this designation"}"</DialogTitle>
+            <DialogDescription>
+              Archiving hides it from active lists. Designations with subordinate designations cannot be archived.
+            </DialogDescription>
+          </DialogHeader>
+          {archiveMutation.isError && (
+            <Alert variant="destructive" title="Archive failed">
+              {(archiveMutation.error as ApiError)?.response?.data?.message ?? "Failed to archive designation"}
+            </Alert>
+          )}
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button variant="secondary">Cancel</Button>
+            </DialogClose>
+            <Button
+              variant="destructive"
+              disabled={archiveMutation.isPending}
+              onClick={() => archiveRow && archiveMutation.mutate(archiveRow._id)}
+            >
+              {archiveMutation.isPending ? "Archiving…" : "Archive"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete confirmation dialog */}
+      <Dialog
+        open={!!deleteRow}
+        onOpenChange={(open) => {
+          if (!open) setDeleteRow(null);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete "{deleteRow?.name ?? "this designation"}"</DialogTitle>
+            <DialogDescription>
+              This permanently deletes the designation. Designations with assigned employees cannot be deleted.
+            </DialogDescription>
+          </DialogHeader>
+          {deleteMutation.isError && (
+            <Alert variant="destructive" title="Delete failed">
+              {(deleteMutation.error as ApiError)?.response?.data?.message ?? "Failed to delete designation"}
+            </Alert>
+          )}
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button variant="secondary">Cancel</Button>
+            </DialogClose>
+            <Button
+              variant="destructive"
+              disabled={deleteMutation.isPending}
+              onClick={() => deleteRow && deleteMutation.mutate(deleteRow._id)}
+            >
+              {deleteMutation.isPending ? "Deleting…" : "Delete"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
