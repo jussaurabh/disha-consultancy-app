@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import {
   Link,
   useParams,
@@ -45,6 +45,9 @@ export default function OrganizationDetailPage() {
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
   const [isEditing, setIsEditing] = useState(false);
+  const [dirtySections, setDirtySections] = useState<Record<SectionId, boolean>>({});
+  const [pendingTab, setPendingTab] = useState<SectionId | null>(null);
+  const [showUnsavedChangesDialog, setShowUnsavedChangesDialog] = useState(false);
 
   const canEdit = hasPermission("org:update");
   const canDelete = hasPermission("org:delete");
@@ -138,6 +141,59 @@ export default function OrganizationDetailPage() {
   const isNotFound =
     (error as { response?: { status?: number } })?.response?.status === 404;
 
+  const handleDirtyChange = useCallback((sectionId: SectionId, isDirty: boolean) => {
+    setDirtySections((prev) => ({ ...prev, [sectionId]: isDirty }));
+  }, []);
+
+  const hasUnsavedChanges = Object.values(dirtySections).some((dirty) => dirty);
+
+  const handleTabChange = (value: string) => {
+    const newTab = value as SectionId;
+    if (hasUnsavedChanges && newTab !== tab) {
+      setPendingTab(newTab);
+      setShowUnsavedChangesDialog(true);
+      return;
+    }
+    setSearchParams(value === "company" ? {} : { tab: value });
+  };
+
+  const handleConfirmTabChange = () => {
+    if (pendingTab) {
+      setSearchParams(pendingTab === "company" ? {} : { tab: pendingTab });
+      setPendingTab(null);
+    }
+    setShowUnsavedChangesDialog(false);
+  };
+
+  const handleCancelEditing = () => {
+    // Reset all dirty forms
+    setDirtySections({});
+    if (pendingTab) {
+      setSearchParams(pendingTab === "company" ? {} : { tab: pendingTab });
+      setPendingTab(null);
+    }
+    setShowUnsavedChangesDialog(false);
+  };
+
+  const rawTab = searchParams.get("tab");
+  const visibleSections = [
+    ...SECTIONS.filter(
+      (section) => section.id !== "settings" || canDelete || canArchive,
+    ),
+  ].filter((section) => section.id !== "users" || canListUsers);
+  const SECTION_IDS = visibleSections.map((section) => section.id);
+  const tab = SECTION_IDS.includes(rawTab as SectionId)
+    ? (rawTab as SectionId)
+    : "company";
+  const initial = org?.company_name?.charAt(0).toUpperCase();
+  const statusBadge = org?.status
+    ? {
+        text: org.status === "active" ? "Active" : "Inactive",
+        tone:
+          org.status === "active" ? ("accent" as const) : ("danger" as const),
+      }
+    : undefined;
+
   if (isLoading) {
     return (
       <div className="space-y-6">
@@ -183,27 +239,6 @@ export default function OrganizationDetailPage() {
   }
 
   if (!org) return null;
-
-  const visibleSections = [
-    ...SECTIONS.filter(
-      (section) => section.id !== "settings" || canDelete || canArchive,
-    ),
-  ].filter((section) => section.id !== "users" || canListUsers);
-  const SECTION_IDS = visibleSections.map((section) => section.id);
-  const rawTab = searchParams.get("tab");
-  const tab = SECTION_IDS.includes(rawTab as SectionId)
-    ? (rawTab as SectionId)
-    : "company";
-  const handleTabChange = (value: string) =>
-    setSearchParams(value === "company" ? {} : { tab: value });
-  const initial = org.company_name.charAt(0).toUpperCase();
-  const statusBadge = org.status
-    ? {
-        text: org.status === "active" ? "Active" : "Inactive",
-        tone:
-          org.status === "active" ? ("accent" as const) : ("danger" as const),
-      }
-    : undefined;
 
   return (
     <>
@@ -254,6 +289,7 @@ export default function OrganizationDetailPage() {
               isEditing={isEditing}
               onEditOpen={() => setIsEditing(true)}
               onEditClose={() => setIsEditing(false)}
+              onDirtyChange={(dirty) => handleDirtyChange("company", dirty)}
             />
             <StatsRail usersTotal={usersTotal} />
           </div>
@@ -266,6 +302,7 @@ export default function OrganizationDetailPage() {
               isEditing={isEditing}
               onEditOpen={() => setIsEditing(true)}
               onEditClose={() => setIsEditing(false)}
+              onDirtyChange={(dirty) => handleDirtyChange("contact", dirty)}
             />
           </div>
         )}
@@ -277,6 +314,7 @@ export default function OrganizationDetailPage() {
               isEditing={isEditing}
               onEditOpen={() => setIsEditing(true)}
               onEditClose={() => setIsEditing(false)}
+              onDirtyChange={(dirty) => handleDirtyChange("bank", dirty)}
             />
           </div>
         )}
@@ -288,6 +326,7 @@ export default function OrganizationDetailPage() {
               isEditing={isEditing}
               onEditOpen={() => setIsEditing(true)}
               onEditClose={() => setIsEditing(false)}
+              onDirtyChange={(dirty) => handleDirtyChange("payroll", dirty)}
             />
           </div>
         )}
@@ -299,6 +338,7 @@ export default function OrganizationDetailPage() {
               isEditing={isEditing}
               onEditOpen={() => setIsEditing(true)}
               onEditClose={() => setIsEditing(false)}
+              onDirtyChange={(dirty) => handleDirtyChange("pf", dirty)}
             />
           </div>
         )}
@@ -310,6 +350,7 @@ export default function OrganizationDetailPage() {
               isEditing={isEditing}
               onEditOpen={() => setIsEditing(true)}
               onEditClose={() => setIsEditing(false)}
+              onDirtyChange={(dirty) => handleDirtyChange("esi", dirty)}
             />
           </div>
         )}
@@ -357,6 +398,33 @@ export default function OrganizationDetailPage() {
               onClick={() => deleteMutation.mutate()}
             >
               {deleteMutation.isPending ? "Deleting…" : "Delete"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={showUnsavedChangesDialog}
+        onOpenChange={(open) => {
+          if (!open) {
+            setShowUnsavedChangesDialog(false);
+            setPendingTab(null);
+          }
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Unsaved changes</DialogTitle>
+            <DialogDescription>
+              You have unsaved changes. If you switch tabs, your changes will be lost.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="secondary" onClick={handleCancelEditing}>
+              Cancel editing
+            </Button>
+            <Button onClick={handleConfirmTabChange}>
+              Continue editing
             </Button>
           </DialogFooter>
         </DialogContent>

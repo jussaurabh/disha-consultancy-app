@@ -1,6 +1,7 @@
-import { useForm } from "react-hook-form";
+import { useForm, useFormState } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useEffect, useRef } from "react";
 import {
   Form,
   FormControl,
@@ -23,6 +24,13 @@ import { useOrgSectionMutation } from "./use-org-section-mutation";
 import { SECTION_COPY } from "./sections";
 import { BANK_NAME_OPTIONS } from "@/lib/org-options";
 
+// Helper to extract only dirty fields from form values
+function getDirtyValues<T extends Record<string, unknown>>(values: T, dirtyFields: Partial<Record<keyof T, boolean>>): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(values).filter(([key]) => dirtyFields[key as keyof T] === true)
+  ) as Partial<T>;
+}
+
 const bankSchema = z.object({
   bank_name: z.string().optional(),
   ifsc_code: z.string().optional(),
@@ -38,12 +46,14 @@ export function BankSection({
   isEditing,
   onEditOpen,
   onEditClose,
+  onDirtyChange,
 }: {
   org: Organization;
   canEdit: boolean;
   isEditing: boolean;
   onEditOpen: () => void;
   onEditClose: () => void;
+  onDirtyChange?: (isDirty: boolean) => void;
 }) {
   const form = useForm<BankValues>({
     resolver: zodResolver(bankSchema),
@@ -55,12 +65,25 @@ export function BankSection({
     },
   });
 
+  // Track form dirty state - only notify parent when dirty state actually changes
+  const { isDirty } = useFormState({ control: form.control });
+  const prevIsDirtyRef = useRef(isDirty);
+  useEffect(() => {
+    if (isDirty !== prevIsDirtyRef.current) {
+      prevIsDirtyRef.current = isDirty;
+      onDirtyChange?.(isDirty);
+    }
+  }, [isDirty, onDirtyChange]);
+
   const mutation = useOrgSectionMutation({
     orgId: org._id,
     consultancyId: org.consultancy_id,
     section: "bank",
     onEditClose,
+    onReset: () => form.reset(),
   });
+
+  const { dirtyFields } = useFormState({ control: form.control });
 
   return (
     <DetailSection
@@ -81,7 +104,14 @@ export function BankSection({
       <Form {...form}>
         <form
           id="bank-details-form"
-          onSubmit={form.handleSubmit((v) => mutation.mutate(v))}
+          onSubmit={form.handleSubmit((v) => {
+            const payload = getDirtyValues(v, dirtyFields);
+            if (Object.keys(payload).length > 0) {
+              mutation.mutate(payload);
+            } else {
+              onEditClose();
+            }
+          })}
         >
           {isEditing ? (
             <div data-slot="detail-band-edit">

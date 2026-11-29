@@ -1,4 +1,5 @@
-import { useForm } from "react-hook-form";
+import { useForm, useFormState } from "react-hook-form";
+import { useEffect, useRef } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { type Organization } from "@/api/orgs";
@@ -30,6 +31,13 @@ import { DetailRow, DetailRowValue, SectionBandActions } from "./detail-shared";
 import { useOrgSectionMutation } from "./use-org-section-mutation";
 import { SECTION_COPY } from "./sections";
 
+// Helper to extract only dirty fields from form values
+function getDirtyValues<T extends Record<string, unknown>>(values: T, dirtyFields: Partial<Record<keyof T, boolean>>): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(values).filter(([key]) => dirtyFields[key as keyof T] === true)
+  ) as Partial<T>;
+}
+
 // --- Schemas ---
 
 const companyDetailsSchema = z.object({
@@ -51,12 +59,14 @@ export function CompanyDetailsSection({
   isEditing,
   onEditOpen,
   onEditClose,
+  onDirtyChange,
 }: {
   org: Organization;
   canEdit: boolean;
   isEditing: boolean;
   onEditOpen: () => void;
   onEditClose: () => void;
+  onDirtyChange?: (isDirty: boolean) => void;
 }) {
   const form = useForm<CompanyDetailsValues>({
     resolver: zodResolver(companyDetailsSchema),
@@ -72,12 +82,25 @@ export function CompanyDetailsSection({
     },
   });
 
+  // Track form dirty state - only notify parent when dirty state actually changes
+  const { isDirty } = useFormState({ control: form.control });
+  const prevIsDirtyRef = useRef(isDirty);
+  useEffect(() => {
+    if (isDirty !== prevIsDirtyRef.current) {
+      prevIsDirtyRef.current = isDirty;
+      onDirtyChange?.(isDirty);
+    }
+  }, [isDirty, onDirtyChange]);
+
   const mutation = useOrgSectionMutation({
     orgId: org._id,
     consultancyId: org.consultancy_id,
     section: "company",
     onEditClose,
+    onReset: () => form.reset(),
   });
+
+  const { dirtyFields } = useFormState({ control: form.control });
 
   const stateLabel =
     STATES_OPTIONS.find((o) => o.value === org.state)?.label ?? org.state;
@@ -101,11 +124,20 @@ export function CompanyDetailsSection({
       <Form {...form}>
         <form
           id="company-details-form"
-          onSubmit={form.handleSubmit((v) => mutation.mutate(v))}
+          onSubmit={form.handleSubmit((v) => {
+            const payload = getDirtyValues(v, dirtyFields);
+            // Only call mutation if there are actual changes
+            if (Object.keys(payload).length > 0) {
+              mutation.mutate(payload);
+            } else {
+              // No changes, just close edit mode
+              onEditClose();
+            }
+          })}
         >
           {isEditing ? (
             <div data-slot="detail-band-edit">
-              <DetailRow label="Company name">
+              <DetailRow label="Company name" required>
                 <FormField
                   control={form.control}
                   name="company_name"
@@ -126,14 +158,14 @@ export function CompanyDetailsSection({
                   render={({ field }) => (
                     <FormItem className="w-full">
                       <FormControl>
-                        <Input {...field} />
+                        <Input {...field} disabled />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
               </DetailRow>
-              <DetailRow label="State">
+              <DetailRow label="State" required>
                 <FormField
                   control={form.control}
                   name="state"
@@ -281,13 +313,13 @@ export function CompanyDetailsSection({
             </div>
           ) : (
             <div>
-              <DetailRow label="Company name">
+              <DetailRow label="Company name" required>
                 <DetailRowValue>{org.company_name}</DetailRowValue>
               </DetailRow>
               <DetailRow label="CNO">
                 <DetailRowValue>{org.cno}</DetailRowValue>
               </DetailRow>
-              <DetailRow label="State">
+              <DetailRow label="State" required>
                 <DetailRowValue>{stateLabel}</DetailRowValue>
               </DetailRow>
               <DetailRow label="Status">

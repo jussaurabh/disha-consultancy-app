@@ -6,9 +6,11 @@ import { DetailSectionAction } from "@/components/ui/detail-section";
 function DetailRow({
   label,
   children,
+  required,
 }: {
   label: string;
   children: ReactNode;
+  required?: boolean;
 }) {
   return (
     <div
@@ -16,8 +18,9 @@ function DetailRow({
       data-testid="detail-row"
       className="flex min-h-12 items-center gap-6 border-b border-line px-6 py-3 last:border-b-0"
     >
-      <span className="w-[220px] shrink-0 text-[13px] leading-4 text-muted">
+      <span className="w-[220px] shrink-0 text-[13px] leading-4 text-muted flex items-center gap-1">
         {label}
+        {required && <span className="text-copper" aria-hidden="true">*</span>}
       </span>
       {children}
     </div>

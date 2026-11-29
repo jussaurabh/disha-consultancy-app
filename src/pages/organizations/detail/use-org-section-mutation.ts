@@ -14,11 +14,13 @@ export function useOrgSectionMutation({
   consultancyId,
   section,
   onEditClose,
+  onReset,
 }: {
   orgId: string;
   consultancyId: string;
   section: SectionId;
   onEditClose: () => void;
+  onReset?: () => void;
 }) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -27,6 +29,7 @@ export function useOrgSectionMutation({
     onSuccess: (updated) => {
       queryClient.setQueryData(["org", consultancyId, orgId], updated);
       toast.success(SECTION_COPY[section].success);
+      onReset?.();
       onEditClose();
     },
     onError: (error) => {

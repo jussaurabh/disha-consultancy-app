@@ -1,6 +1,7 @@
-import { useForm } from "react-hook-form";
+import { useForm, useFormState } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useEffect, useRef } from "react";
 import {
   Form,
   FormControl,
@@ -18,6 +19,13 @@ import type { Organization } from "@/api/orgs";
 import { DetailRow, DetailRowValue, SectionBandActions } from "./detail-shared";
 import { useOrgSectionMutation } from "./use-org-section-mutation";
 import { SECTION_COPY } from "./sections";
+
+// Helper to extract only dirty fields from form values
+function getDirtyValues<T extends Record<string, unknown>>(values: T, dirtyFields: Partial<Record<keyof T, boolean>>): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(values).filter(([key]) => dirtyFields[key as keyof T] === true)
+  ) as Partial<T>;
+}
 
 const esiSchema = z.object({
   esi_number: z.string().optional(),
@@ -43,12 +51,14 @@ export function EsiSection({
   isEditing,
   onEditOpen,
   onEditClose,
+  onDirtyChange,
 }: {
   org: Organization;
   canEdit: boolean;
   isEditing: boolean;
   onEditOpen: () => void;
   onEditClose: () => void;
+  onDirtyChange?: (isDirty: boolean) => void;
 }) {
   const form = useForm<EsiValues>({
     resolver: zodResolver(esiSchema),
@@ -64,12 +74,25 @@ export function EsiSection({
     },
   });
 
+  // Track form dirty state - only notify parent when dirty state actually changes
+  const { isDirty } = useFormState({ control: form.control });
+  const prevIsDirtyRef = useRef(isDirty);
+  useEffect(() => {
+    if (isDirty !== prevIsDirtyRef.current) {
+      prevIsDirtyRef.current = isDirty;
+      onDirtyChange?.(isDirty);
+    }
+  }, [isDirty, onDirtyChange]);
+
   const mutation = useOrgSectionMutation({
     orgId: org._id,
     consultancyId: org.consultancy_id,
     section: "esi",
     onEditClose,
+    onReset: () => form.reset(),
   });
+
+  const { dirtyFields } = useFormState({ control: form.control });
 
   return (
     <DetailSection
@@ -90,11 +113,18 @@ export function EsiSection({
       <Form {...form}>
         <form
           id="esi-details-form"
-          onSubmit={form.handleSubmit((v) => mutation.mutate(v))}
+          onSubmit={form.handleSubmit((v) => {
+            const payload = getDirtyValues(v, dirtyFields);
+            if (Object.keys(payload).length > 0) {
+              mutation.mutate(payload);
+            } else {
+              onEditClose();
+            }
+          })}
         >
           {isEditing ? (
             <div data-slot="detail-band-edit">
-              <DetailRow label="ESI number">
+              <DetailRow label="ESI number" required>
                 <FormField
                   control={form.control}
                   name="esi_number"
@@ -238,7 +268,7 @@ export function EsiSection({
             </div>
           ) : (
             <div>
-              <DetailRow label="ESI number">
+              <DetailRow label="ESI number" required>
                 <DetailRowValue muted={!org.esi_number}>{org.esi_number ?? "—"}</DetailRowValue>
               </DetailRow>
               <DetailRow label="ESI start date">
