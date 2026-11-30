@@ -83,4 +83,8 @@ fileignoreconfig:
   checksum: b9057bd311abde1312c044b7de89a8b6f0cada1376637253b81d48e5d680f364
 - filename: src/pages/employees/new/core-panel.tsx
   checksum: cadd7d31812549810add9ca445fe0a6c6465626cd6ee424da3b68b3f774b1f04
+- filename: src/pages/employees/new/contact-panel.tsx
+  checksum: 8273af1484a7dda42f3c63a5928a7a9dacdda94ca9063a014d9a33bf45eba989
+- filename: src/pages/employees/new/personal-panel.tsx
+  checksum: 6cdf0526f823d3ad2fcaae1da911696b41eeec68d3cbdb4faff3df3c6fe57cc2
 version: "1.0"
