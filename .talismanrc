@@ -99,4 +99,10 @@ fileignoreconfig:
   checksum: ce44ac70a1e50bb6590139d4cd3b459cb72b6d34e9b1b52ee7011f2ab5dbe59b
 - filename: src/pages/employees/new/pf-panel.tsx
   checksum: 38fc3e00d07f9838b830b042e552c31d5b4e23df684f751ebfec4552c62ffa9f
+- filename: src/pages/employees/new/leave-bonus-panel.tsx
+  checksum: e08f96ffb4f49cd065b796c259ac434b52ec0239c096736d173518b7f5f2aaf7
+- filename: src/pages/employees/new/photo-panel.test.tsx
+  checksum: 56ca1af4fb25f8102ee9cdf866170e8abe54c0f1ede1af963302c8a5011794e0
+- filename: src/pages/employees/new/photo-panel.tsx
+  checksum: e22d0b707b227101312d92a500dc201b3b12b5d522eefe45cfa5fef74e08c446
 version: "1.0"
