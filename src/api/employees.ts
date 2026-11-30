@@ -1,0 +1,121 @@
+import { apiClient } from "@/lib/api-client";
+import type { AxiosProgressEvent } from "axios";
+
+export interface Employee {
+  _id: string;
+  org_id: string;
+  employee_code: string;
+  bank_id: string | null;
+  department_id: string | null;
+  designation_id: string | null;
+  employee_name: string;
+  join_date: number;
+  local_address: string | null;
+  permanent_address: string | null;
+  mobile_number: string | null;
+  email: string | null;
+  payment_by: string | null;
+  ifsc_code: string | null;
+  account_number: string | null;
+  payee_name: string | null;
+  gender: string | null;
+  salary_base: string | null;
+  pay_scale_on: string | null;
+  unit_site: string | null;
+  location: string | null;
+  marital_status: string | null;
+  birth_date: number | null;
+  pan_number: string | null;
+  aadhaar_number: string | null;
+  name_as_per_aadhaar: string | null;
+  leave_encashment: boolean;
+  bonus: boolean;
+  employee_photo: string | null;
+  no_pension: boolean;
+  pf_deduction: boolean;
+  abry_rule: boolean;
+  voluntary_pf: boolean;
+  pf_number: string | null;
+  uan_number: string | null;
+  epf_difference_on: string | null;
+  pf_join_date: number | null;
+  esi_deduction: boolean;
+  esi_number: string | null;
+  esi_dispensary: string | null;
+  esi_join_date: number | null;
+  is_archived: boolean;
+  is_delete: boolean;
+  created_by: string | null;
+  updated_by: string | null;
+  created_at: number;
+  updated_at: number;
+}
+
+// Mirrors the backend CreateEmployeeDto (src/api/employee/dto/create-employee.dto.ts).
+// No employee_code (server-generated) and no org_id (taken from the query param).
+export interface CreateEmployeeBody {
+  // Required
+  employee_name: string;
+  join_date: number;
+
+  // Optional
+  bank_id?: string;
+  department_id?: string;
+  designation_id?: string;
+  local_address?: string;
+  permanent_address?: string;
+  mobile_number?: string;
+  email?: string;
+  payment_by?: "Bank" | "Cash" | "Cheque" | "NEFT/RTGS";
+  ifsc_code?: string;
+  account_number?: string;
+  payee_name?: string;
+  gender?: "Male" | "Female";
+  salary_base?: "Salary" | "Per Day";
+  pay_scale_on?: "Monthly" | "Daily" | "Hourly" | "Basic" | "Gross" | "CTC";
+  unit_site?: string;
+  location?: string;
+  marital_status?: "Single" | "Married" | "Divorced" | "Widowed";
+  birth_date?: number;
+  pan_number?: string;
+  aadhaar_number?: string;
+  name_as_per_aadhaar?: string;
+  leave_encashment?: boolean;
+  bonus?: boolean;
+  employee_photo?: string;
+  no_pension?: boolean;
+  pf_deduction?: boolean;
+  abry_rule?: boolean;
+  voluntary_pf?: boolean;
+  pf_number?: string;
+  uan_number?: string;
+  epf_difference_on?: "Actual Basic" | "Ceiling Limit (15,000)" | "Not Applicable";
+  pf_join_date?: number;
+  esi_deduction?: boolean;
+  esi_number?: string;
+  esi_dispensary?: string;
+  esi_join_date?: number;
+}
+
+export const employeesApi = {
+  createEmployee: (orgId: string, body: CreateEmployeeBody, consultancyId: string) =>
+    apiClient.post<Employee>("/api/employees", body, {
+      params: { org_id: orgId, consultancy_id: consultancyId },
+    }),
+
+  uploadAvatar: (
+    file: File,
+    ctx: { orgId: string; consultancyId: string },
+    onUploadProgress?: (event: AxiosProgressEvent) => void,
+  ) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    // Explicit multipart header: apiClient defaults to application/json, which
+    // would make axios stringify the FormData instead of sending it as multipart.
+    return apiClient.post<{ key: string; fileUrl: string }>("/api/employees/avatar", formData, {
+      params: { org_id: ctx.orgId, consultancy_id: ctx.consultancyId },
+      headers: { "Content-Type": "multipart/form-data" },
+      onUploadProgress,
+    });
+  },
+};
