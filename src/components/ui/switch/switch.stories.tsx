@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { Switch } from "./switch"
+import { Switch, SwitchChoiceCard } from "./switch"
 import { Label } from "@/components/ui/label"
 
 /**
@@ -254,6 +254,48 @@ function FormIntegration() {
   )
 }
 
+/** Choice card — whole card clicks, fills accent-soft when checked. */
+function ChoiceCard() {
+  return (
+    <div className="border-b border-border py-7">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <SwitchChoiceCard
+          label="Public profile"
+          description="Anyone can see your name and photo."
+          defaultChecked={false}
+        />
+        <SwitchChoiceCard
+          label="Show activity status"
+          description="Teammates can see when you're online."
+          defaultChecked={true}
+        />
+        <SwitchChoiceCard
+          label="Email notifications"
+          description="Receive product updates via email."
+          defaultChecked={true}
+        />
+        <SwitchChoiceCard
+          label="SMS alerts"
+          description="Get payment alerts via SMS (₹0.15/SMS)."
+          size="sm"
+          defaultChecked={false}
+        />
+        <SwitchChoiceCard
+          label="Two-factor auth"
+          description="Required for admin access."
+          defaultChecked={true}
+        />
+        <SwitchChoiceCard
+          label="Auto-lock months"
+          description="Starter plan — managed by billing."
+          defaultChecked={true}
+          disabled
+        />
+      </div>
+    </div>
+  )
+}
+
 function Board() {
   return (
     <div className="min-h-screen w-full bg-background px-8 py-10 md:px-16">
@@ -284,6 +326,9 @@ function Board() {
         </Block>
         <Block title="Form integration">
           <FormIntegration />
+        </Block>
+        <Block title="Choice card">
+          <ChoiceCard />
         </Block>
         <p className="mt-12 border-t border-border pt-6 font-body text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
           Track 32 × 18.4 · Small 24 × 14 · Checked = primary · Disabled = 50% + not-allowed
@@ -359,6 +404,16 @@ export const OnlyInContext: Story = {
     <Screen>
       <Block title="In context — settings card">
         <InContext />
+      </Block>
+    </Screen>
+  ),
+}
+
+export const OnlyChoiceCard: Story = {
+  render: () => (
+    <Screen>
+      <Block title="Choice card">
+        <ChoiceCard />
       </Block>
     </Screen>
   ),

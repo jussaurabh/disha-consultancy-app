@@ -8,7 +8,7 @@ import {
   FormItem,
   FormLabel,
 } from "@/components/ui/form";
-import { Switch } from "@/components/ui/switch";
+import { SwitchChoiceCard } from "@/components/ui/switch";
 import { FormPanel } from "@/components/ui/form-panel";
 import { loadStepDraft } from "@/lib/employee-new-draft";
 import { STEPS, usePersistStep, panelHeaderProps } from "./new-shared";
@@ -40,24 +40,24 @@ export function LeaveBonusPanel() {
               control={form.control}
               name="leave_encashment"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Leave encashment</FormLabel>
-                  <FormControl>
-                    <Switch checked={field.value} onCheckedChange={field.onChange} />
-                  </FormControl>
-                </FormItem>
+                <SwitchChoiceCard
+                  label="Leave encashment"
+                  description="Allow encashment of unused leave days."
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                />
               )}
             />
             <FormField
               control={form.control}
               name="bonus"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Bonus</FormLabel>
-                  <FormControl>
-                    <Switch checked={field.value} onCheckedChange={field.onChange} />
-                  </FormControl>
-                </FormItem>
+                <SwitchChoiceCard
+                  label="Bonus"
+                  description="Include statutory bonus in payroll."
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                />
               )}
             />
           </div>

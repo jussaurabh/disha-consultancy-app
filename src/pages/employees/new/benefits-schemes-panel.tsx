@@ -10,13 +10,13 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioOption } from "@/components/ui/radio-group";
-import { Switch } from "@/components/ui/switch";
+import { SwitchChoiceCard } from "@/components/ui/switch";
 import { DatePickerSegmented } from "@/components/ui/date-picker";
 import { FormPanel } from "@/components/ui/form-panel";
 import { loadStepDraft } from "@/lib/employee-new-draft";
 import { STEPS, usePersistStep, panelHeaderProps } from "./new-shared";
 
-export type PfValues = {
+export type BenefitsSchemesValues = {
   pf_deduction: boolean;
   no_pension: boolean;
   abry_rule: boolean;
@@ -25,9 +25,13 @@ export type PfValues = {
   uan_number: string;
   epf_difference_on: string;
   pf_join_date: string;
+  esi_deduction: boolean;
+  esi_number: string;
+  esi_dispensary: string;
+  esi_join_date: string;
 };
 
-export const PF_DEFAULTS: PfValues = {
+export const BENEFITS_SCHEMES_DEFAULTS: BenefitsSchemesValues = {
   pf_deduction: false,
   no_pension: false,
   abry_rule: false,
@@ -36,6 +40,10 @@ export const PF_DEFAULTS: PfValues = {
   uan_number: "",
   epf_difference_on: "",
   pf_join_date: "",
+  esi_deduction: false,
+  esi_number: "",
+  esi_dispensary: "",
+  esi_join_date: "",
 };
 
 // Backend enum values (create-employee.dto.ts) — verbatim.
@@ -45,11 +53,11 @@ const EPF_DIFFERENCE_ON_OPTIONS = [
   "Not Applicable",
 ] as const;
 
-const stepIndex = STEPS.findIndex((s) => s.key === "PF");
+const stepIndex = STEPS.findIndex((s) => s.key === "BenefitsSchemes");
 
-export function PfPanel() {
-  const form = useForm<PfValues>({
-    defaultValues: loadStepDraft(STEPS[stepIndex].key, PF_DEFAULTS),
+export function BenefitsSchemesPanel() {
+  const form = useForm<BenefitsSchemesValues>({
+    defaultValues: loadStepDraft(STEPS[stepIndex].key, BENEFITS_SCHEMES_DEFAULTS),
   });
   usePersistStep(STEPS[stepIndex].key, form);
 
@@ -62,60 +70,48 @@ export function PfPanel() {
               control={form.control}
               name="pf_deduction"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>PF deduction</FormLabel>
-                  <FormControl>
-                    <Switch
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                    />
-                  </FormControl>
-                </FormItem>
+                <SwitchChoiceCard
+                  label="PF deduction"
+                  description="Deduct provident fund from employee salary."
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                />
               )}
             />
             <FormField
               control={form.control}
               name="no_pension"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>No pension</FormLabel>
-                  <FormControl>
-                    <Switch
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                    />
-                  </FormControl>
-                </FormItem>
+                <SwitchChoiceCard
+                  label="No pension"
+                  description="Exclude employee from pension contributions."
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                />
               )}
             />
             <FormField
               control={form.control}
               name="abry_rule"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>ABRY rule</FormLabel>
-                  <FormControl>
-                    <Switch
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                    />
-                  </FormControl>
-                </FormItem>
+                <SwitchChoiceCard
+                  label="ABRY rule"
+                  description="Apply Aatmanirbhar Bharat Rojgar Yojana benefits."
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                />
               )}
             />
             <FormField
               control={form.control}
               name="voluntary_pf"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Voluntary PF</FormLabel>
-                  <FormControl>
-                    <Switch
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                    />
-                  </FormControl>
-                </FormItem>
+                <SwitchChoiceCard
+                  label="Voluntary PF"
+                  description="Allow employee to contribute extra to provident fund."
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                />
               )}
             />
           </div>
@@ -196,6 +192,81 @@ export function PfPanel() {
                 <FormControl>
                   <DatePickerSegmented
                     label="PF join date"
+                    className="w-full"
+                    value={field.value}
+                    onValueChange={(value) => field.onChange(value ?? "")}
+                    align="start"
+                  />
+                </FormControl>
+              </FormItem>
+            )}
+          />
+        </FormPanel.Section>
+
+        <FormPanel.Separator />
+
+        <FormPanel.Section title="EMPLOYEE STATE INSURANCE">
+          <FormField
+            control={form.control}
+            name="esi_deduction"
+            render={({ field }) => (
+              <SwitchChoiceCard
+                label="ESI deduction"
+                description="Deduct Employee State Insurance from salary."
+                checked={field.value}
+                onCheckedChange={field.onChange}
+              />
+            )}
+          />
+
+          <FormPanel.Separator />
+
+          <div className="grid gap-5 md:grid-cols-2">
+            <FormField
+              control={form.control}
+              name="esi_number"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>ESI number</FormLabel>
+                  <FormControl>
+                    <Input
+                      inputMode="numeric"
+                      maxLength={10}
+                      placeholder="3100452198"
+                      {...field}
+                      onChange={(e) =>
+                        field.onChange(e.target.value.replace(/\D/g, ""))
+                      }
+                    />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="esi_dispensary"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>ESI dispensary</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g. ESI Dispensary, Koramangala" {...field} />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+          </div>
+
+          <FormPanel.Separator />
+
+          <FormField
+            control={form.control}
+            name="esi_join_date"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>ESI join date</FormLabel>
+                <FormControl>
+                  <DatePickerSegmented
+                    label="ESI join date"
                     className="w-full"
                     value={field.value}
                     onValueChange={(value) => field.onChange(value ?? "")}

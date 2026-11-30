@@ -17,10 +17,10 @@ vi.mock("@/api/designations", () => ({ designationsApi: { list: vi.fn() } }));
 function renderNewPage() {
   const router = createMemoryRouter(
     [
-      { path: "/employees/new", element: <NewEmployeePage /> },
+      { path: "/organizations/:org_id/employees/new", element: <NewEmployeePage /> },
       { path: "/organizations/:id", element: <div>org detail</div> },
     ],
-    { initialEntries: ["/employees/new?org_id=o1"] },
+    { initialEntries: ["/organizations/o1/employees/new"] },
   );
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
@@ -43,7 +43,7 @@ afterEach(() => { cleanup(); localStorage.removeItem(EMPLOYEE_NEW_DRAFT_KEY); })
 it("submits the whitelisted payload with an epoch join_date and clears the draft", async () => {
   vi.mocked(employeesApi.createEmployee).mockResolvedValue({ data: { _id: "e1", employee_code: "EMP001" } } as never);
   renderNewPage();
-  for (let i = 0; i < 9; i += 1) {
+  for (let i = 0; i < 5; i += 1) {
     await userEvent.click(screen.getByRole("button", { name: /continue/i }));
   }
   await userEvent.click(screen.getByRole("button", { name: "Create employee" }));
@@ -59,7 +59,7 @@ it("submits the whitelisted payload with an epoch join_date and clears the draft
 it("ignores a second click while the create is pending", async () => {
   vi.mocked(employeesApi.createEmployee).mockImplementation(() => new Promise(() => {}));
   renderNewPage();
-  for (let i = 0; i < 9; i += 1) {
+  for (let i = 0; i < 5; i += 1) {
     await userEvent.click(screen.getByRole("button", { name: /continue/i }));
   }
   await userEvent.click(screen.getByRole("button", { name: "Create employee" }));

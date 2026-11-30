@@ -1,33 +1,35 @@
-import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+"use client";
+
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { DatePickerSegmented } from "@/components/ui/date-picker";
+import { FileUploader, type FileUploadItem } from "@/components/ui/file-uploader";
 import { FormPanel } from "@/components/ui/form-panel";
-import { SearchableDropdown } from "@/components/ui/dropdown/searchable-dropdown";
-import { loadStepDraft, saveStepDraft } from "@/lib/employee-new-draft";
-import { orgsApi } from "@/api/orgs";
+import { loadStepDraft, saveStepDraft, readDraft } from "@/lib/employee-new-draft";
+import { employeesApi } from "@/api/employees";
 import { useAuth } from "@/providers/use-auth";
+import { useAlert } from "@/components/ui/alert";
 import { STEPS, usePersistStep, panelHeaderProps } from "./new-shared";
 
 export type CoreValues = {
-  org_id: string;
   employee_name: string;
   join_date: string;
+  employee_photo: string;
 };
 
 export const CORE_DEFAULTS: CoreValues = {
-  org_id: "",
   employee_name: "",
   join_date: "",
+  employee_photo: "",
 };
 
 const stepIndex = STEPS.findIndex((s) => s.key === "Core");
@@ -35,105 +37,94 @@ const stepIndex = STEPS.findIndex((s) => s.key === "Core");
 export function CorePanel() {
   const { user } = useAuth();
   const consultancyId = user?.scope_id ?? "";
-  const [searchParams] = useSearchParams();
-  const orgId = searchParams.get("org_id");
 
   const form = useForm<CoreValues>({
     defaultValues: loadStepDraft(STEPS[stepIndex].key, CORE_DEFAULTS),
   });
   usePersistStep(STEPS[stepIndex].key, form);
 
-  // ?org_id= locks the organization — one lookup for the trigger label.
-  const { data: lockedOrg } = useQuery({
-    queryKey: ["org", consultancyId, orgId],
-    queryFn: () => orgsApi.getOrg(consultancyId, orgId!).then((r) => r.data),
-    enabled: !!orgId && !!consultancyId,
-  });
+  const { show } = useAlert();
+  const [uploads, setUploads] = useState<FileUploadItem[]>([]);
 
-  // Unlocked — paginated, server-searched org list, same wiring as the
-  // org switcher in src/pages/organizations/detail/index.tsx.
-  const [search, setSearch] = useState("");
-  const {
-    data: orgPages,
-    isFetching,
-    hasNextPage,
-    fetchNextPage,
-  } = useInfiniteQuery({
-    queryKey: ["orgs", "employee-new", consultancyId, search],
-    queryFn: ({ pageParam }) =>
-      orgsApi
-        .listOrgs(consultancyId, {
-          page: pageParam,
-          limit: 20,
-          search: search || undefined,
-        })
-        .then((r) => r.data),
-    initialPageParam: 1,
-    getNextPageParam: (last) =>
-      last.page < last.totalPages ? last.page + 1 : undefined,
-    enabled: !orgId && !!consultancyId,
-  });
-  const orgOptions =
-    orgPages?.pages
-      .flatMap((page) => page.data)
-      .map((orgItem) => ({
-        value: orgItem._id,
-        label: orgItem.company_name,
-      })) ?? [];
+  // Photo upload
+  const uploadFile = (file: File) => {
+    const uploadId = crypto.randomUUID();
+    const newUpload: FileUploadItem = {
+      id: uploadId,
+      file,
+      status: "uploading",
+      progress: 0,
+    };
 
-  // Seed the pinned org once — into the form (so later watches keep it) and
-  // the draft — only when the param exists and differs from what is stored.
-  const orgIdValue = form.watch("org_id");
-  useEffect(() => {
-    if (!orgId || orgIdValue === orgId) return;
-    form.setValue("org_id", orgId);
-    saveStepDraft("Core", { org_id: orgId });
-  }, [orgId, orgIdValue, form]);
+    setUploads((prev) => [...prev, newUpload]);
+
+    const draft = readDraft();
+    const ctx = {
+      orgId: draft.org_id as string,
+      consultancyId: user?.scope_id ?? "",
+    };
+
+    employeesApi
+      .uploadAvatar(file, ctx, (e) => {
+        if (e.total) {
+          const progress = Math.round((e.loaded / e.total) * 100);
+          setUploads((prev) =>
+            prev.map((u) =>
+              u.id === uploadId ? { ...u, progress } : u,
+            ),
+          );
+        }
+      })
+      .then((response) => {
+        const fileUrl = response.data.fileUrl;
+        setUploads((prev) =>
+          prev.map((u) =>
+            u.id === uploadId ? { ...u, status: "uploaded", progress: 100 } : u,
+          ),
+        );
+        form.setValue("employee_photo", fileUrl);
+      })
+      .catch((error) => {
+        setUploads((prev) =>
+          prev.map((u) =>
+            u.id === uploadId
+              ? { ...u, status: "failed", error: error.message ?? "Upload failed" }
+              : u,
+          ),
+        );
+        form.setValue("employee_photo", "");
+        show({
+          variant: "destructive",
+          title: "Upload failed",
+          description: error.message ?? "Failed to upload avatar. Please try again.",
+        });
+      });
+  };
+
+  const handleFilesAdded = (files: File[]) => {
+    if (files.length > 0) {
+      uploadFile(files[0]);
+    }
+  };
+
+  const handleRemove = (item: FileUploadItem) => {
+    setUploads((prev) => prev.filter((u) => u.id !== item.id));
+    form.setValue("employee_photo", "");
+  };
+
+  const handleRetry = (item: FileUploadItem) => {
+    setUploads((prev) =>
+      prev.map((u) =>
+        u.id === item.id ? { ...u, status: "uploading", progress: 0, error: undefined } : u,
+      ),
+    );
+    uploadFile(item.file);
+  };
 
   return (
     <FormPanel {...panelHeaderProps(STEPS[stepIndex], stepIndex)}>
       <Form {...form}>
         <FormPanel.Section title="IDENTIFICATION">
-          <FormField
-            control={form.control}
-            name="org_id"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Organization</FormLabel>
-                <FormControl>
-                  {orgId ? (
-                    // The dropdown caches its label from defaultOption at
-                    // mount, so render only once the lookup has resolved.
-                    lockedOrg ? (
-                      <SearchableDropdown
-                        options={[]}
-                        value={orgId}
-                        defaultOption={{
-                          value: orgId,
-                          label: lockedOrg.company_name,
-                        }}
-                        disabled
-                        placeholder="Organization"
-                      />
-                    ) : null
-                  ) : (
-                    <SearchableDropdown
-                      options={orgOptions}
-                      value={field.value}
-                      onValueChange={field.onChange}
-                      placeholder="Select organization"
-                      searchPlaceholder="Search organizations…"
-                      loading={isFetching}
-                      hasMore={hasNextPage}
-                      onLoadMore={fetchNextPage}
-                      onSearchChange={setSearch}
-                    />
-                  )}
-                </FormControl>
-              </FormItem>
-            )}
-          />
-
           <FormField
             control={form.control}
             name="employee_name"
@@ -162,10 +153,39 @@ export function CorePanel() {
                     label="Joining date"
                     className="w-full"
                     value={field.value}
-                    // A cleared date emits null; drafts only hold "".
                     onValueChange={(value) => field.onChange(value ?? "")}
                     align="start"
                   />
+                </FormControl>
+              </FormItem>
+            )}
+          />
+        </FormPanel.Section>
+
+        <FormPanel.Separator />
+
+        <FormPanel.Section title="EMPLOYEE PHOTO">
+          <FormField
+            control={form.control}
+            name="employee_photo"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Employee photo</FormLabel>
+                <FormControl>
+                  <div>
+                    <FileUploader
+                      uploads={uploads}
+                      onFilesAdded={handleFilesAdded}
+                      onRemove={handleRemove}
+                      onRetry={handleRetry}
+                      multiple={false}
+                      accept="image/*"
+                      maxSize={5 * 1024 * 1024}
+                      zoneTitle="Drop employee photo here"
+                      zoneHint="PNG, JPG up to 5 MB"
+                    />
+                    <input type="hidden" {...field} />
+                  </div>
                 </FormControl>
               </FormItem>
             )}

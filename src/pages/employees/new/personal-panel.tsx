@@ -1,3 +1,5 @@
+"use client";
+
 import { useForm } from "react-hook-form";
 import {
   Form,
@@ -15,6 +17,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
+} from "@/components/ui/input-group";
 import { DatePickerSegmented } from "@/components/ui/date-picker";
 import { FormPanel } from "@/components/ui/form-panel";
 import { loadStepDraft } from "@/lib/employee-new-draft";
@@ -26,6 +35,8 @@ export type PersonalValues = {
   marital_status: string;
   local_address: string;
   permanent_address: string;
+  mobile_number: string;
+  email: string;
 };
 
 export const PERSONAL_DEFAULTS: PersonalValues = {
@@ -34,6 +45,8 @@ export const PERSONAL_DEFAULTS: PersonalValues = {
   marital_status: "",
   local_address: "",
   permanent_address: "",
+  mobile_number: "",
+  email: "",
 };
 
 // Backend enum values (create-employee.dto.ts) — verbatim.
@@ -94,7 +107,6 @@ export function PersonalPanel() {
                     label="Birth date"
                     className="w-full"
                     value={field.value}
-                    // A cleared date emits null; drafts only hold "".
                     onValueChange={(value) => field.onChange(value ?? "")}
                     align="start"
                   />
@@ -131,37 +143,82 @@ export function PersonalPanel() {
         <FormPanel.Separator />
 
         <FormPanel.Section title="ADDRESSES">
-          <FormField
-            control={form.control}
-            name="local_address"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Local address</FormLabel>
-                <FormControl>
-                  <Textarea
-                    placeholder="e.g. 12 MG Road, Bengaluru 560001"
-                    {...field}
-                  />
-                </FormControl>
-              </FormItem>
-            )}
-          />
+          <div className="grid gap-5 md:grid-cols-2">
+            <FormField
+              control={form.control}
+              name="local_address"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Local address</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      placeholder="e.g. 12 MG Road, Bengaluru 560001"
+                      {...field}
+                    />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="permanent_address"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Permanent address</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      placeholder="Same as local address if not different"
+                      {...field}
+                    />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+          </div>
+        </FormPanel.Section>
 
-          <FormField
-            control={form.control}
-            name="permanent_address"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Permanent address</FormLabel>
-                <FormControl>
-                  <Textarea
-                    placeholder="Same as local address if not different"
-                    {...field}
-                  />
-                </FormControl>
-              </FormItem>
-            )}
-          />
+        <FormPanel.Separator />
+
+        <FormPanel.Section title="COMMUNICATION">
+          <div className="grid gap-5 md:grid-cols-2">
+            <FormField
+              control={form.control}
+              name="mobile_number"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Mobile number</FormLabel>
+                  <InputGroup>
+                    <InputGroupAddon align="inline-start">
+                      <InputGroupText>+91</InputGroupText>
+                    </InputGroupAddon>
+                    <FormControl>
+                      <InputGroupInput
+                        inputMode="numeric"
+                        maxLength={10}
+                        placeholder="98450 00000"
+                        {...field}
+                        onChange={(event) =>
+                          field.onChange(event.target.value.replace(/\D/g, ""))
+                        }
+                      />
+                    </FormControl>
+                  </InputGroup>
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Email</FormLabel>
+                  <FormControl>
+                    <Input type="email" placeholder="ravi@acme.in" {...field} />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+          </div>
         </FormPanel.Section>
       </Form>
     </FormPanel>

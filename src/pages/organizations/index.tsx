@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/table";
 import { PageHeader } from "@/components/ui/page-header";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { FiltersBar } from "./filters-bar";
+import { FilterBar, SearchInput, FilterSelect, FilterSwitch } from "@/components/ui/filter-bar";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useAuth } from "@/providers/use-auth";
 import {
@@ -65,6 +65,14 @@ export default function OrganizationsPage() {
   } | null>(null);
 
   const canArchive = hasPermission("org:archive");
+
+  // Filter states
+  const [orgSearchQuery, setOrgSearchQuery] = useState("");
+  const [employeeSearchQuery, setEmployeeSearchQuery] = useState("");
+  const [stateFilter, setStateFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+  const [orgFilter, setOrgFilter] = useState("");
+  const [designationFilter, setDesignationFilter] = useState("");
 
   const { data: response, isLoading } = useQuery({
     queryKey: ["orgs", consultancyId, showArchived],
@@ -222,12 +230,90 @@ export default function OrganizationsPage() {
       </Tabs>
 
       <PageHeader {...uiVariationProps} />
-      <FiltersBar
+      <FilterBar
         key={filtersBarKey}
-        tab={tab}
         className="mt-6"
-        showArchived={showArchived}
-        onShowArchivedChange={setShowArchived}
+        aria-label={isOrganizationsTab ? "Organization filters" : "Employee filters"}
+        left={
+          isOrganizationsTab ? (
+            <>
+              <SearchInput
+                placeholder="Search companies…"
+                value={orgSearchQuery}
+                onChange={setOrgSearchQuery}
+                width="w-[280px]"
+              />
+              <FilterSelect
+                options={[
+                  { value: "", label: "All states" },
+                  { value: "CA", label: "California" },
+                  { value: "NY", label: "New York" },
+                  { value: "TX", label: "Texas" },
+                  { value: "FL", label: "Florida" },
+                ]}
+                value={stateFilter}
+                onValueChange={setStateFilter}
+                placeholder="State"
+                width="w-[170px]"
+              />
+              <FilterSelect
+                options={[
+                  { value: "", label: "All" },
+                  { value: "active", label: "Active" },
+                  { value: "inactive", label: "Inactive" },
+                ]}
+                value={statusFilter}
+                onValueChange={setStatusFilter}
+                placeholder="Active"
+                width="w-[150px]"
+                hasDot
+              />
+            </>
+          ) : (
+            <>
+              <SearchInput
+                placeholder="Search employees…"
+                value={employeeSearchQuery}
+                onChange={setEmployeeSearchQuery}
+                width="w-[280px]"
+              />
+              <FilterSelect
+                options={[
+                  { value: "", label: "All organizations" },
+                  ...orgs.map((org) => ({
+                    value: org._id,
+                    label: org.company_name,
+                  })),
+                ]}
+                value={orgFilter}
+                onValueChange={setOrgFilter}
+                placeholder="All organizations"
+                width="w-[250px]"
+              />
+              <FilterSelect
+                options={[
+                  { value: "", label: "All designations" },
+                  { value: "engineer", label: "Software Engineer" },
+                  { value: "manager", label: "Manager" },
+                  { value: "designer", label: "Designer" },
+                ]}
+                value={designationFilter}
+                onValueChange={setDesignationFilter}
+                placeholder="Designation"
+                width="w-[170px]"
+              />
+            </>
+          )
+        }
+        right={
+          isOrganizationsTab ? (
+            <FilterSwitch
+              label="Show archived"
+              checked={showArchived}
+              onCheckedChange={setShowArchived}
+            />
+          ) : null
+        }
       />
 
       {tab === "organizations" && (
@@ -313,18 +399,18 @@ export default function OrganizationsPage() {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem asChild>
-                              <Settings />
+                              <Plus />
                               <Link
-                                to={`/organizations/${org._id}?tab=settings`}
+                                to={`/organizations/${org._id}/employees/new`}
                               >
-                                Settings
+                                Add Employee
                               </Link>
                             </DropdownMenuItem>
                             {canArchive && !org.is_archived && (
                               <DropdownMenuItem
                                 onClick={() => handleArchiveClick(org)}
                               >
-                                <Archive className="mr-2 h-4 w-4" />
+                                <Archive className="h-4 w-4" />
                                 Archive
                               </DropdownMenuItem>
                             )}
@@ -334,10 +420,18 @@ export default function OrganizationsPage() {
                                   unarchiveOrgMutation.mutate(org._id);
                                 }}
                               >
-                                <ArchiveRestore className="mr-2 h-4 w-4" />
+                                <ArchiveRestore className="h-4 w-4" />
                                 Unarchive
                               </DropdownMenuItem>
                             )}
+                            <DropdownMenuItem asChild>
+                              <Settings />
+                              <Link
+                                to={`/organizations/${org._id}?tab=settings`}
+                              >
+                                Settings
+                              </Link>
+                            </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </TableCell>

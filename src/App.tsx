@@ -52,7 +52,7 @@ export default function App() {
           />
 
           <Route
-            path="/employees/new"
+            path="/organizations/:org_id/employees/new"
             element={
               <RequirePermission permissionCodes={["org_employee:create"]}>
                 <NewEmployeePage />

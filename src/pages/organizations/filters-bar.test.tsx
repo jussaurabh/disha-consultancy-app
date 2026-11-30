@@ -1,48 +1,105 @@
 import { render, screen, cleanup } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
-import { FiltersBar } from "./filters-bar";
+import { FilterBar, SearchInput, FilterSelect, FilterSwitch } from "@/components/ui/filter-bar";
 
-describe("FiltersBar", () => {
+describe("FilterBar (composable)", () => {
   afterEach(() => {
     cleanup();
   });
-  it("renders organization filters", () => {
-    render(<FiltersBar tab="organizations" />);
-    expect(screen.getByPlaceholderText("Search companies…")).toBeInTheDocument();
-    expect(screen.getByText("State")).toBeInTheDocument();
-    expect(screen.getByText("Active")).toBeInTheDocument();
-    expect(screen.getByText("Clear filters")).toBeInTheDocument();
-  });
 
-  it("renders employee filters", () => {
-    render(<FiltersBar tab="employees" />);
-    expect(screen.getByPlaceholderText("Search employees…")).toBeInTheDocument();
-    expect(screen.getByText("All organizations")).toBeInTheDocument();
-    expect(screen.getByText("Designation")).toBeInTheDocument();
-  });
-
-  it("renders the status dot only on the Active trigger", () => {
-    const { container } = render(<FiltersBar tab="organizations" />);
-    const dropdowns = container.querySelectorAll('[data-slot="filters-bar-dropdown"]');
-    expect(dropdowns).toHaveLength(2);
-    expect(dropdowns[0].querySelector(".rounded-full")).toBeNull();
-    expect(dropdowns[1].querySelector(".rounded-full")).not.toBeNull();
-  });
-
-  it("accepts a search query and clears it", async () => {
-    const user = userEvent.setup();
-    render(<FiltersBar tab="organizations" />);
-    const input = screen.getByPlaceholderText("Search companies…");
-    await user.type(input, "sri");
-    expect(input).toHaveValue("sri");
-    await user.click(screen.getByText("Clear filters"));
-    expect(input).toHaveValue("");
+  it("renders left and right slots", () => {
+    render(
+      <FilterBar
+        left={<span data-testid="left">Left Content</span>}
+        right={<span data-testid="right">Right Content</span>}
+      />
+    );
+    expect(screen.getByTestId("left")).toBeInTheDocument();
+    expect(screen.getByTestId("right")).toBeInTheDocument();
   });
 
   it("applies the shared gutter with px-4 md:px-6", () => {
-    const { container } = render(<FiltersBar tab="organizations" />);
-    const root = container.querySelector('[data-slot="filters-bar"]')!;
+    const { container } = render(
+      <FilterBar left={<div />} right={<div />} />
+    );
+    const root = container.querySelector('[data-slot="filter-bar"]')!;
     expect(root).toHaveClass("px-4", "md:px-6");
+  });
+});
+
+describe("SearchInput", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("renders with placeholder", () => {
+    render(<SearchInput placeholder="Search…" />);
+    expect(screen.getByPlaceholderText("Search…")).toBeInTheDocument();
+  });
+
+  it("accepts and displays value", () => {
+    render(<SearchInput value="test" onChange={() => {}} />);
+    expect(screen.getByDisplayValue("test")).toBeInTheDocument();
+  });
+
+  it("calls onChange when typing", async () => {
+    const handleChange = vi.fn();
+    const user = userEvent.setup();
+    render(<SearchInput value="" onChange={handleChange} />);
+    const input = screen.getByPlaceholderText("Search…");
+    await user.type(input, "hello");
+    expect(handleChange).toHaveBeenCalledWith("hello");
+  });
+});
+
+describe("FilterSelect", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  const options = [
+    { value: "", label: "All" },
+    { value: "active", label: "Active" },
+    { value: "inactive", label: "Inactive" },
+  ];
+
+  it("renders with placeholder when no value", () => {
+    render(<FilterSelect options={options} placeholder="Select…" />);
+    expect(screen.getByText("Select…")).toBeInTheDocument();
+  });
+
+  it("renders selected label when value is set", () => {
+    render(<FilterSelect options={options} value="active" placeholder="Select…" />);
+    expect(screen.getByText("Active")).toBeInTheDocument();
+  });
+
+  it("shows accent dot when hasDot is true", () => {
+    const { container } = render(
+      <FilterSelect options={options} value="active" hasDot />
+    );
+    const dot = container.querySelector(".rounded-full.bg-accent");
+    expect(dot).not.toBeNull();
+  });
+});
+
+describe("FilterSwitch", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("renders label and switch", () => {
+    render(<FilterSwitch label="Show archived" />);
+    expect(screen.getByText("Show archived")).toBeInTheDocument();
+    expect(screen.getByRole("switch")).toBeInTheDocument();
+  });
+
+  it("calls onCheckedChange when toggled", async () => {
+    const handleChange = vi.fn();
+    const user = userEvent.setup();
+    render(<FilterSwitch label="Show archived" checked={false} onCheckedChange={handleChange} />);
+    const switchEl = screen.getByRole("switch");
+    await user.click(switchEl);
+    expect(handleChange).toHaveBeenCalledWith(true);
   });
 });

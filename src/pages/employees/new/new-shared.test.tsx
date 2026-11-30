@@ -7,9 +7,9 @@ import { EMPLOYEE_NEW_DRAFT_KEY } from "@/lib/employee-new-draft";
 
 afterEach(() => { cleanup(); localStorage.removeItem(EMPLOYEE_NEW_DRAFT_KEY); });
 
-it("defines 10 steps in the pinned order", () => {
+it("defines 6 steps in the pinned order", () => {
   expect(STEPS.map((s) => s.key)).toEqual(
-    ["Core", "Personal", "Contact", "GovIds", "Banking", "Employment", "PF", "ESI", "Leave", "Photo"],
+    ["Core", "Personal", "GovIds", "EmploymentBanking", "BenefitsSchemes", "Leave"],
   );
 });
 

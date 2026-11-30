@@ -248,6 +248,11 @@ export default function OrgDesignationsSection({ orgId }: { orgId: string }) {
   const consultancyId = user?.scope_id ?? "";
   const canCreate = hasPermission("designation:create");
 
+  const handleSuccess = (message: string) => {
+    toast.success(message);
+    queryClient.invalidateQueries({ queryKey: ["designations", orgId] });
+  };
+
   // Fetch departments for the SearchableSelect
   const { data: departmentsResponse } = useQuery({
     queryKey: ["departments", orgId, "all"],

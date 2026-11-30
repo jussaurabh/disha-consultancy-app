@@ -11,6 +11,7 @@ import { orgsApi } from "@/api/orgs";
 import { usersApi } from "@/api/users";
 import { useAuth } from "@/providers/use-auth";
 import { Button } from "@/components/ui/button";
+import { Plus } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SecondaryHeader } from "@/components/ui/secondary-header";
@@ -294,6 +295,15 @@ export default function OrganizationDetailPage() {
               onSearchChange={setSwitcherSearch}
             />
           </div>
+          <SecondaryHeader.Actions>
+            <Button
+              className="h-10 gap-2 rounded-md bg-accent px-[18px] font-body text-[13px] font-semibold text-surface hover:bg-accent/90"
+              onClick={() => navigate(`/organizations/${id}/employees/new`)}
+            >
+              <Plus className="size-[13px]" />
+              Add employee
+            </Button>
+          </SecondaryHeader.Actions>
         </SecondaryHeader>
 
         {/* Section tabs */}

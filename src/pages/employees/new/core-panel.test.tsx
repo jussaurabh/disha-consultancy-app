@@ -37,3 +37,10 @@ it("persists the typed name to the employee draft", async () => {
   const stored = JSON.parse(localStorage.getItem(EMPLOYEE_NEW_DRAFT_KEY)!);
   expect(stored.employee_name).toBe("Ravi Kumar");
 });
+
+it("persists the typed employee code to the employee draft", async () => {
+  renderPanel("/");
+  await userEvent.type(screen.getByLabelText(/Employee code/), "EMP001");
+  const stored = JSON.parse(localStorage.getItem(EMPLOYEE_NEW_DRAFT_KEY)!);
+  expect(stored.employee_code).toBe("EMP001");
+});

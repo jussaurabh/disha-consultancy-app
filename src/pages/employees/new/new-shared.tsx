@@ -4,16 +4,12 @@ import { type UseFormReturn, type FieldValues } from "react-hook-form";
 import { saveStepDraft } from "@/lib/employee-new-draft";
 
 const STEPS = [
-  { key: "Core", short: "Core", title: "Core details", description: "Organization, name and joining date", subtitle: "Identity basics · 3 fields" },
-  { key: "Personal", short: "Personal", title: "Personal information", description: "Gender, birth date and addresses", subtitle: "About the employee · 5 fields" },
-  { key: "Contact", short: "Contact", title: "Contact information", description: "Mobile number and email", subtitle: "Reach the employee · 2 fields" },
-  { key: "GovIds", short: "Gov IDs", title: "Government IDs", description: "PAN, Aadhaar and Aadhaar name", subtitle: "Statutory identity · 3 fields" },
-  { key: "Banking", short: "Banking", title: "Banking details", description: "Payment mode and bank account", subtitle: "Salary route · 5 fields" },
-  { key: "Employment", short: "Employment", title: "Employment details", description: "Pay basis, unit and role lookups", subtitle: "Job context · 6 fields" },
-  { key: "PF", short: "PF", title: "Provident Fund", description: "PF deductions and UAN", subtitle: "Statutory · 8 fields" },
-  { key: "ESI", short: "ESI", title: "ESI", description: "ESI deduction and dispensary", subtitle: "Statutory · 4 fields" },
-  { key: "Leave", short: "Leave", title: "Leave & bonus", description: "Leave encashment and bonus flags", subtitle: "Benefits · 2 fields" },
-  { key: "Photo", short: "Photo", title: "Photo", description: "Employee avatar upload", subtitle: "Profile · 1 field" },
+  { key: "Core", short: "Core", title: "Core identification", description: "Organization, employee code, name, joining date and photo", subtitle: "Core ID · 5 fields" },
+  { key: "Personal", short: "Personal", title: "Personal & contact", description: "Gender, birth date, marital status, addresses, mobile and email", subtitle: "Personal & contact · 7 fields" },
+  { key: "GovIds", short: "Gov IDs", title: "Government / statutory IDs", description: "PAN, Aadhaar and Aadhaar name", subtitle: "Statutory IDs · 3 fields" },
+  { key: "EmploymentBanking", short: "Employment & banking", title: "Employment & banking", description: "Pay basis, pay scale, unit, location, department, designation, payment mode and bank account", subtitle: "Employment & banking · 11 fields" },
+  { key: "BenefitsSchemes", short: "Benefits & schemes", title: "Benefits & schemes", description: "PF and ESI deductions, numbers, join dates and EPF difference basis", subtitle: "Statutory benefits · 12 fields" },
+  { key: "Leave", short: "Leave & documents", title: "Leave, status & documents", description: "Leave encashment and bonus flags", subtitle: "Leave & bonus · 2 fields" },
 ] as const;
 
 type StepMeta = (typeof STEPS)[number];

@@ -214,6 +214,11 @@ export default function OrgDepartmentsSection({ orgId }: { orgId: string }) {
   const consultancyId = user?.scope_id ?? "";
   const canCreate = hasPermission("department:create");
 
+  const handleSuccess = (message: string) => {
+    toast.success(message);
+    queryClient.invalidateQueries({ queryKey: ["departments", orgId] });
+  };
+
   const {
     data: response,
     isLoading,
