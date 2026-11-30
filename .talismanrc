@@ -77,4 +77,8 @@ fileignoreconfig:
   checksum: fa0929a8b4e84d4833438c17d3e4276c148c08fdd5925baed584ec40c2ff990c
 - filename: src/lib/employee-submit.ts
   checksum: b54c4e0e362a7d3ec49250143537513ff234ed5cf1734408f2d62547781bffbb
+- filename: src/pages/employees/new/new-shared.tsx
+  checksum: 31a4fee3b452a7d61c01f8f6c721c983d11d3bb66d9b2a44eda67dc2b1b7a533
+- filename: src/pages/employees/new/new-shared.test.tsx
+  checksum: b9057bd311abde1312c044b7de89a8b6f0cada1376637253b81d48e5d680f364
 version: "1.0"
