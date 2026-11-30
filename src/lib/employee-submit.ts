@@ -82,7 +82,11 @@ export function buildSubmitPayload(draft: Record<string, unknown>): CreateEmploy
   // missing employee_name is reported first.
   const employeeName = validateRequiredString(draft.employee_name);
   const joinDateMs = dateToMs(draft.join_date);
-  if (draft.join_date !== undefined && draft.join_date !== null && joinDateMs === undefined) {
+  if (
+    draft.join_date !== undefined &&
+    draft.join_date !== null &&
+    (joinDateMs === undefined || Number.isNaN(joinDateMs))
+  ) {
     throw new Error("join_date is required");
   }
   if (!employeeName) throw new Error("employee_name is required");

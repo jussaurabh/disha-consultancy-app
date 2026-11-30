@@ -17,6 +17,10 @@ it("throws on missing required fields and out-of-DTO enum values", () => {
   expect(() => buildSubmitPayload({ ...base, gender: "Other" })).toThrow();
 });
 
+it("throws on an unparseable join_date", () => {
+  expect(() => buildSubmitPayload({ employee_name: "Ravi Kumar", join_date: "garbage" })).toThrow("join_date is required");
+});
+
 it("mirrors employee-rules conditional requirements", () => {
   expect(() => buildSubmitPayload({ ...base, pf_deduction: true })).toThrow(/pf_number/);
   expect(() => buildSubmitPayload({ ...base, payment_by: "Bank" })).toThrow(/bank_id/);
