@@ -105,4 +105,10 @@ fileignoreconfig:
   checksum: e44740589097d5f41e121c518c49184016ed54fecf5b0442df13116bcc598dfc
 - filename: src/pages/employees/new/photo-panel.tsx
   checksum: 3f7d9b10adb4f8f338cbc8a2c16447cf84ec19aeb006b0ed90f3e25908a51676
+- filename: src/pages/employees/new/new.tsx
+  checksum: 6d029e02f65d42dd3e4af41ad69a8dc529bcc89a10d1457e06ffbc292c2ad869
+- filename: src/pages/employees/new/new.test.tsx
+  checksum: d28bc7f49d2d7678ed13aa101d78f82153ff1760f3a9fade7f6833a2d68b66f5
+- filename: src/App.tsx
+  checksum: 9b2d2cef52cb5c05631a09a9c03a9b46069927624b04e311acd128246e5d96fb
 version: "1.0"
