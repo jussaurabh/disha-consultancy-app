@@ -91,4 +91,8 @@ fileignoreconfig:
   checksum: 1eb9be08814ad9bc9eddde64d87ae9df8fabd33579eba44d77d810126c1effbd
 - filename: src/pages/employees/new/banking-panel.tsx
   checksum: aa6a5f37d693f6dd88de7c54ad4a522355bec03642d0a213f921e7c94e04f76b
+- filename: src/pages/employees/new/employment-panel.test.tsx
+  checksum: 2c0b7803bc5ca1431bcef78195bc50755d2480c31e7571eb78d05c0dc40f0e01
+- filename: src/pages/employees/new/employment-panel.tsx
+  checksum: fb0b45c7ff5fbd6a98e8f2cb0f4917f3e5d7321e01623451a774b015bb84a5a1
 version: "1.0"
