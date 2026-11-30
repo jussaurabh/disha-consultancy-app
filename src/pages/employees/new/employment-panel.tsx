@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { useAuth } from "@/providers/use-auth";
@@ -66,6 +67,10 @@ export function EmploymentPanel() {
   const orgId = readDraft().org_id ?? "";
   const hasOrg = !!orgId;
 
+  // Debounced search state — mirrors org switcher pattern (src/pages/organizations/detail/index.tsx:75-96)
+  const [deptSearch, setDeptSearch] = useState("");
+  const [desigSearch, setDesigSearch] = useState("");
+
   // Departments infinite query
   const {
     data: departmentsData,
@@ -73,10 +78,10 @@ export function EmploymentPanel() {
     hasNextPage: departmentsHasNext,
     fetchNextPage: fetchNextDepartments,
   } = useInfiniteQuery({
-    queryKey: ["departments", orgId, consultancyId],
+    queryKey: ["departments", orgId, consultancyId, deptSearch],
     queryFn: ({ pageParam }) =>
       departmentsApi
-        .list({ org_id: orgId, consultancy_id: consultancyId, page: pageParam, limit: 20 })
+        .list({ org_id: orgId, consultancy_id: consultancyId, page: pageParam, limit: 20, search: deptSearch || undefined })
         .then((r) => r.data),
     initialPageParam: 1,
     getNextPageParam: (last) =>
@@ -91,10 +96,10 @@ export function EmploymentPanel() {
     hasNextPage: designationsHasNext,
     fetchNextPage: fetchNextDesignations,
   } = useInfiniteQuery({
-    queryKey: ["designations", orgId, consultancyId],
+    queryKey: ["designations", orgId, consultancyId, desigSearch],
     queryFn: ({ pageParam }) =>
       designationsApi
-        .list({ org_id: orgId, consultancy_id: consultancyId, page: pageParam, limit: 20 })
+        .list({ org_id: orgId, consultancy_id: consultancyId, page: pageParam, limit: 20, search: desigSearch || undefined })
         .then((r) => r.data),
     initialPageParam: 1,
     getNextPageParam: (last) =>
@@ -204,7 +209,7 @@ export function EmploymentPanel() {
                     loading={departmentsFetching}
                     hasMore={departmentsHasNext}
                     onLoadMore={fetchNextDepartments}
-                    onSearchChange={() => {}}
+                    onSearchChange={setDeptSearch}
                     onValueChange={field.onChange}
                     defaultOption={field.value ? departmentOptions.find((o) => o.value === field.value) : undefined}
                   />
@@ -232,7 +237,7 @@ export function EmploymentPanel() {
                     loading={designationsFetching}
                     hasMore={designationsHasNext}
                     onLoadMore={fetchNextDesignations}
-                    onSearchChange={() => {}}
+                    onSearchChange={setDesigSearch}
                     onValueChange={field.onChange}
                     defaultOption={field.value ? designationOptions.find((o) => o.value === field.value) : undefined}
                   />

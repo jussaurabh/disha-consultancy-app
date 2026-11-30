@@ -94,5 +94,5 @@ fileignoreconfig:
 - filename: src/pages/employees/new/employment-panel.test.tsx
   checksum: 2c0b7803bc5ca1431bcef78195bc50755d2480c31e7571eb78d05c0dc40f0e01
 - filename: src/pages/employees/new/employment-panel.tsx
-  checksum: fb0b45c7ff5fbd6a98e8f2cb0f4917f3e5d7321e01623451a774b015bb84a5a1
+  checksum: 55ca669966d4e4ddf21eb8706f76254425c86d99d05e5c8b6f6b794dc8483bce
 version: "1.0"
