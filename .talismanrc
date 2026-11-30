@@ -87,4 +87,6 @@ fileignoreconfig:
   checksum: 8273af1484a7dda42f3c63a5928a7a9dacdda94ca9063a014d9a33bf45eba989
 - filename: src/pages/employees/new/personal-panel.tsx
   checksum: 6cdf0526f823d3ad2fcaae1da911696b41eeec68d3cbdb4faff3df3c6fe57cc2
+- filename: src/pages/employees/new/gov-ids-panel.tsx
+  checksum: 1eb9be08814ad9bc9eddde64d87ae9df8fabd33579eba44d77d810126c1effbd
 version: "1.0"
