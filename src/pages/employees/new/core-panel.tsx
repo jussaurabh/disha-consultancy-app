@@ -162,7 +162,8 @@ export function CorePanel() {
                     label="Joining date"
                     className="w-full"
                     value={field.value}
-                    onValueChange={field.onChange}
+                    // A cleared date emits null; drafts only hold "".
+                    onValueChange={(value) => field.onChange(value ?? "")}
                     align="start"
                   />
                 </FormControl>
