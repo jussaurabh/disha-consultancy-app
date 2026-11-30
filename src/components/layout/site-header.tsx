@@ -14,7 +14,7 @@ export function SiteHeader() {
   });
 
   return (
-    <Header>
+    <Header data-testid="site-header">
       <Header.Brand />
       <Header.Nav>
         {navItems.map((item) => (

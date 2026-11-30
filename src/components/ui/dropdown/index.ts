@@ -19,3 +19,8 @@ export {
   DropdownMenuItemLeading,
   DropdownMenuItemTrailing,
 } from "./dropdown-menu";
+export {
+  SearchableDropdown,
+  type SearchableDropdownOption,
+  type SearchableDropdownProps,
+} from "./searchable-dropdown";

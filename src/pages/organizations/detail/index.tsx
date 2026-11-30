@@ -5,8 +5,7 @@ import {
   useSearchParams,
   useNavigate,
 } from "react-router-dom";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Archive } from "lucide-react";
+import { useQuery, useMutation, useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { orgsApi } from "@/api/orgs";
 import { usersApi } from "@/api/users";
@@ -37,7 +36,7 @@ import OrgDepartmentsSection from "./departments-section";
 import OrgDesignationsSection from "./designations-section";
 import { StatsRail } from "./detail-shared";
 import { SECTIONS, type SectionId } from "./sections";
-import { Badge } from "@/components/ui/badge";
+import { SearchableDropdown } from "@/components/ui/dropdown";
 
 // --- Main page ---
 
@@ -71,6 +70,37 @@ export default function OrganizationDetailPage() {
     queryFn: () => orgsApi.getOrg(consultancyId, id!).then((r) => r.data),
     enabled: !!id && !!consultancyId,
   });
+
+  // Org switcher — paginated, server-searched org list for the header.
+  const [switcherSearch, setSwitcherSearch] = useState("");
+  const {
+    data: switcherPages,
+    isFetching: switcherFetching,
+    hasNextPage: switcherHasNext,
+    fetchNextPage: fetchNextOrgs,
+  } = useInfiniteQuery({
+    queryKey: ["orgs", "switcher", consultancyId, switcherSearch],
+    queryFn: ({ pageParam }) =>
+      orgsApi
+        .listOrgs(consultancyId, {
+          page: pageParam,
+          limit: 20,
+          include_archived: true,
+          search: switcherSearch || undefined,
+        })
+        .then((r) => r.data),
+    initialPageParam: 1,
+    getNextPageParam: (last) =>
+      last.page < last.totalPages ? last.page + 1 : undefined,
+    enabled: !!consultancyId,
+  });
+  const switcherOptions =
+    switcherPages?.pages
+      .flatMap((page) => page.data)
+      .map((orgItem) => ({
+        value: orgItem._id,
+        label: orgItem.company_name,
+      })) ?? [];
 
   const [usersData, setUsersData] = useState<any>(null);
   const [usersLoading, setUsersLoading] = useState(false);
@@ -194,14 +224,6 @@ export default function OrganizationDetailPage() {
   const tab = SECTION_IDS.includes(rawTab as SectionId)
     ? (rawTab as SectionId)
     : "company";
-  const initial = org?.company_name?.charAt(0).toUpperCase();
-  const statusBadge = org?.status
-    ? {
-        text: org.status === "active" ? "Active" : "Inactive",
-        tone:
-          org.status === "active" ? ("accent" as const) : ("danger" as const),
-      }
-    : undefined;
 
   if (isLoading) {
     return (
@@ -258,17 +280,20 @@ export default function OrganizationDetailPage() {
             segments={[{ label: "Organizations", url: "/organizations" }]}
           />
           <SecondaryHeader.Divider />
-          <SecondaryHeader.Title
-            avatar={initial}
-            name={org.company_name}
-            badge={statusBadge}
-          />
-          {org.is_archived && (
-            <Badge variant="secondary" className="ml-2">
-              <Archive className="mr-1.5 size-3" />
-              Archived
-            </Badge>
-          )}
+          <div className="w-64">
+            <SearchableDropdown
+              options={switcherOptions}
+              value={id}
+              defaultOption={{ value: org._id, label: org.company_name }}
+              onValueChange={(nextId) => navigate(`/organizations/${nextId}`)}
+              placeholder="Switch organization"
+              searchPlaceholder="Search organizations…"
+              loading={switcherFetching}
+              hasMore={switcherHasNext}
+              onLoadMore={() => fetchNextOrgs()}
+              onSearchChange={setSwitcherSearch}
+            />
+          </div>
         </SecondaryHeader>
 
         {/* Section tabs */}

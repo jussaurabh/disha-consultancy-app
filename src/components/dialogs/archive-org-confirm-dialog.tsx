@@ -25,7 +25,7 @@ export function ArchiveOrgConfirmDialog({
 
   return (
     <Dialog open={open} onOpenChange={onCancel}>
-      <DialogContent>
+      <DialogContent data-testid="archive-org-confirm-dialog">
         <DialogHeader>
           <DialogTitle>{action} organization</DialogTitle>
           <DialogDescription>

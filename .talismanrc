@@ -52,7 +52,15 @@ fileignoreconfig:
 - filename: src/pages/organizations/index.tsx
   checksum: ab815a7c158b287209462c42108b0121fccd0955f75a58a55a402efe67d492d8
 - filename: src/pages/organizations/detail/index.tsx
-  checksum: fb94e30b34fdafe234b4f6ae95e45409872577546466cc97d471c22b3eab7e59
+  checksum: 643014bd43bde82f463037f1f484cd873988599ce6e91c955f8aa83cdff32aa0
+- filename: src/pages/organizations/detail/departments-section.tsx
+  checksum: cb58cf36d8e4fef0fa8c7f86d0b942902b06f7217cd58ad2a91297c74214e5a2
+- filename: src/pages/organizations/detail/designations-section.tsx
+  checksum: d63a7a96d428638bae37599b4d81c9a18ef4488ae55cba448941934448ebf924
+- filename: src/components/ui/dropdown/searchable-dropdown.tsx
+  checksum: da80ec59c24f5c88adbb9206dba2ae01fe0f34edb367aabbea14c00c44e58a17
+- filename: src/components/ui/file-uploader/file-uploader.tsx
+  checksum: c091513d4ad9286037a464b6879e953e2932f3c025b32fc8f881f7159d6e0ce0
 - filename: src/components/ui/date-picker/date-picker.stories.tsx
   checksum: 8479d0c422198adadee835e671c4a765b1c8d091a9d2e2f5e10865c0fa47d722
 - filename: src/components/ui/date-picker/date-picker.tsx

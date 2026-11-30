@@ -33,7 +33,7 @@ export function AppSidebar() {
   });
 
   return (
-    <Sidebar>
+    <Sidebar data-testid="app-sidebar">
       {/* Logo + brand badge */}
       <SidebarHeader className="border-b border-sidebar-border px-4 py-3">
         <div className="flex items-center gap-2">

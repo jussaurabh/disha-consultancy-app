@@ -202,10 +202,9 @@ describe("OrganizationDetailPage — company details", () => {
     expect(screen.getByText("EMPLOYEES")).toBeInTheDocument();
     expect(screen.getByText("PORTAL USERS")).toBeInTheDocument();
     expect(screen.getByText("NEXT PAYROLL")).toBeInTheDocument();
-    const tileValues = screen.getAllByTestId("stats-tile-value");
-    expect(tileValues[0]).toHaveTextContent("—");
-    expect(tileValues[1]).toHaveTextContent("12");
-    expect(tileValues[2]).toHaveTextContent("—");
+    expect(screen.getByTestId("stat-headcount")).toHaveTextContent("—");
+    expect(screen.getByTestId("stat-portal-users")).toHaveTextContent("12");
+    expect(screen.getByTestId("stat-next-payroll")).toHaveTextContent("—");
   });
 
   it("opens edit mode from the band Edit button and reverts on Cancel", async () => {

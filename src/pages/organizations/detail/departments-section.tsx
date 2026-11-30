@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { MoreHorizontal, Plus } from "lucide-react";
+import { MoreHorizontal, MoreVertical, Plus } from "lucide-react";
 import { format } from "date-fns";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Alert } from "@/components/ui/alert";
+import { toast } from "sonner";
 import {
   Table,
   TableBody,
@@ -56,8 +56,14 @@ import {
 type ApiError = { response?: { data?: { message?: string } } };
 
 const departmentSchema = z.object({
-  name: z.string().min(1, "Name is required").max(120, "Name must be 120 characters or fewer"),
-  description: z.string().max(500, "Description must be 500 characters or fewer").optional(),
+  name: z
+    .string()
+    .min(1, "Name is required")
+    .max(120, "Name must be 120 characters or fewer"),
+  description: z
+    .string()
+    .max(500, "Description must be 500 characters or fewer")
+    .optional(),
 });
 
 type DepartmentFormValues = z.infer<typeof departmentSchema>;
@@ -86,25 +92,33 @@ function DepartmentDialog({
   const mutation = useMutation({
     mutationFn: (values: DepartmentFormValues) =>
       isEditMode
-        ? departmentsApi.update(editing._id, values, orgId, consultancyId).then((r) => r.data)
-        : departmentsApi.create({ org_id: orgId, consultancy_id: consultancyId, ...values }).then((r) => r.data),
+        ? departmentsApi
+            .update(editing._id, values, orgId, consultancyId)
+            .then((r) => r.data)
+        : departmentsApi
+            .create({ org_id: orgId, consultancy_id: consultancyId, ...values })
+            .then((r) => r.data),
     onSuccess: () => {
       onSuccess(isEditMode ? "Department updated" : "Department created");
       form.reset();
       onClose();
     },
     onError: (error) => {
-      // Error is handled by the Alert inside the dialog
+      toast.error(
+        (error as ApiError)?.response?.data?.message ?? "Failed to save department"
+      );
     },
   });
 
   // Reset form when editing changes
-  if (isEditMode && editing) {
-    form.reset({
-      name: editing.name,
-      description: editing.description ?? "",
-    });
-  }
+  useEffect(() => {
+    if (isEditMode && editing) {
+      form.reset({
+        name: editing.name,
+        description: editing.description ?? "",
+      });
+    }
+  }, [isEditMode, editing, form]);
 
   return (
     <Dialog
@@ -115,18 +129,20 @@ function DepartmentDialog({
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{isEditMode ? "Edit department" : "Create department"}</DialogTitle>
+          <DialogTitle>
+            {isEditMode ? "Edit department" : "Create department"}
+          </DialogTitle>
           <DialogDescription>
-            {isEditMode ? "Update the department details." : "Add a new department to this organization."}
+            {isEditMode
+              ? "Update the department details."
+              : "Add a new department to this organization."}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit((v) => mutation.mutate(v))} className="space-y-4">
-            {mutation.isError && (
-              <Alert variant="destructive" title="Failed to save department">
-                {(mutation.error as ApiError)?.response?.data?.message ?? "Failed to save department"}
-              </Alert>
-            )}
+          <form
+            onSubmit={form.handleSubmit((v) => mutation.mutate(v))}
+            className="space-y-4"
+          >
             <FormField
               control={form.control}
               name="name"
@@ -134,7 +150,11 @@ function DepartmentDialog({
                 <FormItem>
                   <FormLabel>Name</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g., Production" {...field} maxLength={120} />
+                    <Input
+                      placeholder="e.g., Production"
+                      {...field}
+                      maxLength={120}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -147,7 +167,12 @@ function DepartmentDialog({
                 <FormItem>
                   <FormLabel>Description</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="Optional description" {...field} maxLength={500} rows={3} />
+                    <Textarea
+                      placeholder="Optional description"
+                      {...field}
+                      maxLength={500}
+                      rows={3}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -160,7 +185,13 @@ function DepartmentDialog({
                 </Button>
               </DialogClose>
               <Button type="submit" disabled={mutation.isPending}>
-                {mutation.isPending ? (isEditMode ? "Saving…" : "Creating…") : isEditMode ? "Save" : "Create"}
+                {mutation.isPending
+                  ? isEditMode
+                    ? "Saving…"
+                    : "Creating…"
+                  : isEditMode
+                    ? "Save"
+                    : "Create"}
               </Button>
             </DialogFooter>
           </form>
@@ -179,21 +210,29 @@ export default function OrgDepartmentsSection({ orgId }: { orgId: string }) {
   const [editing, setEditing] = useState<Department | null>(null);
   const [archiveRow, setArchiveRow] = useState<Department | null>(null);
   const [deleteRow, setDeleteRow] = useState<Department | null>(null);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   const consultancyId = user?.scope_id ?? "";
   const canCreate = hasPermission("department:create");
 
-  const { data: response, isLoading, isError } = useQuery({
+  const {
+    data: response,
+    isLoading,
+    isError,
+  } = useQuery({
     queryKey: ["departments", orgId, page],
     queryFn: () =>
-      departmentsApi.list({ org_id: orgId, consultancy_id: consultancyId, page, limit: 20 }).then((r) => r.data),
+      departmentsApi
+        .list({ org_id: orgId, consultancy_id: consultancyId, page, limit: 20 })
+        .then((r) => r.data),
   });
 
-  // Handle query errors and success
+  // Handle query errors
   useEffect(() => {
     if (isError) {
-      setListError((response as unknown as ApiError)?.response?.data?.message ?? "Failed to load departments");
+      setListError(
+        (response as unknown as ApiError)?.response?.data?.message ??
+          "Failed to load departments",
+      );
     } else {
       setListError(null);
     }
@@ -202,47 +241,51 @@ export default function OrgDepartmentsSection({ orgId }: { orgId: string }) {
   const departments = response?.data ?? [];
   const totalPages = response?.totalPages ?? 1;
 
-  const handleSuccess = (message: string) => {
-    setSuccessMessage(message);
-    queryClient.invalidateQueries({ queryKey: ["departments", orgId] });
-    // Clear success message after 3 seconds
-    setTimeout(() => setSuccessMessage(null), 3000);
-  };
-
   const archiveMutation = useMutation({
-    mutationFn: (id: string) => departmentsApi.archive(id, orgId, consultancyId),
+    mutationFn: (id: string) =>
+      departmentsApi.archive(id, orgId, consultancyId),
     onSuccess: () => {
-      handleSuccess("Department archived");
+      toast.success("Department archived");
+      queryClient.invalidateQueries({ queryKey: ["departments", orgId] });
       setArchiveRow(null);
     },
     onError: (error) => {
-      // Error handled by Alert in dialog
+      toast.error(
+        (error as ApiError)?.response?.data?.message ?? "Failed to archive department"
+      );
     },
   });
 
   const unarchiveMutation = useMutation({
-    mutationFn: (id: string) => departmentsApi.unarchive(id, orgId, consultancyId),
+    mutationFn: (id: string) =>
+      departmentsApi.unarchive(id, orgId, consultancyId),
     onSuccess: () => {
-      handleSuccess("Department unarchived");
+      toast.success("Department unarchived");
+      queryClient.invalidateQueries({ queryKey: ["departments", orgId] });
     },
     onError: (error) => {
-      // Error handled by Alert in dialog
+      toast.error(
+        (error as ApiError)?.response?.data?.message ?? "Failed to unarchive department"
+      );
     },
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => departmentsApi.delete(id, orgId, consultancyId),
     onSuccess: () => {
-      handleSuccess("Department deleted");
+      toast.success("Department deleted");
+      queryClient.invalidateQueries({ queryKey: ["departments", orgId] });
       setDeleteRow(null);
     },
     onError: (error) => {
-      // Error handled by Alert in dialog
+      toast.error(
+        (error as ApiError)?.response?.data?.message ?? "Failed to delete department"
+      );
     },
   });
 
   return (
-    <div className="space-y-4">
+    <div data-testid="departments-section" className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-lg font-semibold">Departments</h2>
@@ -251,7 +294,12 @@ export default function OrgDepartmentsSection({ orgId }: { orgId: string }) {
           </p>
         </div>
         {canCreate && (
-          <Button onClick={() => { setEditing(null); setCreateOpen(true); }}>
+          <Button
+            onClick={() => {
+              setEditing(null);
+              setCreateOpen(true);
+            }}
+          >
             <Plus className="size-4" />
             Create
           </Button>
@@ -259,13 +307,13 @@ export default function OrgDepartmentsSection({ orgId }: { orgId: string }) {
       </div>
 
       {listError && (
-        <Alert variant="destructive" title="List failed" onClose={() => setListError(null)}>
+        <Alert
+          variant="destructive"
+          title="List failed"
+          onClose={() => setListError(null)}
+        >
           {listError}
         </Alert>
-      )}
-
-      {successMessage && (
-        <Alert variant="success" title={successMessage} onClose={() => setSuccessMessage(null)} />
       )}
 
       {isLoading && (
@@ -285,84 +333,95 @@ export default function OrgDepartmentsSection({ orgId }: { orgId: string }) {
       )}
 
       {!isLoading && departments.length > 0 && (
-        <div className="rounded-lg border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Employees</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Created at</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {departments.map((row) => (
-                <TableRow
-                  key={row._id}
-                  className={`hover:bg-muted/30 ${row.is_archived ? "opacity-50" : ""}`}
-                >
-                  <TableCell className="font-medium">{row.name}</TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {row.employee_count ?? "—"}
-                  </TableCell>
-                  <TableCell>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Name</TableHead>
+              <TableHead>Employees</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>Created at</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {departments.map((row) => (
+              <TableRow
+                key={row._id}
+                className={`${row.is_archived ? "opacity-50" : ""}`}
+              >
+                <TableCell className="font-medium">{row.name}</TableCell>
+                <TableCell className="text-muted-foreground">
+                  {row.employee_count ?? "—"}
+                </TableCell>
+                <TableCell>
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium ${
+                      row.is_archived
+                        ? "bg-muted text-muted-foreground"
+                        : "bg-primary/10 text-primary"
+                    }`}
+                  >
                     <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium ${
-                        row.is_archived
-                          ? "bg-muted text-muted-foreground"
-                          : "bg-primary/10 text-primary"
+                      className={`size-1.5 rounded-full ${
+                        row.is_archived ? "bg-muted-foreground" : "bg-primary"
                       }`}
-                    >
-                      <span
-                        className={`size-1.5 rounded-full ${
-                          row.is_archived ? "bg-muted-foreground" : "bg-primary"
-                        }`}
-                      />
-                      {row.is_archived ? "Archived" : "Active"}
-                    </span>
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {row.created_at
-                      ? format(new Date(row.created_at), "MMM yyyy")
-                      : "—"}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="outline" size="sm" aria-label="Open actions">
-                          <MoreHorizontal className="size-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        {hasPermission("department:update") && (
-                          <DropdownMenuItem onClick={() => { setEditing(row); setCreateOpen(true); }}>
-                            Edit
-                          </DropdownMenuItem>
-                        )}
-                        {hasPermission("department:archive") && !row.is_archived && (
+                    />
+                    {row.is_archived ? "Archived" : "Active"}
+                  </span>
+                </TableCell>
+                <TableCell className="text-muted-foreground">
+                  {row.created_at
+                    ? format(new Date(row.created_at), "MMM yyyy")
+                    : "—"}
+                </TableCell>
+                <TableCell className="text-right">
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button size="icon" variant="ghost" className="size-8">
+                        <MoreVertical className="size-4" />
+                        <span className="sr-only">Open actions</span>
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      {hasPermission("department:update") && (
+                        <DropdownMenuItem
+                          onClick={() => {
+                            setEditing(row);
+                            setCreateOpen(true);
+                          }}
+                        >
+                          Edit
+                        </DropdownMenuItem>
+                      )}
+                      {hasPermission("department:archive") &&
+                        !row.is_archived && (
                           <DropdownMenuItem onClick={() => setArchiveRow(row)}>
                             Archive
                           </DropdownMenuItem>
                         )}
-                        {hasPermission("department:unarchive") && row.is_archived && (
-                          <DropdownMenuItem onClick={() => unarchiveMutation.mutate(row._id)}>
+                      {hasPermission("department:unarchive") &&
+                        row.is_archived && (
+                          <DropdownMenuItem
+                            onClick={() => unarchiveMutation.mutate(row._id)}
+                          >
                             Unarchive
                           </DropdownMenuItem>
                         )}
-                        {hasPermission("department:delete") && (
-                          <DropdownMenuItem variant="destructive" onClick={() => setDeleteRow(row)}>
-                            Delete
-                          </DropdownMenuItem>
-                        )}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+                      {hasPermission("department:delete") && (
+                        <DropdownMenuItem
+                          variant="destructive"
+                          onClick={() => setDeleteRow(row)}
+                        >
+                          Delete
+                        </DropdownMenuItem>
+                      )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       )}
 
       {totalPages > 1 && (
@@ -405,7 +464,10 @@ export default function OrgDepartmentsSection({ orgId }: { orgId: string }) {
         orgId={orgId}
         consultancyId={consultancyId}
         editing={editing}
-        onClose={() => { setCreateOpen(false); setEditing(null); }}
+        onClose={() => {
+          setCreateOpen(false);
+          setEditing(null);
+        }}
         onSuccess={handleSuccess}
       />
 
@@ -418,16 +480,14 @@ export default function OrgDepartmentsSection({ orgId }: { orgId: string }) {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Archive "{archiveRow?.name ?? "this department"}"</DialogTitle>
+            <DialogTitle>
+              Archive "{archiveRow?.name ?? "this department"}"
+            </DialogTitle>
             <DialogDescription>
-              Archiving hides it from active lists. Departments with active child departments cannot be archived.
+              Archiving hides it from active lists. Departments with active
+              child departments cannot be archived.
             </DialogDescription>
           </DialogHeader>
-          {archiveMutation.isError && (
-            <Alert variant="destructive" title="Archive failed">
-              {(archiveMutation.error as ApiError)?.response?.data?.message ?? "Failed to archive department"}
-            </Alert>
-          )}
           <DialogFooter>
             <DialogClose asChild>
               <Button variant="secondary">Cancel</Button>
@@ -435,7 +495,9 @@ export default function OrgDepartmentsSection({ orgId }: { orgId: string }) {
             <Button
               variant="destructive"
               disabled={archiveMutation.isPending}
-              onClick={() => archiveRow && archiveMutation.mutate(archiveRow._id)}
+              onClick={() =>
+                archiveRow && archiveMutation.mutate(archiveRow._id)
+              }
             >
               {archiveMutation.isPending ? "Archiving…" : "Archive"}
             </Button>
@@ -452,16 +514,14 @@ export default function OrgDepartmentsSection({ orgId }: { orgId: string }) {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete "{deleteRow?.name ?? "this department"}"</DialogTitle>
+            <DialogTitle>
+              Delete "{deleteRow?.name ?? "this department"}"
+            </DialogTitle>
             <DialogDescription>
-              This permanently deletes the department. Departments with child departments or assigned employees cannot be deleted.
+              This permanently deletes the department. Departments with child
+              departments or assigned employees cannot be deleted.
             </DialogDescription>
           </DialogHeader>
-          {deleteMutation.isError && (
-            <Alert variant="destructive" title="Delete failed">
-              {(deleteMutation.error as ApiError)?.response?.data?.message ?? "Failed to delete department"}
-            </Alert>
-          )}
           <DialogFooter>
             <DialogClose asChild>
               <Button variant="secondary">Cancel</Button>

@@ -20,6 +20,8 @@
   --color-danger-soft: var(--dc-danger-soft);
   --color-danger: var(--dc-danger);
   --color-danger-foreground: var(--dc-danger-foreground);
+  --color-dash: var(--dc-dash);
+  --color-fail-chip: var(--dc-fail-chip);
   /* Interaction states from the "12 / Buttons" design system board (V1.0) */
   --color-accent-hover: var(--accent-hover); /* #285E4F light · #77B7A0 dark */
   --color-accent-active: var(--accent-active); /* #204C40 light · #619280 dark */
@@ -97,6 +99,8 @@
   --dc-surface-pressed: #F7F5EF;
   --dc-danger-hover: #7C342A;
   --dc-danger-active: #6A2C23;
+  --dc-dash: #B4B0A8; /* dashed drop-zone rule — synced with Paper (17 / File upload) */
+  --dc-fail-chip: #E2D8D0; /* too-big icon chip fill — synced with Paper (17 / File upload) */
   --dc-field: #FFFFFF; /* field fill — synced with Paper (04 / Inputs): white in light, card #24231F in dark */
 }
 
@@ -154,6 +158,8 @@
   --dc-surface-pressed: #2A2925;
   --dc-danger-hover: oklch(0.66 0.13 30.2);
   --dc-danger-active: oklch(0.55 0.12 30.2);
+  --dc-dash: #55524B;
+  --dc-fail-chip: #382923;
   --dc-field: #24231F; /* field fill — synced with Paper (04 / Inputs): = --dc-surface in dark */
 }
 
@@ -175,4 +181,5 @@
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  @apply bg-background;
 }

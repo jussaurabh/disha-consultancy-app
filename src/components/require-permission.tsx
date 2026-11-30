@@ -19,5 +19,5 @@ export function RequirePermission({ permissionCodes, children }: RequirePermissi
     return <Navigate to="/dashboard" state={{ from: location }} replace />;
   }
 
-  return <>{children}</>;
+  return <div data-testid="require-permission">{children}</div>;
 }

@@ -58,13 +58,20 @@ export default function OrganizationsPage() {
   const consultancyId = user?.scope_id ?? "";
   const [showArchived, setShowArchived] = useState(false);
   const [archiveDialogOpen, setArchiveDialogOpen] = useState(false);
-  const [archiveDialogOrg, setArchiveDialogOrg] = useState<{ id: string; name: string; isArchiving: boolean } | null>(null);
+  const [archiveDialogOrg, setArchiveDialogOrg] = useState<{
+    id: string;
+    name: string;
+    isArchiving: boolean;
+  } | null>(null);
 
   const canArchive = hasPermission("org:archive");
 
   const { data: response, isLoading } = useQuery({
     queryKey: ["orgs", consultancyId, showArchived],
-    queryFn: () => orgsApi.listOrgs(consultancyId, { include_archived: showArchived }).then((r) => r.data),
+    queryFn: () =>
+      orgsApi
+        .listOrgs(consultancyId, { include_archived: showArchived })
+        .then((r) => r.data),
     enabled: !!consultancyId,
   });
 
@@ -80,7 +87,8 @@ export default function OrganizationsPage() {
   const filtersBarKey = isOrganizationsTab ? "organizations" : "employees";
 
   const archiveOrgMutation = useMutation({
-    mutationFn: (orgId: string) => orgsApi.archiveOrg(consultancyId, orgId).then((r) => r.data),
+    mutationFn: (orgId: string) =>
+      orgsApi.archiveOrg(consultancyId, orgId).then((r) => r.data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["orgs"] });
       toast.success("Organization archived");
@@ -94,7 +102,8 @@ export default function OrganizationsPage() {
   });
 
   const unarchiveOrgMutation = useMutation({
-    mutationFn: (orgId: string) => orgsApi.unarchiveOrg(consultancyId, orgId).then((r) => r.data),
+    mutationFn: (orgId: string) =>
+      orgsApi.unarchiveOrg(consultancyId, orgId).then((r) => r.data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["orgs"] });
       toast.success("Organization unarchived");
@@ -122,8 +131,16 @@ export default function OrganizationsPage() {
     }
   };
 
-  const handleArchiveClick = (org: { _id: string; company_name: string; is_archived?: boolean }) => {
-    setArchiveDialogOrg({ id: org._id, name: org.company_name, isArchiving: !org.is_archived });
+  const handleArchiveClick = (org: {
+    _id: string;
+    company_name: string;
+    is_archived?: boolean;
+  }) => {
+    setArchiveDialogOrg({
+      id: org._id,
+      name: org.company_name,
+      isArchiving: !org.is_archived,
+    });
     setArchiveDialogOpen(true);
   };
 
@@ -235,7 +252,7 @@ export default function OrganizationsPage() {
             />
           ) : (
             <div className="overflow-x-auto">
-              <Table>
+              <Table data-testid="orgs-table">
                 <TableHeader>
                   <TableRow>
                     <TableHead>Company Name</TableHead>
@@ -250,7 +267,7 @@ export default function OrganizationsPage() {
                       key={org._id}
                       className={cn(
                         "cursor-pointer",
-                        org.is_archived && "opacity-50"
+                        org.is_archived && "opacity-50",
                       )}
                       onClick={() => navigate(`/organizations/${org._id}`)}
                     >
@@ -259,7 +276,7 @@ export default function OrganizationsPage() {
                           to={`/organizations/${org._id}`}
                           className={cn(
                             "text-foreground hover:underline",
-                            org.is_archived && "line-through"
+                            org.is_archived && "line-through",
                           )}
                         >
                           {org.company_name}

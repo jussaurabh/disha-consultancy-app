@@ -8,6 +8,12 @@ import {
   FormLabel,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
+} from "@/components/ui/input-group";
 import { FormPanel } from "@/components/ui/form-panel";
 import { loadStepDraft } from "@/lib/org-new-draft";
 import { usePersistStep, STEPS, panelHeaderProps } from "./new-shared";
@@ -64,7 +70,19 @@ export function ContactPanel() {
                 <FormItem>
                   <FormLabel>Phone number</FormLabel>
                   <FormControl>
-                    <Input placeholder="+91 98450 00000" {...field} />
+                    <InputGroup>
+                      <InputGroupAddon align="inline-start">
+                        <InputGroupText>+91</InputGroupText>
+                      </InputGroupAddon>
+                      <InputGroupInput
+                        inputMode="numeric"
+                        placeholder="98450 00000"
+                        {...field}
+                        onChange={(event) =>
+                          field.onChange(event.target.value.replace(/\D/g, ""))
+                        }
+                      />
+                    </InputGroup>
                   </FormControl>
                   <FormDescription>Used for payroll SMS alerts.</FormDescription>
                 </FormItem>

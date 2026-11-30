@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useEffect, useRef, useState } from "react";
 import {
   ChevronRight,
   Mail,
@@ -53,6 +54,7 @@ import {
   DropdownMenuItemLeading,
   DropdownMenuItemTrailing,
 } from "./dropdown-menu";
+import { SearchableDropdown, type SearchableDropdownOption } from "./searchable-dropdown";
 import { Button } from "../button";
 import { Badge } from "../badge";
 import { Avatar, AvatarFallback, AvatarImage } from "../avatar";
@@ -938,6 +940,127 @@ export const NotificationDropdown: Story = {
       </DropdownMenuContent>
     </DropdownMenu>
   ),
+};
+
+const managerOptions = [
+  { value: "priya-nair", label: "Priya Nair" },
+  { value: "rohan-deshmukh", label: "Rohan Deshmukh" },
+  { value: "meera-iyer", label: "Meera Iyer" },
+  { value: "vikram-shah", label: "Vikram Shah" },
+  { value: "ananya-rao", label: "Ananya Rao" },
+  { value: "kunal-mehta", label: "Kunal Mehta" },
+];
+
+/** Searchable select variant — Paper "Assign manager" dropdown: select-style trigger whose label mirrors the picked option, with a filter field inside the panel */
+export const SearchableSelect: Story = {
+  render: () => (
+    <div className="w-64">
+      <SearchableDropdown
+        options={managerOptions}
+        defaultOption={{ value: "rohan-deshmukh", label: "Rohan Deshmukh" }}
+        searchPlaceholder="Search managers…"
+      />
+    </div>
+  ),
+};
+
+/** Searchable select without a default — trigger shows the placeholder until the user picks */
+export const SearchableSelectWithoutDefault: Story = {
+  render: () => (
+    <div className="w-64">
+      <SearchableDropdown
+        options={managerOptions}
+        placeholder="Assign manager"
+        searchPlaceholder="Search managers…"
+      />
+    </div>
+  ),
+};
+
+/** Controlled searchable select — reports picks through onValueChange */
+export const SearchableSelectControlled: Story = {
+  render: () => {
+    const [value, setValue] = useState("rohan-deshmukh");
+    return (
+      <div className="flex flex-col items-start gap-3">
+        <div className="w-64">
+          <SearchableDropdown
+            options={managerOptions}
+            value={value}
+            onValueChange={setValue}
+            searchPlaceholder="Search managers…"
+          />
+        </div>
+        <p className="text-xs text-muted-foreground">Selected value: {value}</p>
+      </div>
+    );
+  },
+};
+
+const TOTAL_PEOPLE = 43;
+const ASYNC_PAGE_SIZE = 8;
+
+const ALL_PEOPLE: SearchableDropdownOption[] = Array.from(
+  { length: TOTAL_PEOPLE },
+  (_, i) => ({
+    value: `person-${i + 1}`,
+    label: `Person ${String(i + 1).padStart(2, "0")}`,
+  })
+);
+
+/** Async searchable select — mock paginated API: scroll the open list to the bottom to fetch the next page; typing re-queries the server after a 300ms debounce */
+export const SearchableSelectAsync: Story = {
+  render: () => {
+    const [options, setOptions] = useState<SearchableDropdownOption[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [hasMore, setHasMore] = useState(true);
+    const pageRef = useRef(0);
+    const queryRef = useRef("");
+
+    // Mock API — a real integration replaces this with a fetch.
+    const fetchPage = (query: string, page: number) => {
+      setLoading(true);
+      window.setTimeout(() => {
+        const matched = ALL_PEOPLE.filter((option) =>
+          option.label.toLowerCase().includes(query.toLowerCase())
+        );
+        const start = page * ASYNC_PAGE_SIZE;
+        const next = matched.slice(start, start + ASYNC_PAGE_SIZE);
+        setOptions((prev) => (page === 0 ? next : [...prev, ...next]));
+        setHasMore(start + next.length < matched.length);
+        pageRef.current = page;
+        setLoading(false);
+      }, 600);
+    };
+
+    // Initial page — in the app the parent loads this before render.
+    useEffect(() => {
+      fetchPage("", 0);
+    }, []);
+
+    return (
+      <div className="flex flex-col items-start gap-3">
+        <div className="w-64">
+          <SearchableDropdown
+            options={options}
+            loading={loading}
+            hasMore={hasMore}
+            onLoadMore={() => fetchPage(queryRef.current, pageRef.current + 1)}
+            onSearchChange={(query) => {
+              queryRef.current = query;
+              fetchPage(query, 0);
+            }}
+            searchPlaceholder="Search people…"
+            placeholder="Assign manager"
+          />
+        </div>
+        <p className="text-xs text-muted-foreground">
+          {options.length} of {TOTAL_PEOPLE} loaded — scroll the open list to
+          the bottom to load more
+        </p>
+      </div>
+    );
+  },
 };
 
 /** Interactive playground */

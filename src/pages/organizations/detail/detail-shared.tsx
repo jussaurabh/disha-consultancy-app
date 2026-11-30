@@ -63,7 +63,7 @@ function StatsRail({ usersTotal }: { usersTotal: number | undefined }) {
         </span>
         <span
           data-slot="stats-tile-value"
-          data-testid="stats-tile-value"
+          data-testid="stat-headcount"
           className="font-display text-[30px] font-extrabold leading-none tracking-[-0.02em] text-ink"
         >
           —
@@ -84,7 +84,7 @@ function StatsRail({ usersTotal }: { usersTotal: number | undefined }) {
         </span>
         <span
           data-slot="stats-tile-value"
-          data-testid="stats-tile-value"
+          data-testid="stat-portal-users"
           className="font-display text-[30px] font-extrabold leading-none tracking-[-0.02em] text-ink"
         >
           {usersTotal ?? "—"}
@@ -99,7 +99,7 @@ function StatsRail({ usersTotal }: { usersTotal: number | undefined }) {
         </span>
         <span
           data-slot="stats-tile-value"
-          data-testid="stats-tile-value"
+          data-testid="stat-next-payroll"
           className="font-display text-[30px] font-extrabold leading-none tracking-[-0.02em] text-copper"
         >
           —

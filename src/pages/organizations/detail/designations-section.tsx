@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { MoreHorizontal, Plus } from "lucide-react";
+import { MoreVertical, Plus } from "lucide-react";
 import { format } from "date-fns";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Alert } from "@/components/ui/alert";
+import { toast } from "sonner";
 import {
   Table,
   TableBody,
@@ -58,9 +58,14 @@ import { SearchableSelect } from "@/components/ui/select/searchable-select";
 type ApiError = { response?: { data?: { message?: string } } };
 
 const designationSchema = z.object({
-  name: z.string().min(1, "Name is required").max(120, "Name must be 120 characters or fewer"),
-  description: z.string().max(500, "Description must be 500 characters or fewer").optional(),
-  superior_designation_id: z.string().optional(),
+  name: z
+    .string()
+    .min(1, "Name is required")
+    .max(120, "Name must be 120 characters or fewer"),
+  description: z
+    .string()
+    .max(500, "Description must be 500 characters or fewer")
+    .optional(),
   department_id: z.string().optional(),
 });
 
@@ -85,34 +90,45 @@ function DesignationDialog({
 }) {
   const form = useForm<DesignationFormValues>({
     resolver: zodResolver(designationSchema),
-    defaultValues: { name: "", description: "", superior_designation_id: "", department_id: "" },
+    defaultValues: {
+      name: "",
+      description: "",
+      department_id: "",
+    },
   });
 
   const isEditMode = !!editing;
   const mutation = useMutation({
     mutationFn: (values: DesignationFormValues) =>
       isEditMode
-        ? designationsApi.update(editing._id, values, orgId, consultancyId).then((r) => r.data)
-        : designationsApi.create({ org_id: orgId, consultancy_id: consultancyId, ...values }).then((r) => r.data),
+        ? designationsApi
+            .update(editing._id, values, orgId, consultancyId)
+            .then((r) => r.data)
+        : designationsApi
+            .create({ org_id: orgId, consultancy_id: consultancyId, ...values })
+            .then((r) => r.data),
     onSuccess: () => {
       onSuccess(isEditMode ? "Designation updated" : "Designation created");
       form.reset();
       onClose();
     },
     onError: (error) => {
-      // Error is handled by the Alert inside the dialog
+      toast.error(
+        (error as ApiError)?.response?.data?.message ?? "Failed to save designation"
+      );
     },
   });
 
   // Reset form when editing changes
-  if (isEditMode && editing) {
-    form.reset({
-      name: editing.name,
-      description: editing.description ?? "",
-      superior_designation_id: editing.superior_designation_id ?? "",
-      department_id: editing.department_id ?? "",
-    });
-  }
+  useEffect(() => {
+    if (isEditMode && editing) {
+      form.reset({
+        name: editing.name,
+        description: editing.description ?? "",
+        department_id: editing.department_id ?? "",
+      });
+    }
+  }, [isEditMode, editing, form]);
 
   const departmentOptions = departments
     .filter((d) => !d.is_archived)
@@ -127,18 +143,20 @@ function DesignationDialog({
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{isEditMode ? "Edit designation" : "Create designation"}</DialogTitle>
+          <DialogTitle>
+            {isEditMode ? "Edit designation" : "Create designation"}
+          </DialogTitle>
           <DialogDescription>
-            {isEditMode ? "Update the designation details." : "Add a new designation to this organization."}
+            {isEditMode
+              ? "Update the designation details."
+              : "Add a new designation to this organization."}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit((v) => mutation.mutate(v))} className="space-y-4">
-            {mutation.isError && (
-              <Alert variant="destructive" title="Failed to save designation">
-                {(mutation.error as ApiError)?.response?.data?.message ?? "Failed to save designation"}
-              </Alert>
-            )}
+          <form
+            onSubmit={form.handleSubmit((v) => mutation.mutate(v))}
+            className="space-y-4"
+          >
             <FormField
               control={form.control}
               name="name"
@@ -146,7 +164,11 @@ function DesignationDialog({
                 <FormItem>
                   <FormLabel>Name</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g., Machine Operator" {...field} maxLength={120} />
+                    <Input
+                      placeholder="e.g., Machine Operator"
+                      {...field}
+                      maxLength={120}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -159,20 +181,12 @@ function DesignationDialog({
                 <FormItem>
                   <FormLabel>Description</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="Optional description" {...field} maxLength={500} rows={3} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="superior_designation_id"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Superior Designation (Optional)</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Superior designation ID" {...field} maxLength={24} />
+                    <Textarea
+                      placeholder="Optional description"
+                      {...field}
+                      maxLength={500}
+                      rows={3}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -205,7 +219,13 @@ function DesignationDialog({
                 </Button>
               </DialogClose>
               <Button type="submit" disabled={mutation.isPending}>
-                {mutation.isPending ? (isEditMode ? "Saving…" : "Creating…") : isEditMode ? "Save" : "Create"}
+                {mutation.isPending
+                  ? isEditMode
+                    ? "Saving…"
+                    : "Creating…"
+                  : isEditMode
+                    ? "Save"
+                    : "Create"}
               </Button>
             </DialogFooter>
           </form>
@@ -224,7 +244,6 @@ export default function OrgDesignationsSection({ orgId }: { orgId: string }) {
   const [editing, setEditing] = useState<Designation | null>(null);
   const [archiveRow, setArchiveRow] = useState<Designation | null>(null);
   const [deleteRow, setDeleteRow] = useState<Designation | null>(null);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   const consultancyId = user?.scope_id ?? "";
   const canCreate = hasPermission("designation:create");
@@ -233,21 +252,32 @@ export default function OrgDesignationsSection({ orgId }: { orgId: string }) {
   const { data: departmentsResponse } = useQuery({
     queryKey: ["departments", orgId, "all"],
     queryFn: () =>
-      departmentsApi.list({ org_id: orgId, consultancy_id: consultancyId, limit: 1000 }).then((r) => r.data.data),
+      departmentsApi
+        .list({ org_id: orgId, consultancy_id: consultancyId, limit: 100 })
+        .then((r) => r.data.data),
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
   const departments = departmentsResponse ?? [];
 
-  const { data: response, isLoading, isError } = useQuery({
+  const {
+    data: response,
+    isLoading,
+    isError,
+  } = useQuery({
     queryKey: ["designations", orgId, page],
     queryFn: () =>
-      designationsApi.list({ org_id: orgId, consultancy_id: consultancyId, page, limit: 20 }).then((r) => r.data),
+      designationsApi
+        .list({ org_id: orgId, consultancy_id: consultancyId, page, limit: 20 })
+        .then((r) => r.data),
   });
 
-  // Handle query errors and success
+  // Handle query errors
   useEffect(() => {
     if (isError) {
-      setListError((response as unknown as ApiError)?.response?.data?.message ?? "Failed to load designations");
+      setListError(
+        (response as unknown as ApiError)?.response?.data?.message ??
+          "Failed to load designations",
+      );
     } else {
       setListError(null);
     }
@@ -256,47 +286,52 @@ export default function OrgDesignationsSection({ orgId }: { orgId: string }) {
   const designations = response?.data ?? [];
   const totalPages = response?.totalPages ?? 1;
 
-  const handleSuccess = (message: string) => {
-    setSuccessMessage(message);
-    queryClient.invalidateQueries({ queryKey: ["designations", orgId] });
-    // Clear success message after 3 seconds
-    setTimeout(() => setSuccessMessage(null), 3000);
-  };
-
   const archiveMutation = useMutation({
-    mutationFn: (id: string) => designationsApi.archive(id, orgId, consultancyId),
+    mutationFn: (id: string) =>
+      designationsApi.archive(id, orgId, consultancyId),
     onSuccess: () => {
-      handleSuccess("Designation archived");
+      toast.success("Designation archived");
+      queryClient.invalidateQueries({ queryKey: ["designations", orgId] });
       setArchiveRow(null);
     },
     onError: (error) => {
-      // Error handled by Alert in dialog
+      toast.error(
+        (error as ApiError)?.response?.data?.message ?? "Failed to archive designation"
+      );
     },
   });
 
   const unarchiveMutation = useMutation({
-    mutationFn: (id: string) => designationsApi.unarchive(id, orgId, consultancyId),
+    mutationFn: (id: string) =>
+      designationsApi.unarchive(id, orgId, consultancyId),
     onSuccess: () => {
-      handleSuccess("Designation unarchived");
+      toast.success("Designation unarchived");
+      queryClient.invalidateQueries({ queryKey: ["designations", orgId] });
     },
     onError: (error) => {
-      // Error handled by Alert in dialog
+      toast.error(
+        (error as ApiError)?.response?.data?.message ?? "Failed to unarchive designation"
+      );
     },
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => designationsApi.delete(id, orgId, consultancyId),
+    mutationFn: (id: string) =>
+      designationsApi.delete(id, orgId, consultancyId),
     onSuccess: () => {
-      handleSuccess("Designation deleted");
+      toast.success("Designation deleted");
+      queryClient.invalidateQueries({ queryKey: ["designations", orgId] });
       setDeleteRow(null);
     },
     onError: (error) => {
-      // Error handled by Alert in dialog
+      toast.error(
+        (error as ApiError)?.response?.data?.message ?? "Failed to delete designation"
+      );
     },
   });
 
   return (
-    <div className="space-y-4">
+    <div data-testid="designations-section" className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-lg font-semibold">Designations</h2>
@@ -305,7 +340,12 @@ export default function OrgDesignationsSection({ orgId }: { orgId: string }) {
           </p>
         </div>
         {canCreate && (
-          <Button onClick={() => { setEditing(null); setCreateOpen(true); }}>
+          <Button
+            onClick={() => {
+              setEditing(null);
+              setCreateOpen(true);
+            }}
+          >
             <Plus className="size-4" />
             Create
           </Button>
@@ -313,13 +353,13 @@ export default function OrgDesignationsSection({ orgId }: { orgId: string }) {
       </div>
 
       {listError && (
-        <Alert variant="destructive" title="List failed" onClose={() => setListError(null)}>
+        <Alert
+          variant="destructive"
+          title="List failed"
+          onClose={() => setListError(null)}
+        >
           {listError}
         </Alert>
-      )}
-
-      {successMessage && (
-        <Alert variant="success" title={successMessage} onClose={() => setSuccessMessage(null)} />
       )}
 
       {isLoading && (
@@ -339,88 +379,104 @@ export default function OrgDesignationsSection({ orgId }: { orgId: string }) {
       )}
 
       {!isLoading && designations.length > 0 && (
-        <div className="rounded-lg border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Department</TableHead>
-                <TableHead>Employees</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Created at</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {designations.map((row) => (
-                <TableRow
-                  key={row._id}
-                  className={`hover:bg-muted/30 ${row.is_archived ? "opacity-50" : ""}`}
-                >
-                  <TableCell className="font-medium">{row.name}</TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {row.department_name ?? "—"}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {row.employee_count ?? "—"}
-                  </TableCell>
-                  <TableCell>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Name</TableHead>
+              <TableHead>Department</TableHead>
+              <TableHead>Employees</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>Created at</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {designations.map((row) => (
+              <TableRow
+                key={row._id}
+                className={`${row.is_archived ? "opacity-50" : ""}`}
+              >
+                <TableCell className="font-medium">{row.name}</TableCell>
+                <TableCell className="text-muted-foreground">
+                  {row.department_name ?? "—"}
+                </TableCell>
+                <TableCell className="text-muted-foreground">
+                  {row.employee_count ?? "—"}
+                </TableCell>
+                <TableCell>
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium ${
+                      row.is_archived
+                        ? "bg-muted text-muted-foreground"
+                        : "bg-primary/10 text-primary"
+                    }`}
+                  >
                     <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium ${
-                        row.is_archived
-                          ? "bg-muted text-muted-foreground"
-                          : "bg-primary/10 text-primary"
+                      className={`size-1.5 rounded-full ${
+                        row.is_archived ? "bg-muted-foreground" : "bg-primary"
                       }`}
-                    >
-                      <span
-                        className={`size-1.5 rounded-full ${
-                          row.is_archived ? "bg-muted-foreground" : "bg-primary"
-                        }`}
-                      />
-                      {row.is_archived ? "Archived" : "Active"}
-                    </span>
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {row.created_at
-                      ? format(new Date(row.created_at), "MMM yyyy")
-                      : "—"}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="outline" size="sm" aria-label="Open actions">
-                          <MoreHorizontal className="size-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        {hasPermission("designation:update") && (
-                          <DropdownMenuItem onClick={() => { setEditing(row); setCreateOpen(true); }}>
-                            Edit
-                          </DropdownMenuItem>
-                        )}
-                        {hasPermission("designation:archive") && !row.is_archived && (
+                    />
+                    {row.is_archived ? "Archived" : "Active"}
+                  </span>
+                </TableCell>
+                <TableCell className="text-muted-foreground">
+                  {row.created_at
+                    ? format(new Date(row.created_at), "MMM yyyy")
+                    : "—"}
+                </TableCell>
+                <TableCell className="text-right">
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="size-8"
+                        aria-label="Open actions"
+                      >
+                        <MoreVertical className="size-4" />
+                        <span className="sr-only">Open actions</span>
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      {hasPermission("designation:update") && (
+                        <DropdownMenuItem
+                          onClick={() => {
+                            setEditing(row);
+                            setCreateOpen(true);
+                          }}
+                        >
+                          Edit
+                        </DropdownMenuItem>
+                      )}
+                      {hasPermission("designation:archive") &&
+                        !row.is_archived && (
                           <DropdownMenuItem onClick={() => setArchiveRow(row)}>
                             Archive
                           </DropdownMenuItem>
                         )}
-                        {hasPermission("designation:unarchive") && row.is_archived && (
-                          <DropdownMenuItem onClick={() => unarchiveMutation.mutate(row._id)}>
+                      {hasPermission("designation:unarchive") &&
+                        row.is_archived && (
+                          <DropdownMenuItem
+                            onClick={() => unarchiveMutation.mutate(row._id)}
+                          >
                             Unarchive
                           </DropdownMenuItem>
                         )}
-                        {hasPermission("designation:delete") && (
-                          <DropdownMenuItem variant="destructive" onClick={() => setDeleteRow(row)}>
-                            Delete
-                          </DropdownMenuItem>
-                        )}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+                      {hasPermission("designation:delete") && (
+                        <DropdownMenuItem
+                          variant="destructive"
+                          onClick={() => setDeleteRow(row)}
+                        >
+                          Delete
+                        </DropdownMenuItem>
+                      )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       )}
 
       {totalPages > 1 && (
@@ -463,7 +519,10 @@ export default function OrgDesignationsSection({ orgId }: { orgId: string }) {
         orgId={orgId}
         consultancyId={consultancyId}
         editing={editing}
-        onClose={() => { setCreateOpen(false); setEditing(null); }}
+        onClose={() => {
+          setCreateOpen(false);
+          setEditing(null);
+        }}
         onSuccess={handleSuccess}
         departments={departments}
       />
@@ -477,16 +536,14 @@ export default function OrgDesignationsSection({ orgId }: { orgId: string }) {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Archive "{archiveRow?.name ?? "this designation"}"</DialogTitle>
+            <DialogTitle>
+              Archive "{archiveRow?.name ?? "this designation"}"
+            </DialogTitle>
             <DialogDescription>
-              Archiving hides it from active lists. Designations with subordinate designations cannot be archived.
+              Archiving hides it from active lists. Designations with
+              subordinate designations cannot be archived.
             </DialogDescription>
           </DialogHeader>
-          {archiveMutation.isError && (
-            <Alert variant="destructive" title="Archive failed">
-              {(archiveMutation.error as ApiError)?.response?.data?.message ?? "Failed to archive designation"}
-            </Alert>
-          )}
           <DialogFooter>
             <DialogClose asChild>
               <Button variant="secondary">Cancel</Button>
@@ -494,7 +551,9 @@ export default function OrgDesignationsSection({ orgId }: { orgId: string }) {
             <Button
               variant="destructive"
               disabled={archiveMutation.isPending}
-              onClick={() => archiveRow && archiveMutation.mutate(archiveRow._id)}
+              onClick={() =>
+                archiveRow && archiveMutation.mutate(archiveRow._id)
+              }
             >
               {archiveMutation.isPending ? "Archiving…" : "Archive"}
             </Button>
@@ -511,16 +570,14 @@ export default function OrgDesignationsSection({ orgId }: { orgId: string }) {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete "{deleteRow?.name ?? "this designation"}"</DialogTitle>
+            <DialogTitle>
+              Delete "{deleteRow?.name ?? "this designation"}"
+            </DialogTitle>
             <DialogDescription>
-              This permanently deletes the designation. Designations with assigned employees cannot be deleted.
+              This permanently deletes the designation. Designations with
+              assigned employees cannot be deleted.
             </DialogDescription>
           </DialogHeader>
-          {deleteMutation.isError && (
-            <Alert variant="destructive" title="Delete failed">
-              {(deleteMutation.error as ApiError)?.response?.data?.message ?? "Failed to delete designation"}
-            </Alert>
-          )}
           <DialogFooter>
             <DialogClose asChild>
               <Button variant="secondary">Cancel</Button>

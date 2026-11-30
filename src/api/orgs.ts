@@ -198,6 +198,7 @@ export interface ListOrgsParams {
   page?: number;
   limit?: number;
   include_archived?: boolean;
+  search?: string;
 }
 
 export interface ListOrgsResponse {

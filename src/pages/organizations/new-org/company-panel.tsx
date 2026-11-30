@@ -95,6 +95,7 @@ export function CompanyPanel() {
                   </FormLabel>
                   <FormControl>
                     <SearchableSelect
+                      data-testid="org-state-select"
                       value={field.value}
                       onValueChange={field.onChange}
                       options={STATES_OPTIONS}

@@ -51,6 +51,7 @@ function SearchableSelect({
   disabled = false,
   invalid = false,
   className,
+  'data-testid': testId,
   ...props
 }: SearchableSelectProps) {
   const listId = React.useId()
@@ -124,6 +125,7 @@ function SearchableSelect({
       <PopoverPrimitive.Anchor asChild>
         <div
           data-slot="searchable-select"
+          data-testid={testId}
           data-size={size}
           data-disabled={disabled || undefined}
           data-invalid={invalid || undefined}

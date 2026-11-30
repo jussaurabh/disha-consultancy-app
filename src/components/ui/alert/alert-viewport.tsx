@@ -80,7 +80,7 @@ export function AlertViewport() {
   if (alerts.length === 0) return null
 
   return (
-    <>
+    <div data-testid="alert-viewport">
       {CORNER_POSITIONS.map((position) => {
         const group = grouped[position] ?? []
         if (group.length === 0) return null
@@ -145,7 +145,7 @@ export function AlertViewport() {
           </div>
         )
       ) : null}
-    </>
+    </div>
   )
 }
 

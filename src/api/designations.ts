@@ -42,12 +42,24 @@ export interface ListDesignationsParams {
   consultancy_id: string;
   page?: number;
   limit?: number;
+  superior?: boolean;
+  designation_id?: string;
+  include_archived?: "true" | "false";
 }
 
 export const designationsApi = {
   list: (params: ListDesignationsParams) =>
     apiClient.get<ListDesignationsResponse>("/api/designations", {
       params: { ...params, include_archived: "true" as const },
+    }),
+  getSuperiorDesignations: (params: ListDesignationsParams & { designation_id: string }) =>
+    apiClient.get<ListDesignationsResponse>("/api/designations", {
+      params: { 
+        ...params, 
+        include_archived: "false" as const, 
+        superior: "true" as const, 
+        designation_id: params.designation_id 
+      },
     }),
   create: (input: CreateDesignationInput) =>
     apiClient.post<Designation>("/api/designations", input, { params: { org_id: input.org_id, consultancy_id: input.consultancy_id } }),

@@ -17,5 +17,5 @@ export function ProtectedRoute() {
     return <Navigate to="/login" replace />;
   }
 
-  return <Outlet />;
+  return <div data-testid="protected-route"><Outlet /></div>;
 }
