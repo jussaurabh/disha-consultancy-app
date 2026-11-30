@@ -81,4 +81,6 @@ fileignoreconfig:
   checksum: 31a4fee3b452a7d61c01f8f6c721c983d11d3bb66d9b2a44eda67dc2b1b7a533
 - filename: src/pages/employees/new/new-shared.test.tsx
   checksum: b9057bd311abde1312c044b7de89a8b6f0cada1376637253b81d48e5d680f364
+- filename: src/pages/employees/new/core-panel.tsx
+  checksum: cadd7d31812549810add9ca445fe0a6c6465626cd6ee424da3b68b3f774b1f04
 version: "1.0"
