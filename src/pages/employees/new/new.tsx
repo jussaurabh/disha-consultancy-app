@@ -72,7 +72,8 @@ export default function NewEmployeePage() {
   const { user } = useAuth();
   const alert = useAlert();
   const params = useParams<{ org_id: string }>();
-  const orgId = params.org_id ?? readDraft().org_id;
+  const draftOrgId = readDraft().org_id;
+  const orgId = params.org_id ?? (typeof draftOrgId === "string" ? draftOrgId : "");
   const [current, setCurrent] = useState(0);
   const [stepErrors, setStepErrors] = useState<Record<StepKey, boolean>>({
     Core: false,
@@ -341,7 +342,7 @@ export default function NewEmployeePage() {
       <Dialog
         open={blocker.state === "blocked"}
         onOpenChange={(open) => {
-          if (!open) blocker.reset();
+          if (!open) blocker.reset?.();
         }}
       >
         <DialogContent>
@@ -354,12 +355,12 @@ export default function NewEmployeePage() {
               variant="outline"
               onClick={() => {
                 clearDraft();
-                blocker.proceed();
+                blocker.proceed?.();
               }}
             >
               Cancel & leave
             </Button>
-            <Button onClick={() => blocker.reset()}>Continue</Button>
+            <Button onClick={() => blocker.reset?.()}>Continue</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

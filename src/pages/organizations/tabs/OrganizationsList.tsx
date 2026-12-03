@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { orgsApi } from "@/api/orgs";
 import { Button } from "@/components/ui/button";
 import {
@@ -41,6 +41,7 @@ interface OrganizationsListProps {
 
 export function OrganizationsList({ consultancyId, canArchive }: OrganizationsListProps) {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const [showArchived, setShowArchived] = useState(false);
   const [archiveDialogOpen, setArchiveDialogOpen] = useState(false);
   const [archiveDialogOrg, setArchiveDialogOrg] = useState<{

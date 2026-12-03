@@ -210,7 +210,7 @@ export default function NewOrganizationPage() {
       <Dialog
         open={blocker.state === "blocked"}
         onOpenChange={(open) => {
-          if (!open) blocker.reset();
+          if (!open) blocker.reset?.();
         }}
       >
         <DialogContent>
@@ -223,12 +223,12 @@ export default function NewOrganizationPage() {
               variant="outline"
               onClick={() => {
                 clearDraft();
-                blocker.proceed();
+                blocker.proceed?.();
               }}
             >
               Cancel & leave
             </Button>
-            <Button onClick={() => blocker.reset()}>Continue</Button>
+            <Button onClick={() => blocker.reset?.()}>Continue</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
