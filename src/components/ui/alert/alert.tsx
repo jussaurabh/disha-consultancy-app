@@ -69,7 +69,7 @@ interface AlertProps
   title?: string;
   icon?: boolean;
   onClose?: () => void;
-  action?: ReactNode;
+  action?: React.ReactNode;
 }
 
 function Alert({

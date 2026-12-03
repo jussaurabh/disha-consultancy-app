@@ -51,6 +51,8 @@ export type SearchableDropdownProps = {
   disabled?: boolean
   className?: string
   contentClassName?: string
+  /** Icon shown before the label in the trigger. */
+  leadingIcon?: React.ReactNode
   /** Fires (debounced) as the user types; passing it switches to async mode and turns client-side filtering off. */
   onSearchChange?: (query: string) => void
   /** Debounce for onSearchChange in ms. Default 300. */
@@ -61,7 +63,7 @@ export type SearchableDropdownProps = {
   hasMore?: boolean
   /** Fires when the list reaches (or cannot fill) the bottom; the parent appends the next page to options. */
   onLoadMore?: () => void
-} & React.ComponentProps<typeof PopoverPrimitive.Root>
+} & React.ComponentProps<typeof PopoverPrimitive.Root> & { "data-testid"?: string }
 
 function SearchableDropdown({
   options,
@@ -73,6 +75,7 @@ function SearchableDropdown({
   disabled = false,
   className,
   contentClassName,
+  leadingIcon,
   onSearchChange,
   searchDebounceMs = 300,
   loading = false,
@@ -213,6 +216,7 @@ function SearchableDropdown({
           className
         )}
       >
+        {leadingIcon}
         <span
           className={cn(
             "min-w-0 flex-1 truncate text-left",

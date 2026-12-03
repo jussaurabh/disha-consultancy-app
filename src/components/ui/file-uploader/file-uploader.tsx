@@ -102,9 +102,10 @@ function composeHint(rules: {
 }): string {
   const parts: string[] = []
   if (rules.accept) {
-    const tokens = (Array.isArray(rules.accept) ? [...rules.accept] : rules.accept.split(","))
+    const tokens = (typeof rules.accept === "string"
+      ? rules.accept.split(",")
+      : [...(rules.accept ?? [])])
       .map((token) => token.trim())
-      .filter(Boolean)
     const extensions = tokens.filter((token) => token.startsWith(".")).map((token) => token.slice(1).toUpperCase())
     parts.push(extensions.length > 0 ? extensions.join(" / ") : tokens.join(" "))
   }
@@ -250,7 +251,7 @@ function FileUploader({
       required={required}
       name={name}
       form={form}
-      onValueChange={(value, details) => {
+      onValueChange={(_value, details) => {
         if (details.added.length > 0) {
           setRejectedError(null)
           onFilesAdded([...details.added] as File[])
@@ -493,7 +494,7 @@ function FileField({
       required={required}
       name={name}
       form={form}
-      onValueChange={(value, details) => {
+      onValueChange={(_value, details) => {
         if (details.added.length > 0) {
           setRejectedError(null)
           onFilesAdded?.([...details.added] as File[])

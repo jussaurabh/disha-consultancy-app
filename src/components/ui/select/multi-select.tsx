@@ -33,6 +33,7 @@ export type MultiSelectProps = {
   leadingIcon?: React.ReactNode
   disabled?: boolean
   invalid?: boolean
+  className?: string
 } & React.ComponentProps<typeof PopoverPrimitive.Root>
 
 const sizeShellClasses = {

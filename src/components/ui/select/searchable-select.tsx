@@ -32,7 +32,7 @@ export type SearchableSelectProps = {
   disabled?: boolean
   invalid?: boolean
   className?: string
-} & React.ComponentProps<typeof PopoverPrimitive.Root>
+} & React.ComponentProps<typeof PopoverPrimitive.Root> & { "data-testid"?: string }
 
 const sizeShellClasses = {
   sm: "h-9 gap-2 px-3 font-body text-xs leading-4",

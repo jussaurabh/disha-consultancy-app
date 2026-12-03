@@ -50,7 +50,7 @@ export function FilterBar({
 /**
  * SearchInput - A styled search input for use in FilterBar
  */
-export interface SearchInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+export interface SearchInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange"> {
   /** Placeholder text */
   placeholder?: string;
   /** Current search value */
@@ -146,6 +146,9 @@ export function FilterSelect({
         searchPlaceholder={`Search ${placeholder.toLowerCase().replace("…", "").replace("…", "")}…`}
         disabled={disabled}
         defaultOption={value ? selectedOption : undefined}
+        leadingIcon={hasDot ? (
+          <span className="flex size-2 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+        ) : undefined}
       />
     </div>
   );
