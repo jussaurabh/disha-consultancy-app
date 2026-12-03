@@ -17,7 +17,11 @@ function renderSection(props: Partial<Parameters<typeof SettingsSection>[0]> = {
     <SettingsSection
       org={org}
       canDelete
-      onDelete={vi.fn()}
+      canArchive={false}
+      isArchived={false}
+      onDelete={vi.fn<() => void>()}
+      onArchive={vi.fn<() => void>()}
+      onUnarchive={vi.fn<() => void>()}
       {...props}
     />,
   );

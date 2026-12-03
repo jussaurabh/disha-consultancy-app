@@ -1,6 +1,6 @@
 import { render, screen, cleanup } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { FilterBar, SearchInput, FilterSelect, FilterSwitch } from "@/components/ui/filter-bar";
 
 describe("FilterBar (composable)", () => {

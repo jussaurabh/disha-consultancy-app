@@ -25,7 +25,7 @@ describe("Stepper — vertical", () => {
     expect(ol).not.toBeNull()
     expect(ol.dataset.orientation).toBe("vertical")
     expect(ol.tagName).toBe("OL")
-    const items = ol.querySelectorAll('[data-slot="stepper-item"]')
+    const items = ol.querySelectorAll<HTMLElement>('[data-slot="stepper-item"]')
     expect(items).toHaveLength(6)
     items.forEach((item, i) => {
       const indicator = item.querySelector('[data-slot="stepper-indicator"]')
@@ -35,8 +35,8 @@ describe("Stepper — vertical", () => {
 
   it("current=0: first item current with aria-current and Current badge; rest upcoming", () => {
     const { container } = render(<Stepper steps={STEPS} current={0} />)
-    const items = container.querySelectorAll('[data-slot="stepper-item"]')
-    const first = items[0] as HTMLElement
+    const items = container.querySelectorAll<HTMLElement>('[data-slot="stepper-item"]')
+    const first = items[0]
     expect(first.dataset.state).toBe("current")
     expect(first.getAttribute("aria-current")).toBe("step")
     expect(first.textContent).toContain("Current")
@@ -47,7 +47,7 @@ describe("Stepper — vertical", () => {
 
   it("current=2: items 1-2 completed with check; item 3 current; 4-6 upcoming", () => {
     const { container } = render(<Stepper steps={STEPS} current={2} />)
-    const items = container.querySelectorAll('[data-slot="stepper-item"]')
+    const items = container.querySelectorAll<HTMLElement>('[data-slot="stepper-item"]')
     expect(items[0].dataset.state).toBe("completed")
     expect(items[0].querySelector('[data-slot="stepper-check"]')).not.toBeNull()
     expect(items[1].dataset.state).toBe("completed")
@@ -60,7 +60,7 @@ describe("Stepper — vertical", () => {
 
   it("current=6 (all complete): all items completed, no Current badge", () => {
     const { container } = render(<Stepper steps={STEPS} current={6} />)
-    const items = container.querySelectorAll('[data-slot="stepper-item"]')
+    const items = container.querySelectorAll<HTMLElement>('[data-slot="stepper-item"]')
     items.forEach((item) => {
       expect(item.dataset.state).toBe("completed")
       expect(item.querySelector('[data-slot="stepper-check"]')).not.toBeNull()
@@ -70,7 +70,7 @@ describe("Stepper — vertical", () => {
 
   it("current=-1: all upcoming, no crash, no badge", () => {
     const { container } = render(<Stepper steps={STEPS} current={-1} />)
-    const items = container.querySelectorAll('[data-slot="stepper-item"]')
+    const items = container.querySelectorAll<HTMLElement>('[data-slot="stepper-item"]')
     items.forEach((item) => {
       expect(item.dataset.state).toBe("upcoming")
     })
@@ -314,7 +314,7 @@ describe("Stepper — compact", () => {
     const { container } = render(<Stepper steps={STEPS} current={2} size="default" />)
     const ol = container.querySelector('[data-slot="stepper"]') as HTMLElement
     expect(ol.dataset.orientation).toBe("vertical")
-    const items = container.querySelectorAll('[data-slot="stepper-item"]')
+    const items = container.querySelectorAll<HTMLElement>('[data-slot="stepper-item"]')
     expect(items).toHaveLength(6)
     expect(items[0].dataset.state).toBe("completed")
     expect(items[0].querySelector('[data-slot="stepper-check"]')).not.toBeNull()
@@ -529,7 +529,7 @@ describe("StepperCards", () => {
     const { container } = render(<StepperCards steps={STEPS} current={1} />)
     const root = container.querySelector('[data-slot="stepper-cards"]')
     expect(root).not.toBeNull()
-    const cards = container.querySelectorAll('[data-slot="stepper-card"]')
+    const cards = container.querySelectorAll<HTMLElement>('[data-slot="stepper-card"]')
     expect(cards).toHaveLength(6)
     cards.forEach((card) => {
       expect(card.dataset.state).toBeDefined()
