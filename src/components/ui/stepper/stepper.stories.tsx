@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { Stepper, type StepperStep } from "./stepper"
+import { Stepper } from "./stepper"
+import type { StepperStep } from "./shared"
 import { StepperDots } from "./stepper-dots"
 import { StepperProgress } from "./stepper-progress"
 import { StepperCards } from "./stepper-cards"
@@ -136,6 +137,7 @@ function DarkStory() {
 }
 
 export const Light: Story = {
+  args: { steps: STEPS },
   render: () => (
     <div className="min-h-screen w-full bg-background px-8 py-10 md:px-16">
       <div className="mx-auto flex max-w-[1180px] flex-col">
@@ -180,6 +182,7 @@ export const Light: Story = {
 }
 
 export const HorizontalDefault: Story = {
+  args: { steps: STEPS },
   render: () => (
     <div className="min-h-screen w-full bg-background px-8 py-10 md:px-16">
       <div className="mx-auto flex max-w-[1180px] flex-col">
@@ -212,6 +215,7 @@ export const HorizontalDefault: Story = {
 }
 
 export const HorizontalAllCompleted: Story = {
+  args: { steps: STEPS },
   render: () => (
     <div className="min-h-screen w-full bg-background px-8 py-10 md:px-16">
       <div className="mx-auto flex max-w-[1180px] flex-col">
@@ -234,6 +238,7 @@ export const HorizontalAllCompleted: Story = {
 }
 
 export const HorizontalDark: Story = {
+  args: { steps: STEPS },
   render: () => (
     <div className="dark bg-ground p-8">
       <Stepper steps={STEPS} current={2} orientation="horizontal" />
@@ -242,10 +247,12 @@ export const HorizontalDark: Story = {
 }
 
 export const Dark: Story = {
+  args: { steps: STEPS },
   render: () => <DarkStory />,
 }
 
 export const Compact: Story = {
+  args: { steps: STEPS },
   render: () => (
     <div className="min-h-screen w-full bg-background px-8 py-10 md:px-16">
       <div className="mx-auto flex max-w-[1180px] flex-col">
@@ -272,6 +279,7 @@ export const Compact: Story = {
 }
 
 export const CompactDark: Story = {
+  args: { steps: STEPS },
   render: () => (
     <div className="dark bg-ground p-8">
       <Stepper steps={STEPS} current={2} size="compact" />
@@ -280,6 +288,7 @@ export const CompactDark: Story = {
 }
 
 export const Dots: Story = {
+  args: { steps: STEPS },
   render: () => (
     <div className="min-h-screen w-full bg-background px-8 py-10 md:px-16">
       <div className="mx-auto flex max-w-[1180px] flex-col">
@@ -309,6 +318,7 @@ export const Dots: Story = {
 }
 
 export const DotsDark: Story = {
+  args: { steps: STEPS },
   render: () => (
     <div className="dark bg-ground p-8">
       <StepperDots
@@ -321,6 +331,7 @@ export const DotsDark: Story = {
 }
 
 export const Progress: Story = {
+  args: { steps: STEPS },
   render: () => (
     <div className="min-h-screen w-full bg-background px-8 py-10 md:px-16">
       <div className="mx-auto flex max-w-[1180px] flex-col">
@@ -346,6 +357,7 @@ export const Progress: Story = {
 }
 
 export const ProgressDark: Story = {
+  args: { steps: STEPS },
   render: () => (
     <div className="dark bg-ground p-8">
       <StepperProgress steps={STEPS} current={2} progress={0.45} />
@@ -354,6 +366,7 @@ export const ProgressDark: Story = {
 }
 
 export const Cards: Story = {
+  args: { steps: STEPS },
   render: () => (
     <div className="min-h-screen w-full bg-background px-8 py-10 md:px-16">
       <div className="mx-auto flex max-w-[1180px] flex-col">
@@ -379,6 +392,7 @@ export const Cards: Story = {
 }
 
 export const CardsClickable: Story = {
+  args: { steps: STEPS },
   render: () => (
     <div className="min-h-screen w-full bg-background px-8 py-10 md:px-16">
       <div className="mx-auto flex max-w-[1180px] flex-col">
@@ -393,6 +407,7 @@ export const CardsClickable: Story = {
 }
 
 export const CardsDark: Story = {
+  args: { steps: STEPS },
   render: () => (
     <div className="dark bg-ground p-8">
       <StepperCards steps={STEPS} current={1} />
