@@ -97,9 +97,58 @@ export interface CreateEmployeeBody {
   esi_join_date?: number;
 }
 
+export interface EmployeeListItem {
+  _id: string;
+  org_id: string;
+  employee_code: string;
+  employee_name: string;
+  department: { _id: string; name: string } | null;
+  designation: { _id: string; name: string } | null;
+  join_date: number;
+  created_at: number;
+  is_archived: boolean;
+}
+
+export interface ListEmployeesParams {
+  org_id?: string;
+  page?: number;
+  limit?: number;
+  search?: string;
+  fields?: string;
+  include_archived?: boolean;
+}
+
+export interface ListEmployeesResponse {
+  data: EmployeeListItem[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
 export const employeesApi = {
   createEmployee: (orgId: string, body: CreateEmployeeBody, consultancyId: string) =>
     apiClient.post<Employee>("/api/employees", body, {
+      params: { org_id: orgId, consultancy_id: consultancyId },
+    }),
+
+  listEmployees: (consultancyId: string, params?: ListEmployeesParams) =>
+    apiClient.get<ListEmployeesResponse>("/api/employees", {
+      params: { consultancy_id: consultancyId, ...params },
+    }),
+
+  archiveEmployee: (orgId: string, id: string, consultancyId: string) =>
+    apiClient.patch(`/api/employees/${id}/archive`, undefined, {
+      params: { org_id: orgId, consultancy_id: consultancyId },
+    }),
+
+  unarchiveEmployee: (orgId: string, id: string, consultancyId: string) =>
+    apiClient.patch(`/api/employees/${id}/unarchive`, undefined, {
+      params: { org_id: orgId, consultancy_id: consultancyId },
+    }),
+
+  deleteEmployee: (orgId: string, id: string, consultancyId: string) =>
+    apiClient.delete(`/api/employees/${id}`, {
       params: { org_id: orgId, consultancy_id: consultancyId },
     }),
 
