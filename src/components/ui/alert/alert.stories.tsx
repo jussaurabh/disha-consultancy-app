@@ -1,10 +1,19 @@
-import type { ReactNode } from "react"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { useState } from "react"
 import { Alert } from "./alert"
 import { AlertProvider, AlertSlot, AlertViewport, useAlert } from "./"
 import type { AlertVariant, AlertPosition } from "./alert-types"
 import { Button } from "@/components/ui/button"
+import type { ReactNode } from "react"
+
+type PlaygroundArgs = {
+  title?: string
+  variant?: AlertVariant | null
+  width?: "full" | "inline"
+  icon?: boolean
+  children?: ReactNode
+  dismissible?: boolean
+}
 
 /**
  * DC design system — "13 / Alerts" board (DC DESIGN SYSTEM · V1.0).
@@ -40,7 +49,6 @@ const meta = {
       description: "full rides the column; inline hugs content at max-w 520.",
     },
     icon: { control: "boolean" },
-    dismissible: { control: "boolean" },
   },
   args: {
     title: "March run is locked",
@@ -49,7 +57,7 @@ const meta = {
     icon: true,
     dismissible: true,
   },
-} satisfies Meta<typeof Alert>
+} satisfies Meta<React.ComponentProps<typeof Alert> & { dismissible?: boolean; description?: ReactNode }>
 
 export default meta
 type Story = StoryObj<typeof meta>
@@ -304,25 +312,29 @@ function LiveTriggers() {
           the destructive trigger carries an action instead of a close button.
         </p>
         <div className="flex flex-wrap gap-3">
-          {[
-            { position: "top-left", variant: "info" as AlertVariant, title: "Top-left alert" },
-            { position: "top-right", variant: "success" as AlertVariant, title: "Top-right alert" },
-            { position: "bottom-left", variant: "caution" as AlertVariant, title: "Bottom-left alert" },
-            { position: "bottom-right", variant: "destructive" as AlertVariant, title: "Bottom-right alert" },
-            { position: "below-header", variant: "info" as AlertVariant, title: "Below-header alert" },
-            {
-              position: "below-secondary-header",
-              variant: "success" as AlertVariant,
-              title: "Below-secondary-header alert",
-            },
-          ].map(({ position, variant, title }) => (
-            <PositionButton
-              key={position}
-              position={position}
-              variant={variant}
-              title={title}
-            />
-          ))}
+          {
+            (
+              [
+                { position: "top-left", variant: "info" as AlertVariant, title: "Top-left alert" },
+                { position: "top-right", variant: "success" as AlertVariant, title: "Top-right alert" },
+                { position: "bottom-left", variant: "caution" as AlertVariant, title: "Bottom-left alert" },
+                { position: "bottom-right", variant: "destructive" as AlertVariant, title: "Bottom-right alert" },
+                { position: "below-header", variant: "info" as AlertVariant, title: "Below-header alert" },
+                {
+                  position: "below-secondary-header",
+                  variant: "success" as AlertVariant,
+                  title: "Below-secondary-header alert",
+                },
+              ] satisfies Array<{ position: AlertPosition; variant: AlertVariant; title: string }>
+            ).map(({ position, variant, title }) => (
+              <PositionButton
+                key={position}
+                position={position}
+                variant={variant}
+                title={title}
+              />
+            ))
+          }
           <DurationButton />
           <ActionButton />
         </div>
@@ -372,7 +384,7 @@ function ActionButton() {
   )
 }
 
-function PlaygroundContent(args: Story["args"]) {
+function PlaygroundContent({ args }: { args: PlaygroundArgs }) {
   const [shown, setShown] = useState(false)
   const api = useAlert()
   return (
@@ -384,10 +396,9 @@ function PlaygroundContent(args: Story["args"]) {
           variant="secondary"
           onClick={() => {
             const id = api.show({
-              variant: args.variant,
-              title: args.title,
-              description: args.description,
-              width: args.width as "full" | "inline",
+              variant: args.variant ?? undefined,
+              title: args.title ?? "",
+              description: args.children,
             })
             setShown(true)
             setTimeout(() => api.dismiss(id), 6000)
@@ -398,13 +409,13 @@ function PlaygroundContent(args: Story["args"]) {
         {shown && (
           <div className="flex flex-col gap-2">
             <Alert
-              variant={args.variant}
-              title={args.title}
-              width={args.width as "full" | "inline"}
+              variant={args.variant ?? undefined}
+              title={args.title ?? ""}
+              width={args.width}
               icon={args.icon}
               onClose={args.dismissible ? () => {} : undefined}
             >
-              {args.description}
+              {args.children}
             </Alert>
           </div>
         )}
@@ -466,10 +477,10 @@ export const Playground: Story = {
   render: (args) => (
     <AlertProvider>
       <AlertViewport />
-      <PlaygroundContent args={args} />
+      <PlaygroundContent args={args as PlaygroundArgs} />
     </AlertProvider>
   ),
   argTypes: {
-    description: { control: "text" },
+    children: { control: "text" },
   },
 }
