@@ -91,7 +91,7 @@ describe("OrganizationDetailPage — context strip", () => {
 
   it("opens the Settings tab and deletes the organization after confirm", async () => {
     const user = userEvent.setup();
-    vi.mocked(orgsApi.deleteOrg).mockResolvedValue({ data: orgFixture } as unknown as AxiosResponse<Organization>);
+    vi.mocked(orgsApi.deleteOrg).mockResolvedValue({ data: { deleted: true } } as unknown as AxiosResponse<{ deleted: true }>);
     renderDetailPage();
     await screen.findByTestId("detail-context-strip");
     // Click Settings tab

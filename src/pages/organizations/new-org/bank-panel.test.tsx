@@ -12,7 +12,7 @@ type BanksQueryState = {
   error?: unknown;
 };
 
-const mockUseBanksQuery = vi.fn<() => BanksQueryState>();
+const mockUseBanksQuery = vi.fn<(...args: unknown[]) => BanksQueryState>();
 
 vi.mock("@/api/banks/use-banks-query", () => ({
   useBanksQuery: (...args: unknown[]) => mockUseBanksQuery(...args),

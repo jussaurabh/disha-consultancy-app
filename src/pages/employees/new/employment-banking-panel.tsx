@@ -121,7 +121,6 @@ export function EmploymentBankingPanel() {
           consultancy_id: consultancyId,
           page: pageParam,
           limit: 20,
-          search: deptSearch || undefined,
         })
         .then((r) => r.data),
     initialPageParam: 1,
@@ -145,7 +144,6 @@ export function EmploymentBankingPanel() {
           consultancy_id: consultancyId,
           page: pageParam,
           limit: 20,
-          search: desigSearch || undefined,
         })
         .then((r) => r.data),
     initialPageParam: 1,
