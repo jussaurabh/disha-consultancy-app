@@ -22,7 +22,6 @@ import {
 } from "@/components/ui/table";
 import { FilterBar, SearchInput, FilterSelect } from "@/components/ui/filter-bar";
 import { EmptyState } from "@/components/ui/empty-state";
-import { useAuth } from "@/providers/use-auth";
 import { useAlert } from "@/components/ui/alert";
 import { EmployeeActionConfirmDialog } from "@/components/dialogs/employee-action-confirm-dialog";
 import { Plus, Loader2, Ellipsis, Archive, ArchiveRestore, Trash2 } from "lucide-react";
@@ -37,7 +36,10 @@ export function EmployeesList({ consultancyId }: EmployeesListProps) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const alert = useAlert();
-  useAuth();
+
+  function getErrorMessage(error: unknown, fallback: string): string {
+    return (error as { response?: { data?: { message?: string } } })?.response?.data?.message ?? fallback;
+  }
 
   // Filter states
   const [employeeSearchQuery, setEmployeeSearchQuery] = useState("");
@@ -84,10 +86,7 @@ export function EmployeesList({ consultancyId }: EmployeesListProps) {
       alert.success("Employee archived");
     },
     onError: (error) => {
-      alert.error(
-        (error as { response?: { data?: { message?: string } } })?.response
-          ?.data?.message ?? "Failed to archive employee",
-      );
+      alert.error(getErrorMessage(error, "Failed to archive employee"));
     },
   });
 
@@ -99,10 +98,7 @@ export function EmployeesList({ consultancyId }: EmployeesListProps) {
       alert.success("Employee unarchived");
     },
     onError: (error) => {
-      alert.error(
-        (error as { response?: { data?: { message?: string } } })?.response
-          ?.data?.message ?? "Failed to unarchive employee",
-      );
+      alert.error(getErrorMessage(error, "Failed to unarchive employee"));
     },
   });
 
@@ -114,10 +110,7 @@ export function EmployeesList({ consultancyId }: EmployeesListProps) {
       alert.success("Employee deleted");
     },
     onError: (error) => {
-      alert.error(
-        (error as { response?: { data?: { message?: string } } })?.response
-          ?.data?.message ?? "Failed to delete employee",
-      );
+      alert.error(getErrorMessage(error, "Failed to delete employee"));
     },
   });
 

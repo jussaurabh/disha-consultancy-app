@@ -23,7 +23,7 @@ export function EmployeeActionConfirmDialog({
   if (!open) return null;
 
   return (
-    <Dialog open={open} onOpenChange={onCancel}>
+    <Dialog open={open} onOpenChange={onCancel} /* known: onCancel also fires via DialogClose — handlers must be idempotent (clear dialog state); same as archive-org-confirm-dialog.tsx */>
       <DialogContent data-testid="employee-action-confirm-dialog">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
