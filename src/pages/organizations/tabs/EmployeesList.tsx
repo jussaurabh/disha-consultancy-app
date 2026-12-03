@@ -24,8 +24,8 @@ import { FilterBar, SearchInput, FilterSelect } from "@/components/ui/filter-bar
 import { EmptyState } from "@/components/ui/empty-state";
 import { useAuth } from "@/providers/use-auth";
 import { useAlert } from "@/components/ui/alert";
+import { EmployeeActionConfirmDialog } from "@/components/dialogs/employee-action-confirm-dialog";
 import { Plus, Loader2, Ellipsis, Archive, ArchiveRestore, Trash2 } from "lucide-react";
-// import { EmployeeActionConfirmDialog } from "@/components/dialogs/employee-action-confirm-dialog";
 
 const EMPLOYEE_FIELDS = "_id,org_id,employee_code,department,designation,employee_name,join_date,created_at,is_archived";
 
@@ -188,6 +188,32 @@ export function EmployeesList({ consultancyId }: EmployeesListProps) {
     );
   }
 
+  const getDialogProps = () => {
+    if (!confirmAction) return { title: "", description: "", confirmLabel: "" };
+    const { action, employee } = confirmAction;
+    if (action === "archive") {
+      return {
+        title: "Archive Employee",
+        description: `Are you sure you want to archive ${employee.employee_name}?`,
+        confirmLabel: "Archive",
+      };
+    }
+    if (action === "unarchive") {
+      return {
+        title: "Unarchive Employee",
+        description: `Are you sure you want to unarchive ${employee.employee_name}?`,
+        confirmLabel: "Unarchive",
+      };
+    }
+    return {
+      title: "Delete Employee",
+      description: `Are you sure you want to delete ${employee.employee_name}? This action cannot be undone.`,
+      confirmLabel: "Delete",
+    };
+  };
+
+  const { title, description, confirmLabel } = getDialogProps();
+
   return (
     <div className="mx-4 mt-6 md:mx-6">
       <FilterBar
@@ -284,34 +310,14 @@ export function EmployeesList({ consultancyId }: EmployeesListProps) {
         </Table>
       </div>
 
-      {confirmDialogOpen && confirmAction && (
-        <div data-testid="employee-action-confirm-dialog">
-          <div>
-            <h2>
-              {confirmAction.action === "archive"
-                ? "Archive employee"
-                : confirmAction.action === "unarchive"
-                ? "Unarchive employee"
-                : "Delete employee"}
-            </h2>
-            <p>
-              {confirmAction.action === "archive"
-                ? `Are you sure you want to archive ${confirmAction.employee.employee_name}?`
-                : confirmAction.action === "unarchive"
-                ? `Are you sure you want to unarchive ${confirmAction.employee.employee_name}?`
-                : `Are you sure you want to delete ${confirmAction.employee.employee_name}? This action cannot be undone.`}
-            </p>
-            <button onClick={handleConfirmAction}>
-              {confirmAction.action === "archive"
-                ? "Archive"
-                : confirmAction.action === "unarchive"
-                ? "Unarchive"
-                : "Delete"}
-            </button>
-            <button onClick={handleCancelAction}>Cancel</button>
-          </div>
-        </div>
-      )}
+      <EmployeeActionConfirmDialog
+        open={confirmDialogOpen}
+        title={title}
+        description={description}
+        confirmLabel={confirmLabel}
+        onConfirm={handleConfirmAction}
+        onCancel={handleCancelAction}
+      />
     </div>
   );
 }
