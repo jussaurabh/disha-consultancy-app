@@ -35,6 +35,7 @@ const boardHint = "CSV · up to 5 MB · one company per row · 500 rows max"
 
 export const ZoneAtRest: Story = {
   name: "Zone — at rest",
+  args: { uploads: [], onFilesAdded: () => {} },
   render: () => (
     <div className="w-[31.5rem]">
       <FileUploader
@@ -58,6 +59,7 @@ export const ZoneDragOver: Story = {
       },
     },
   },
+  args: { uploads: [], onFilesAdded: () => {} },
   render: () => {
     React.useEffect(() => {
       const zone = document.querySelector('[data-slot="file-input-dropzone"]')
@@ -83,6 +85,7 @@ export const ZoneDragOver: Story = {
 
 export const ZoneTooBig: Story = {
   name: "Zone — too big",
+  args: { uploads: [], onFilesAdded: () => {} },
   render: () => (
     <div className="w-[31.5rem]">
       <FileUploader
@@ -103,6 +106,7 @@ const failedFile = new File(["row"], "payroll_march.csv", csvType)
 
 export const RowsStates: Story = {
   name: "Rows — three states",
+  args: { uploads: [], onFilesAdded: () => {} },
   render: () => {
     const uploads: FileUploadItem[] = [
       { id: "1", file: uploadingFile, status: "uploading", progress: 64, eta: "8s left" },
@@ -119,6 +123,7 @@ export const RowsStates: Story = {
 
 export const FieldEmpty: Story = {
   name: "Field — empty",
+  args: { uploads: [], onFilesAdded: () => {} },
   render: () => (
     <div className="w-96">
       <FileField
@@ -133,6 +138,7 @@ export const FieldEmpty: Story = {
 
 export const FieldChosen: Story = {
   name: "Field — file chosen",
+  args: { uploads: [], onFilesAdded: () => {} },
   render: () => {
     const [files, setFiles] = React.useState<File[]>([uploadedFile])
     return (
@@ -151,6 +157,7 @@ export const FieldChosen: Story = {
 
 export const FieldChipList: Story = {
   name: "Field — chip list + add",
+  args: { uploads: [], onFilesAdded: () => {} },
   render: () => {
     const [files, setFiles] = React.useState<File[]>([
       new File(["apr"], "salary_register_apr.csv", csvType),
@@ -173,6 +180,7 @@ export const FieldChipList: Story = {
 
 export const ComposedAfterPick: Story = {
   name: "Composed — after the pick",
+  args: { uploads: [], onFilesAdded: () => {} },
   render: () => (
     <div className="w-[31.5rem]">
       <FileUploader
@@ -191,6 +199,7 @@ export const ComposedAfterPick: Story = {
 
 export const ComposedDialogFlow: Story = {
   name: "Composed — dialog flow",
+  args: { uploads: [], onFilesAdded: () => {} },
   render: () => {
     const uploads: FileUploadItem[] = [
       { id: "1", file: uploadedFile, status: "uploaded", detail: "500 rows · ready to review" },
@@ -222,6 +231,7 @@ export const ComposedDialogFlow: Story = {
 }
 
 export const Interactive: Story = {
+  args: { uploads: [], onFilesAdded: () => {} },
   render: () => {
     const [uploads, setUploads] = React.useState<FileUploadItem[]>([])
     const nextId = React.useRef(0)
@@ -276,6 +286,7 @@ export const Interactive: Story = {
 }
 
 export const Dark: Story = {
+  args: { uploads: [], onFilesAdded: () => {} },
   render: () => (
     <div className="flex flex-col gap-10 rounded-lg bg-ground p-8">
       <div className="dark flex w-[31.5rem] flex-col gap-10">
