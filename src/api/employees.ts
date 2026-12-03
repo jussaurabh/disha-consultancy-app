@@ -97,6 +97,48 @@ export interface CreateEmployeeBody {
   esi_join_date?: number;
 }
 
+// Mirrors the backend UpdateEmployeeDto (src/api/employee/dto/update-employee.dto.ts).
+// All fields optional; only provided fields are PATCHed.
+export interface UpdateEmployeeBody {
+  bank_id?: string | null;
+  department_id?: string | null;
+  designation_id?: string | null;
+  employee_name?: string;
+  join_date?: number;
+  local_address?: string | null;
+  permanent_address?: string | null;
+  mobile_number?: string | null;
+  email?: string | null;
+  payment_by?: "Bank" | "Cash" | "Cheque" | "NEFT/RTGS" | null;
+  ifsc_code?: string | null;
+  account_number?: string | null;
+  payee_name?: string | null;
+  gender?: "Male" | "Female" | null;
+  salary_base?: "Salary" | "Per Day" | null;
+  pay_scale_on?: "Monthly" | "Daily" | "Hourly" | "Basic" | "Gross" | "CTC" | null;
+  unit_site?: string | null;
+  location?: string | null;
+  marital_status?: "Single" | "Married" | "Divorced" | "Widowed" | null;
+  birth_date?: number | null;
+  pan_number?: string | null;
+  aadhaar_number?: string | null;
+  name_as_per_aadhaar?: string | null;
+  leave_encashment?: boolean;
+  bonus?: boolean;
+  no_pension?: boolean;
+  pf_deduction?: boolean;
+  abry_rule?: boolean;
+  voluntary_pf?: boolean;
+  pf_number?: string | null;
+  uan_number?: string | null;
+  epf_difference_on?: "Actual Basic" | "Ceiling Limit (15,000)" | "Not Applicable" | null;
+  pf_join_date?: number | null;
+  esi_deduction?: boolean;
+  esi_number?: string | null;
+  esi_dispensary?: string | null;
+  esi_join_date?: number | null;
+}
+
 export interface EmployeeListItem {
   _id: string;
   org_id: string;
@@ -110,12 +152,13 @@ export interface EmployeeListItem {
 }
 
 export interface ListEmployeesParams {
-  org_id?: string;
+  org_id: string;
   page?: number;
   limit?: number;
   search?: string;
   fields?: string;
   include_archived?: boolean;
+  consultancy_id?: string;
 }
 
 export interface ListEmployeesResponse {
@@ -126,15 +169,34 @@ export interface ListEmployeesResponse {
   totalPages: number;
 }
 
+// GET /api/employees/:id with ?fields= returns the employee plus enriched refs.
+export interface EmployeeDetail extends Employee {
+  department: { _id: string; name: string } | null;
+  designation: { _id: string; name: string } | null;
+  bank: { _id: string; name: string; ifsc_code?: string | null } | null;
+}
+
 export const employeesApi = {
   createEmployee: (orgId: string, body: CreateEmployeeBody, consultancyId: string) =>
     apiClient.post<Employee>("/api/employees", body, {
       params: { org_id: orgId, consultancy_id: consultancyId },
     }),
 
-  listEmployees: (consultancyId: string, params?: ListEmployeesParams) =>
+  // Backend requires org_id; OrgResourceScopeGuard also requires consultancy_id
+  // for consultant-scope users.
+  listEmployees: (params: ListEmployeesParams) =>
     apiClient.get<ListEmployeesResponse>("/api/employees", {
-      params: { consultancy_id: consultancyId, ...params },
+      params: { ...params },
+    }),
+
+  getEmployee: (orgId: string, id: string, consultancyId: string, fields?: string) =>
+    apiClient.get<EmployeeDetail>(`/api/employees/${id}`, {
+      params: { org_id: orgId, consultancy_id: consultancyId, fields },
+    }),
+
+  updateEmployee: (orgId: string, id: string, body: UpdateEmployeeBody, consultancyId: string) =>
+    apiClient.patch<EmployeeDetail>(`/api/employees/${id}`, body, {
+      params: { org_id: orgId, consultancy_id: consultancyId },
     }),
 
   archiveEmployee: (orgId: string, id: string, consultancyId: string) =>

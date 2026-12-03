@@ -80,36 +80,33 @@ function SecondaryHeaderBreadcrumb({
       className="flex items-center gap-2.5"
     >
       {segments.map((segment, i) => {
-        if (i > 0) {
-          return (
-            <span
-              key={`sep-${i}`}
-              className="text-[13px] leading-4 text-muted-foreground/50"
-            >
-              /
-            </span>
-          );
-        }
-
-        if (segment.url) {
-          return (
-            <Link
-              key={segment.url}
-              className="text-[13px] leading-4 font-medium text-muted-foreground hover:text-foreground"
-              to={segment.url}
-            >
-              {segment.label}
-            </Link>
-          );
-        }
-
-        return (
+        const key = segment.url ?? segment.label;
+        const content = segment.url ? (
+          <Link
+            className="text-[13px] leading-4 font-medium text-muted-foreground hover:text-foreground"
+            to={segment.url}
+          >
+            {segment.label}
+          </Link>
+        ) : (
           <span
-            key={segment.label}
             className="text-[13px] leading-4 font-medium text-muted-foreground"
           >
             {segment.label}
           </span>
+        );
+
+        if (i === 0) {
+          return <React.Fragment key={key}>{content}</React.Fragment>;
+        }
+
+        return (
+          <React.Fragment key={key}>
+            <span className="text-[13px] leading-4 text-muted-foreground/50">
+              /
+            </span>
+            {content}
+          </React.Fragment>
         );
       })}
     </div>

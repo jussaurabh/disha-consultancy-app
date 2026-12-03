@@ -47,7 +47,7 @@ beforeEach(() => {
 describe("employeesApi", () => {
   it("listEmployees returns paginated employee data with enrichment", async () => {
     vi.mocked(apiClient.get).mockResolvedValue(mockAxiosResponse(mockListResponse));
-    const result = await employeesApi.listEmployees(CID, {
+    const result = await employeesApi.listEmployees({
       org_id: OID,
       fields: "_id,employee_code,department,designation",
     });
@@ -55,7 +55,7 @@ describe("employeesApi", () => {
     expect(result.data.data[0].employee_name).toBe("John Doe");
     expect(result.data.data[0].department).toEqual({ _id: "DEPT001", name: "Operations" });
     expect(apiClient.get).toHaveBeenCalledWith("/api/employees", {
-      params: { consultancy_id: CID, org_id: OID, fields: "_id,employee_code,department,designation" },
+      params: { org_id: OID, fields: "_id,employee_code,department,designation" },
     });
   });
 

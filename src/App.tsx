@@ -14,6 +14,7 @@ import OrganizationsPage from "@/pages/organizations/index";
 import NewOrganizationPage from "@/pages/organizations/new-org/new";
 import OrganizationDetailPage from "@/pages/organizations/detail";
 import NewEmployeePage from "@/pages/employees/new/new";
+import EmployeeDetailPage from "@/pages/employees/detail";
 import UsersPage from "@/pages/users/index";
 import RolesPage from "@/pages/roles/index";
 
@@ -65,6 +66,15 @@ export default function App() {
             element={
               <RequirePermission permissionCodes={["org:read"]}>
                 <OrganizationDetailPage />
+              </RequirePermission>
+            }
+          />
+
+          <Route
+            path="/organizations/:id/employees/:employee_id"
+            element={
+              <RequirePermission permissionCodes={["org_employee:read"]}>
+                <EmployeeDetailPage />
               </RequirePermission>
             }
           />

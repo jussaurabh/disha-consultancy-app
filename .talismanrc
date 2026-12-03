@@ -111,4 +111,14 @@ fileignoreconfig:
   checksum: d28bc7f49d2d7678ed13aa101d78f82153ff1760f3a9fade7f6833a2d68b66f5
 - filename: src/App.tsx
   checksum: 9b2d2cef52cb5c05631a09a9c03a9b46069927624b04e311acd128246e5d96fb
+- filename: src/pages/organizations/tabs/EmployeesList.tsx
+  checksum: 7c5f33678427f503c6888cdc258fa9354f418b746909b962eafd36dfbf9ba8bf
+- filename: src/components/ui/secondary-header/secondary-header.tsx
+  checksum: 1c41f334bad4b8477df286bb1fb549e8e59dab1f63d79447d81c80d221fed182
+- filename: src/pages/employees/detail/sections.ts
+  checksum: 7ed4d0d3176dab8a43738532bd8e2f8161d11bf5c80119ee2035cf6573ef4cf0
+- filename: src/pages/employees/detail/index.tsx
+  checksum: 7b6f668fb85480f28a45ff4f8c539b6d09158f6001ae96e36aa29470bd96d27f
+- filename: src/pages/employees/detail/employee-section.tsx
+  checksum: 5f83129b9ef22761cf3cc93d6088449aca6dbe30ca9aab5a94ce05291384a1cf
 version: "1.0"

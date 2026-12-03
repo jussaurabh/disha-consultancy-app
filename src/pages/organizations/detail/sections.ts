@@ -8,6 +8,7 @@ export const SECTIONS = [
   { id: "departments", label: "Departments" },
   { id: "designations", label: "Designations" },
   { id: "users", label: "Users" },
+  { id: "employees", label: "Employees" },
   { id: "settings", label: "Settings" },
 ] as const;
 
@@ -66,5 +67,10 @@ export const SECTION_COPY: Record<
     title: "Users",
     description: "Members and pending invites for this organization",
     success: "Users updated",
+  },
+  employees: {
+    title: "Employees",
+    description: "Employees onboarded for this organization",
+    success: "Employees updated",
   },
 };

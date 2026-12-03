@@ -33,6 +33,7 @@ import { PfSection } from "./pf-section";
 import { EsiSection } from "./esi-section";
 import { SettingsSection } from "./settings-section";
 import OrgUsersSection from "./users-section";
+import { EmployeesList } from "../tabs/EmployeesList";
 import OrgDepartmentsSection from "./departments-section";
 import OrgDesignationsSection from "./designations-section";
 import { StatsRail } from "./detail-shared";
@@ -419,6 +420,9 @@ export default function OrganizationDetailPage() {
           <div className="px-4 pt-8 pb-14 md:px-6">
             <OrgUsersSection orgId={org._id} />
           </div>
+        )}
+        {tab === "employees" && (
+          <EmployeesList consultancyId={consultancyId} orgId={id!} />
         )}
       </div>
 

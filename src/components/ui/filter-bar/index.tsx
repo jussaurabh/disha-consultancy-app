@@ -29,7 +29,7 @@ export function FilterBar({
       data-slot="filter-bar"
       role="search"
       aria-label={ariaLabel}
-      className={cn("flex w-full items-center gap-3 px-4 md:px-6", className)}
+      className={cn("flex w-full items-center gap-3 mb-4", className)}
     >
       <div
         data-slot="filter-bar-left"
@@ -50,7 +50,10 @@ export function FilterBar({
 /**
  * SearchInput - A styled search input for use in FilterBar
  */
-export interface SearchInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange"> {
+export interface SearchInputProps extends Omit<
+  React.InputHTMLAttributes<HTMLInputElement>,
+  "onChange"
+> {
   /** Placeholder text */
   placeholder?: string;
   /** Current search value */
@@ -146,9 +149,14 @@ export function FilterSelect({
         searchPlaceholder={`Search ${placeholder.toLowerCase().replace("…", "").replace("…", "")}…`}
         disabled={disabled}
         defaultOption={value ? selectedOption : undefined}
-        leadingIcon={hasDot ? (
-          <span className="flex size-2 shrink-0 rounded-full bg-accent" aria-hidden="true" />
-        ) : undefined}
+        leadingIcon={
+          hasDot ? (
+            <span
+              className="flex size-2 shrink-0 rounded-full bg-accent"
+              aria-hidden="true"
+            />
+          ) : undefined
+        }
       />
     </div>
   );

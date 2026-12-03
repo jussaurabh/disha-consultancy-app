@@ -23,13 +23,7 @@ vi.mock("@/api/employees", () => ({
 }));
 
 vi.mock("@/api/orgs", () => ({
-  orgsApi: {
-    listOrganizations: vi.fn(),
-  },
-}));
-
-vi.mock("@/providers/use-auth", () => ({
-  useAuth: () => ({ user: { scope_id: "CONSULTANCY001" } }),
+  orgsApi: {},
 }));
 
 function renderEmployeesList(queryClient: QueryClient) {
@@ -37,7 +31,7 @@ function renderEmployeesList(queryClient: QueryClient) {
     <QueryClientProvider client={queryClient}>
       <AlertProvider>
         <BrowserRouter>
-          <EmployeesList consultancyId="CONSULTANCY001" />
+          <EmployeesList consultancyId="CONSULTANCY001" orgId="ORG001" />
         </BrowserRouter>
       </AlertProvider>
     </QueryClientProvider>

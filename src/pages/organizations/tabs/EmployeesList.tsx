@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { orgsApi } from "@/api/orgs";
 import { employeesApi, type EmployeeListItem } from "@/api/employees";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,7 +19,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { FilterBar, SearchInput, FilterSelect } from "@/components/ui/filter-bar";
+import { FilterBar, SearchInput } from "@/components/ui/filter-bar";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useAlert } from "@/components/ui/alert";
 import { EmployeeActionConfirmDialog } from "@/components/dialogs/employee-action-confirm-dialog";
@@ -30,9 +29,10 @@ const EMPLOYEE_FIELDS = "_id,org_id,employee_code,department,designation,employe
 
 interface EmployeesListProps {
   consultancyId: string;
+  orgId: string;
 }
 
-export function EmployeesList({ consultancyId }: EmployeesListProps) {
+export function EmployeesList({ consultancyId, orgId }: EmployeesListProps) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const alert = useAlert();
@@ -43,7 +43,6 @@ export function EmployeesList({ consultancyId }: EmployeesListProps) {
 
   // Filter states
   const [employeeSearchQuery, setEmployeeSearchQuery] = useState("");
-  const [orgFilter, setOrgFilter] = useState("");
 
   // Confirm dialog state
   const [confirmDialogOpen, setConfirmDialogOpen] = useState(false);
@@ -52,28 +51,20 @@ export function EmployeesList({ consultancyId }: EmployeesListProps) {
     employee: EmployeeListItem;
   } | null>(null);
 
-  const { data: orgsResponse } = useQuery({
-    queryKey: ["orgs", consultancyId, false],
-    queryFn: () =>
-      orgsApi.listOrgs(consultancyId, { include_archived: false }).then((r) => r.data),
-    enabled: !!consultancyId,
-  });
-
-  const orgs = orgsResponse?.data ?? [];
-
-  const { data: employeesResponse, isLoading } = useQuery({
-    queryKey: ["employees", consultancyId, orgFilter, employeeSearchQuery],
+  const { data: employeesResponse, isPending } = useQuery({
+    queryKey: ["employees", consultancyId, orgId, employeeSearchQuery],
     queryFn: () =>
       employeesApi
-        .listEmployees(consultancyId, {
-          org_id: orgFilter || undefined,
+        .listEmployees({
+          org_id: orgId,
+          consultancy_id: consultancyId,
           search: employeeSearchQuery || undefined,
           fields: EMPLOYEE_FIELDS,
           page: 1,
           limit: 50,
         })
         .then((r) => r.data),
-    enabled: !!consultancyId,
+    enabled: !!orgId,
   });
 
   const employees = employeesResponse?.data ?? [];
@@ -152,7 +143,7 @@ export function EmployeesList({ consultancyId }: EmployeesListProps) {
     setConfirmDialogOpen(true);
   };
 
-  if (isLoading) {
+  if (isPending) {
     return (
       <div className="flex items-center justify-center py-8" data-testid="loader">
         <Loader2 className="h-8 w-8 animate-spin text-muted" />
@@ -213,27 +204,12 @@ export function EmployeesList({ consultancyId }: EmployeesListProps) {
         className="mt-6"
         aria-label="Employee filters"
         left={
-          <>
-            <SearchInput
-              placeholder="Search employees…"
-              value={employeeSearchQuery}
-              onChange={setEmployeeSearchQuery}
-              width="w-[280px]"
-            />
-            <FilterSelect
-              options={[
-                { value: "", label: "All organizations" },
-                ...orgs.map((org) => ({
-                  value: org._id,
-                  label: org.company_name,
-                })),
-              ]}
-              value={orgFilter}
-              onValueChange={setOrgFilter}
-              placeholder="All organizations"
-              width="w-[250px]"
-            />
-          </>
+          <SearchInput
+            placeholder="Search employees…"
+            value={employeeSearchQuery}
+            onChange={setEmployeeSearchQuery}
+            width="w-[280px]"
+          />
         }
       />
 
@@ -258,6 +234,9 @@ export function EmployeesList({ consultancyId }: EmployeesListProps) {
                   "cursor-pointer",
                   employee.is_archived && "opacity-50",
                 )}
+                onClick={() =>
+                  navigate(`/organizations/${employee.org_id}/employees/${employee._id}`)
+                }
               >
                 <TableCell className="font-medium">{employee.employee_code}</TableCell>
                 <TableCell>{employee.employee_name}</TableCell>

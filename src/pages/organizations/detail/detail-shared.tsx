@@ -69,7 +69,7 @@ function StatsRail({ usersTotal }: { usersTotal: number | undefined }) {
           —
         </span>
         <Link
-          to="/organizations?tab=employees"
+          to="/organizations"
           className="text-[12px] leading-4 font-semibold text-accent"
         >
           View employees →
