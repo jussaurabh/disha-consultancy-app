@@ -28,7 +28,7 @@ import {
  */
 const meta = {
   title: "UI/Form",
-  component: Form,
+  component: PlaygroundForm,
   tags: ["autodocs"],
   parameters: {
     layout: "fullscreen",
@@ -55,7 +55,7 @@ const meta = {
     mode: "onSubmit",
     criteriaMode: "firstError",
   },
-} satisfies Meta<typeof Form>
+} satisfies Meta<typeof PlaygroundForm>
 
 export default meta
 type Story = StoryObj<typeof meta>
