@@ -3,10 +3,7 @@
 import { useForm } from "react-hook-form";
 import {
   Form,
-  FormControl,
   FormField,
-  FormItem,
-  FormLabel,
 } from "@/components/ui/form";
 import { SwitchChoiceCard } from "@/components/ui/switch";
 import { FormPanel } from "@/components/ui/form-panel";

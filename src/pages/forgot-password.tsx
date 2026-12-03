@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
-import { ArrowRight, Mail, Loader2 } from "lucide-react";
+import { ArrowRight, Mail } from "lucide-react";
 import { passwordResetApi } from "@/api/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,7 +28,6 @@ type ForgotPasswordValues = z.infer<typeof forgotPasswordSchema>;
  * Split screen: surface form panel · copper-soft illustration panel.
  */
 export default function ForgotPasswordPage() {
-  const navigate = useNavigate();
   const [submitted, setSubmitted] = useState(false);
 
   const form = useForm<ForgotPasswordValues>({

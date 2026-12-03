@@ -5,7 +5,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { EMPLOYEE_NEW_DRAFT_KEY } from "@/lib/employee-new-draft";
 import { departmentsApi } from "@/api/departments";
-import { designationsApi } from "@/api/designations";
 import { banksApi } from "@/api/banks";
 import { EmploymentBankingPanel } from "./employment-banking-panel";
 

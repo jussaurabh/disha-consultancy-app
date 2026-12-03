@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
-import { ArrowRight, Check, Eye, EyeOff, Loader2 } from "lucide-react";
+import { ArrowRight, Check, Loader2 } from "lucide-react";
 import { passwordResetApi } from "@/api/auth";
 import { useAuth } from "@/providers/use-auth";
 import { PasswordStrengthIndicator } from "@/components/auth/password-strength-indicator";

@@ -6,7 +6,7 @@ vi.mock("@/lib/api-client", () => ({
 }));
 
 import { apiClient } from "@/lib/api-client";
-import { employeesApi, type EmployeeListItem, type ListEmployeesParams, type ListEmployeesResponse } from "./employees";
+import { employeesApi, type EmployeeListItem, type ListEmployeesResponse } from "./employees";
 
 const CID = "CONSULTANCY001";
 const OID = "ORG001";

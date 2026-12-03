@@ -5,7 +5,6 @@ import { useForm } from "react-hook-form";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -14,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { DatePickerSegmented } from "@/components/ui/date-picker";
 import { FileUploader, type FileUploadItem } from "@/components/ui/file-uploader";
 import { FormPanel } from "@/components/ui/form-panel";
-import { loadStepDraft, saveStepDraft, readDraft } from "@/lib/employee-new-draft";
+import { loadStepDraft, readDraft } from "@/lib/employee-new-draft";
 import { employeesApi } from "@/api/employees";
 import { useAuth } from "@/providers/use-auth";
 import { useAlert } from "@/components/ui/alert";
@@ -36,7 +35,6 @@ const stepIndex = STEPS.findIndex((s) => s.key === "Core");
 
 export function CorePanel() {
   const { user } = useAuth();
-  const consultancyId = user?.scope_id ?? "";
 
   const form = useForm<CoreValues>({
     defaultValues: loadStepDraft(STEPS[stepIndex].key, CORE_DEFAULTS),

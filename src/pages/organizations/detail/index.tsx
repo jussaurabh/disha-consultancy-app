@@ -104,22 +104,16 @@ export default function OrganizationDetailPage() {
       })) ?? [];
 
   const [usersData, setUsersData] = useState<any>(null);
-  const [usersLoading, setUsersLoading] = useState(false);
-  const [usersError, setUsersError] = useState(null);
 
   useEffect(() => {
     if (org && canListUsers) {
-      setUsersLoading(true);
       usersApi
         .listUsers({ page: 1, limit: 100, org_id: id! })
         .then((r) => {
           setUsersData(r.data);
-          setUsersLoading(false);
-          setUsersError(null);
         })
-        .catch((err) => {
-          setUsersLoading(false);
-          setUsersError(err);
+        .catch(() => {
+          // Error is not surfaced; users section will show empty state
         });
     }
   }, [org, id, canListUsers]);

@@ -1,7 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useEffect } from "react";
 import { ArrowRight, Check } from "lucide-react";
-import { useAuth } from "@/providers/use-auth";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -10,7 +9,6 @@ import { Button } from "@/components/ui/button";
  */
 export default function InviteVerifiedPage() {
   const navigate = useNavigate();
-  const { setSession } = useAuth();
 
   // Auto-redirect after a brief delay
   useEffect(() => {

@@ -22,7 +22,6 @@ import {
 } from "@/components/ui/table";
 import { FilterBar, SearchInput, FilterSelect, FilterSwitch } from "@/components/ui/filter-bar";
 import { EmptyState } from "@/components/ui/empty-state";
-import { useAuth } from "@/providers/use-auth";
 import {
   Plus,
   Loader2,

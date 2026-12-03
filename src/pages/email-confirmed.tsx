@@ -1,7 +1,6 @@
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useEffect } from "react";
-import { ArrowRight, Check, Mail } from "lucide-react";
-import { useAuth } from "@/providers/use-auth";
+import { ArrowRight, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -11,7 +10,6 @@ import { Button } from "@/components/ui/button";
 export default function EmailConfirmedPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { setSession } = useAuth();
   const email = searchParams.get("email") ?? "your email";
 
   // Auto-redirect after a brief delay
