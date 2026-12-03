@@ -508,7 +508,7 @@ function AnatomyColumn() {
 
 /** Live trigger — toggles the board's provider state, read back below it. */
 function TriggerStateDemo() {
-  const { open, state, toggleSidebar } = useSidebar()
+  const { open, state } = useSidebar()
   return (
     <div className="flex flex-wrap items-center gap-3">
       <SidebarTrigger />
@@ -674,7 +674,7 @@ function MenuStructures() {
         </DemoColumn>
       </Row>
       <Row label="Group" note="Label · hover action at the top right · content">
-        <DemoColumn className="w-64">
+        <DemoColumn label="Group" className="w-64">
           <SidebarGroup className="p-0">
             <SidebarGroupLabel>Platform</SidebarGroupLabel>
             <SidebarGroupAction title="Add shortcut">

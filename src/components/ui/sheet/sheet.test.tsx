@@ -7,7 +7,7 @@ afterEach(() => cleanup())
 
 describe("Sheet", () => {
   it("content edge uses the line token and field fill", () => {
-    const { container } = render(
+    render(
       <Sheet open>
         <SheetContent>
           <SheetTitle>Edit employee</SheetTitle>

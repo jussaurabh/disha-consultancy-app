@@ -44,11 +44,14 @@ const meta = {
     children: "Company name",
     required: false,
     htmlFor: "label-playground",
+    "data-error": false,
   },
-} satisfies Meta<typeof Label>
+} satisfies Meta<React.ComponentProps<typeof Label> & { "data-error"?: boolean }>
 
 export default meta
 type Story = StoryObj<typeof meta>
+
+type PlaygroundArgs = React.ComponentProps<typeof Label> & { "data-error"?: boolean }
 
 function Caption({ children }: { children: ReactNode }) {
   return (
@@ -231,7 +234,7 @@ export const Dark: Story = {
 
 /** Single label driven by the controls panel. */
 export const Playground: Story = {
-  render: (args) => {
+  render: (args: PlaygroundArgs) => {
     const { "data-error": dataError, ...labelArgs } = args
     return (
       <div className="flex min-h-52 items-center justify-center bg-background p-10">
@@ -245,12 +248,6 @@ export const Playground: Story = {
         </div>
       </div>
     )
-  },
-  args: {
-    children: "Company name",
-    required: false,
-    htmlFor: "label-playground",
-    "data-error": false,
   },
 }
 
