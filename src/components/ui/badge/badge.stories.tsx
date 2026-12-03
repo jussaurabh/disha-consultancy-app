@@ -113,15 +113,6 @@ function Row({ label, note, children }: { label: string; note?: string; children
   )
 }
 
-function State({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex flex-col items-start gap-3">
-      {children}
-      <Caption>{label}</Caption>
-    </div>
-  )
-}
-
 /** The six board tones plus the compatibility ghost and link registers. */
 function Variants() {
   return (

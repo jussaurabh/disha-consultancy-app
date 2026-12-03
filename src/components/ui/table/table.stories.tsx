@@ -496,7 +496,7 @@ function BulkSelectionTable() {
         {employees.map((employee) => (
           <TableRow key={employee.id} data-state={selected.has(employee.id) ? "selected" : undefined}>
             <TableCell className="h-[60px]">
-              <SelectCheckbox checked={selected.has(employee.id)} onChange={(checked) => toggleSelect(employee.id)} />
+              <SelectCheckbox checked={selected.has(employee.id)} onChange={() => toggleSelect(employee.id)} />
             </TableCell>
             <TableCell><EmployeeCell employee={employee} /></TableCell>
             <TableCell>{employee.department}</TableCell>
@@ -666,26 +666,6 @@ export const WithCaption: Story = {
 // Variation 04 — With Pagination
 // Table with pagination footer matching Paper design spec
 // ============================================================================
-
-/** Prevent the anchor default inside demos — navigation is out of scope here. */
-function noop(event: React.MouseEvent<HTMLAnchorElement>) {
-  event.preventDefault()
-}
-
-/** A numbered run of pages between the chevrons. */
-function NumberedPages({ current, last = 5 }: { current: number; last?: number }) {
-  return (
-    <>
-      {Array.from({ length: last }, (_, index) => index + 1).map((page) => (
-        <PaginationItem key={page}>
-          <PaginationLink href="#" onClick={noop} isActive={page === current}>
-            {page}
-          </PaginationLink>
-        </PaginationItem>
-      ))}
-    </>
-  )
-}
 
 export const VariationWithPagination: Story = {
   render: () => {
@@ -870,7 +850,7 @@ export const Responsive: Story = {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {companies.map((company, i) => (
+            {companies.map((company) => (
               <TableRow key={company.id}>
                 <TableCell><CompanyCell company={company} /></TableCell>
                 <TableCell>

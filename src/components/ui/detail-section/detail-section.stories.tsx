@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Building2, Ellipsis, Plus, Save, X } from "lucide-react";
+import { Ellipsis } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { DetailSection, DetailSectionAction } from "./detail-section";
+import { DetailSection } from "./detail-section";
 import {
   Form,
   FormControl,
