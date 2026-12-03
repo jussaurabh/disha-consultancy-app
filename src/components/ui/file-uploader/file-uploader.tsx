@@ -52,6 +52,8 @@ interface FileUploadItem {
   detail?: string
   /** Failure line; replaces the meta on failed rows. */
   error?: string
+  /** Object URL for image preview, if applicable. */
+  preview?: string
 }
 
 interface FileUploaderReject {
@@ -354,6 +356,7 @@ function FileUploader({
               if (!item) return null
               const itemName = item.name ?? file.name
               const size = item.size ?? file.size
+              const isImage = item.preview != null
               return (
                 <>
                   <span
@@ -365,10 +368,18 @@ function FileUploader({
                       item.status === "failed" && "bg-fail-chip text-danger",
                     )}
                   >
-                    {item.status === "uploaded" ? (
-                      <Check className="size-4.5" />
+                    {isImage ? (
+                      <img
+                        src={item.preview}
+                        alt={itemName}
+                        className="size-4.5 rounded"
+                      />
                     ) : (
-                      <FileText className="size-4.5" />
+                      item.status === "uploaded" ? (
+                        <Check className="size-4.5" />
+                      ) : (
+                        <FileText className="size-4.5" />
+                      )
                     )}
                   </span>
                   <span className="min-w-0 flex-1">
@@ -420,6 +431,21 @@ function FileUploader({
                     <FileInputItemRemove className={removeButton}>
                       <X className="size-4" aria-hidden />
                     </FileInputItemRemove>
+                  )}
+                  {isImage && (
+                    <div className="mt-2 flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => onRemove(item)}
+                        aria-label={`Remove ${itemName}`}
+                        className={cn(
+                          "rounded-sm text-[12px] font-medium text-danger hover:text-foreground",
+                          focusRing,
+                        )}
+                      >
+                        Cancel
+                      </button>
+                    </div>
                   )}
                 </>
               )
