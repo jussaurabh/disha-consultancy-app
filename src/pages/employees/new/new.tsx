@@ -85,6 +85,8 @@ export default function NewEmployeePage() {
   });
   const [orgSwitchTarget, setOrgSwitchTarget] = useState<string | null>(null);
   const [showOrgSwitchDialog, setShowOrgSwitchDialog] = useState(false);
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreviewUrl, setAvatarPreviewUrl] = useState<string | null>(null);
   const consultancyId = user?.scope_id ?? "";
   const step = STEPS[current];
 
@@ -174,16 +176,21 @@ export default function NewEmployeePage() {
       orgId,
       payload,
       consultancyId,
+      avatarFile,
     }: {
       orgId: string;
       payload: ReturnType<typeof buildSubmitPayload>;
       consultancyId: string;
+      avatarFile?: File | null;
     }) =>
       employeesApi
-        .createEmployee(orgId, payload, consultancyId)
+        .createEmployee(orgId, payload, consultancyId, avatarFile ?? undefined)
         .then((r) => r.data),
     onSuccess: (created) => {
       clearDraft();
+      if (avatarPreviewUrl) {
+        URL.revokeObjectURL(avatarPreviewUrl);
+      }
       queryClient.invalidateQueries({ queryKey: ["employees", orgId] });
       alert.success(`Employee ${created.employee_code} created`);
       navigate(`/organizations/${orgId}`);
@@ -216,6 +223,7 @@ export default function NewEmployeePage() {
         orgId,
         payload,
         consultancyId: user?.scope_id ?? "",
+        avatarFile,
       });
     } catch (error) {
       const message =
@@ -223,6 +231,19 @@ export default function NewEmployeePage() {
       alert.error(message);
     }
   };
+
+  const handleAvatarFileChange = useCallback((file: File | null) => {
+    setAvatarFile(file);
+    if (file) {
+      const url = URL.createObjectURL(file);
+      setAvatarPreviewUrl(url);
+    } else {
+      if (avatarPreviewUrl) {
+        URL.revokeObjectURL(avatarPreviewUrl);
+      }
+      setAvatarPreviewUrl(null);
+    }
+  }, [avatarPreviewUrl]);
 
   const stepsWithErrorState = useMemo(
     () =>
@@ -234,6 +255,11 @@ export default function NewEmployeePage() {
   );
 
   const Panel = PANEL_COMPONENTS[step.key];
+
+  const corePanelProps = step.key === "Core" ? {
+    onAvatarFileChange: handleAvatarFileChange,
+    avatarPreviewUrl,
+  } : {};
 
   return (
     <div className="flex min-h-full flex-col">
@@ -296,7 +322,11 @@ export default function NewEmployeePage() {
           </InfoNote>
         </div>
 
-        <Panel />
+        {step.key === "Core" ? (
+          <CorePanel {...corePanelProps} />
+        ) : (
+          <Panel />
+        )}
       </div>
 
       <StickyActionBar>

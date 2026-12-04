@@ -128,4 +128,11 @@ export const EMPLOYEE_SECTIONS: EmployeeSectionDef[] = [
       { key: "bonus", label: "Bonus", type: "boolean" },
     ],
   },
+  {
+    id: "photo",
+    label: "Photo",
+    title: "Employee photo",
+    description: "Upload or update employee avatar",
+    fields: [],
+  },
 ];

@@ -1,6 +1,8 @@
 import { apiClient } from "@/lib/api-client";
 import type { AxiosProgressEvent } from "axios";
 
+const MAX_AVATAR_SIZE = 5 * 1024 * 1024; // 5 MB
+
 export interface Employee {
   _id: string;
   org_id: string;
@@ -177,10 +179,28 @@ export interface EmployeeDetail extends Employee {
 }
 
 export const employeesApi = {
-  createEmployee: (orgId: string, body: CreateEmployeeBody, consultancyId: string) =>
-    apiClient.post<Employee>("/api/employees", body, {
+  createEmployee: (
+    orgId: string,
+    body: CreateEmployeeBody,
+    consultancyId: string,
+    file?: File,
+  ) => {
+    const formData = new FormData();
+    formData.append("payload", JSON.stringify(body));
+    if (file) {
+      if (file.size > MAX_AVATAR_SIZE) {
+        throw new Error("Avatar file exceeds 5 MB limit");
+      }
+      if (!file.type.startsWith("image/")) {
+        throw new Error("Avatar must be an image file");
+      }
+      formData.append("file", file);
+    }
+    return apiClient.post<Employee>("/api/employees", formData, {
       params: { org_id: orgId, consultancy_id: consultancyId },
-    }),
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+  },
 
   // Backend requires org_id; OrgResourceScopeGuard also requires consultancy_id
   // for consultant-scope users.
@@ -199,6 +219,28 @@ export const employeesApi = {
       params: { org_id: orgId, consultancy_id: consultancyId },
     }),
 
+  updateEmployeeAvatar: (
+    orgId: string,
+    id: string,
+    file: File,
+    consultancyId: string,
+    onUploadProgress?: (event: AxiosProgressEvent) => void,
+  ) => {
+    if (file.size > MAX_AVATAR_SIZE) {
+      throw new Error("Avatar file exceeds 5 MB limit");
+    }
+    if (!file.type.startsWith("image/")) {
+      throw new Error("Avatar must be an image file");
+    }
+    const formData = new FormData();
+    formData.append("file", file);
+    return apiClient.patch<EmployeeDetail>(`/api/employees/${id}/avatar`, formData, {
+      params: { org_id: orgId, consultancy_id: consultancyId },
+      headers: { "Content-Type": "multipart/form-data" },
+      onUploadProgress,
+    });
+  },
+
   archiveEmployee: (orgId: string, id: string, consultancyId: string) =>
     apiClient.patch(`/api/employees/${id}/archive`, undefined, {
       params: { org_id: orgId, consultancy_id: consultancyId },
@@ -213,20 +255,4 @@ export const employeesApi = {
     apiClient.delete(`/api/employees/${id}`, {
       params: { org_id: orgId, consultancy_id: consultancyId },
     }),
-
-  uploadAvatar: (
-    file: File,
-    ctx: { orgId: string; consultancyId: string },
-    onUploadProgress?: (event: AxiosProgressEvent) => void,
-  ) => {
-    const formData = new FormData();
-    formData.append("file", file);
-    // Explicit multipart header: apiClient defaults to application/json, which
-    // would make axios stringify the FormData instead of sending it as multipart.
-    return apiClient.post<{ key: string; fileUrl: string }>("/api/employees/avatar", formData, {
-      params: { org_id: ctx.orgId, consultancy_id: ctx.consultancyId },
-      headers: { "Content-Type": "multipart/form-data" },
-      onUploadProgress,
-    });
-  },
 };

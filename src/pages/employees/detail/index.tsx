@@ -4,7 +4,6 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   employeesApi,
-  type EmployeeDetail,
   type UpdateEmployeeBody,
 } from "@/api/employees";
 import { orgsApi } from "@/api/orgs";
@@ -27,6 +26,90 @@ import {
 } from "@/components/ui/dialog";
 import { EmployeeSection } from "./employee-section";
 import { EMPLOYEE_SECTIONS } from "./sections";
+import { FileUploader, type FileUploadItem } from "@/components/ui/file-uploader";
+import { DetailSection } from "@/components/ui/detail-section";
+import { SectionBandActions } from "@/pages/organizations/detail/detail-shared";
+
+// Employee photo section component
+function EmployeePhotoSection({
+  employee,
+  canEdit,
+  uploads,
+  onFilesAdded,
+  onRemove,
+  onRetry,
+}: {
+  employee: {
+    employee_photo: string | null;
+    employee_name: string;
+  };
+  canEdit: boolean;
+  uploads: FileUploadItem[];
+  onFilesAdded: (files: File[]) => void;
+  onRemove: (item: FileUploadItem) => void;
+  onRetry: (item: FileUploadItem) => void;
+}) {
+  return (
+    <DetailSection
+      title="Employee photo"
+      description="Upload or update employee avatar"
+      action={
+        <SectionBandActions
+          formId="employee-photo-section-form"
+          isEditing={false}
+          canEdit={canEdit}
+          isPending={uploads.some((u) => u.status === "uploading")}
+          onEditOpen={() => {}}
+          onEditClose={() => {}}
+          onReset={() => {}}
+        />
+      }
+    >
+      <div className="flex flex-col gap-4">
+        <div className="flex items-center gap-4">
+          <div className="relative w-20 h-20 rounded-full overflow-hidden bg-muted flex-shrink-0">
+            {employee.employee_photo ? (
+              <img
+                src={employee.employee_photo}
+                alt={employee.employee_name}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center text-muted">
+                <span className="text-2xl font-medium">
+                  {employee.employee_name?.charAt(0)?.toUpperCase() ?? "?"}
+                </span>
+              </div>
+            )}
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-medium text-ink">
+              {employee.employee_photo ? "Current photo" : "No photo uploaded"}
+            </p>
+            <p className="text-sm text-muted">
+              {employee.employee_photo
+                ? "Upload a new photo to replace the current one"
+                : "Upload an employee photo (PNG, JPG up to 5 MB)"}
+            </p>
+          </div>
+        </div>
+
+        <FileUploader
+          uploads={uploads}
+          onFilesAdded={onFilesAdded}
+          onRemove={onRemove}
+          onRetry={onRetry}
+          multiple={false}
+          accept="image/*"
+          maxSize={5 * 1024 * 1024}
+          zoneTitle={employee.employee_photo ? "Drop new photo here to replace" : "Drop employee photo here"}
+          zoneHint="PNG, JPG up to 5 MB"
+          disabled={!canEdit}
+        />
+      </div>
+    </DetailSection>
+  );
+}
 
 // All scalar fields + enriched refs for the detail view.
 const EMPLOYEE_DETAIL_FIELDS = [
@@ -186,6 +269,81 @@ export default function EmployeeDetailPage() {
     },
   });
 
+  // Avatar upload mutation
+  const [avatarUploads, setAvatarUploads] = useState<FileUploadItem[]>([]);
+  const updateAvatarMutation = useMutation({
+    mutationFn: (file: File) =>
+      employeesApi
+        .updateEmployeeAvatar(orgId!, employeeId!, file, consultancyId, (e) => {
+          if (e.total) {
+            const progress = Math.round((e.loaded / e.total) * 100);
+            setAvatarUploads((prev) =>
+              prev.map((u) =>
+                u.id === u.id ? { ...u, progress } : u,
+              ),
+            );
+          }
+        })
+        .then((r) => r.data),
+    onSuccess: (updated) => {
+      queryClient.setQueryData(employeeKey, updated);
+      queryClient.invalidateQueries({ queryKey: ["employees"] });
+      toast.success("Photo updated");
+      setAvatarUploads([]);
+    },
+    onError: (mutationError) => {
+      toast.error(
+        (mutationError as { response?: { data?: { message?: string } } })
+          ?.response?.data?.message ?? "Failed to update photo",
+      );
+      setAvatarUploads((prev) =>
+        prev.map((u) => ({
+          ...u,
+          status: "failed",
+          error: (mutationError as Error).message ?? "Upload failed",
+        })),
+      );
+    },
+  });
+
+  const handleAvatarFilesAdded = useCallback((files: File[]) => {
+    if (files.length > 0) {
+      const file = files[0];
+      // Validate client-side
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error("File too large", { description: "Avatar file must be 5 MB or less." });
+        return;
+      }
+      if (!file.type.startsWith("image/")) {
+        toast.error("Invalid file type", { description: "Avatar must be an image file." });
+        return;
+      }
+
+      const uploadId = crypto.randomUUID();
+      const newUpload: FileUploadItem = {
+        id: uploadId,
+        file,
+        status: "uploading",
+        progress: 0,
+      };
+      setAvatarUploads([newUpload]);
+      updateAvatarMutation.mutate(file);
+    }
+  }, [updateAvatarMutation]);
+
+  const handleAvatarRemove = useCallback((item: FileUploadItem) => {
+    setAvatarUploads((prev) => prev.filter((u) => u.id !== item.id));
+  }, []);
+
+  const handleAvatarRetry = useCallback((item: FileUploadItem) => {
+    setAvatarUploads((prev) =>
+      prev.map((u) =>
+        u.id === item.id ? { ...u, status: "uploading", progress: 0, error: undefined } : u,
+      ),
+    );
+    updateAvatarMutation.mutate(item.file);
+  }, [updateAvatarMutation]);
+
   const isNotFound =
     (error as { response?: { status?: number } })?.response?.status === 404;
 
@@ -258,24 +416,37 @@ export default function EmployeeDetailPage() {
       <div className="px-4 pt-8 pb-14 md:px-6">
         {EMPLOYEE_SECTIONS.map((section) =>
           section.id === tab ? (
-            <EmployeeSection
-              key={section.id}
-              section={section}
-              employee={employee}
-              canEdit={canEdit}
-              isEditing={isEditing}
-              onEditOpen={() => setIsEditing(true)}
-              onEditClose={() => {
-                setIsEditing(false);
-                setDirtySections((prev) => ({ ...prev, [section.id]: false }));
-              }}
-              onDirtyChange={(dirty) => handleDirtyChange(section.id, dirty)}
-              departments={departments}
-              designations={designations}
-              onSave={async (body) => {
-                await updateMutation.mutateAsync(body);
-              }}
-            />
+            section.id === "photo" ? (
+              <div key="photo">
+                <EmployeePhotoSection
+                  employee={employee}
+                  canEdit={canEdit}
+                  uploads={avatarUploads}
+                  onFilesAdded={handleAvatarFilesAdded}
+                  onRemove={handleAvatarRemove}
+                  onRetry={handleAvatarRetry}
+                />
+              </div>
+            ) : (
+              <EmployeeSection
+                key={section.id}
+                section={section}
+                employee={employee}
+                canEdit={canEdit}
+                isEditing={isEditing}
+                onEditOpen={() => setIsEditing(true)}
+                onEditClose={() => {
+                  setIsEditing(false);
+                  setDirtySections((prev) => ({ ...prev, [section.id]: false }));
+                }}
+                onDirtyChange={(dirty) => handleDirtyChange(section.id, dirty)}
+                departments={departments}
+                designations={designations}
+                onSave={async (body) => {
+                  await updateMutation.mutateAsync(body);
+                }}
+              />
+            )
           ) : null,
         )}
       </div>

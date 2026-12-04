@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import {
   Form,
@@ -13,9 +13,7 @@ import { Input } from "@/components/ui/input";
 import { DatePickerSegmented } from "@/components/ui/date-picker";
 import { FileUploader, type FileUploadItem } from "@/components/ui/file-uploader";
 import { FormPanel } from "@/components/ui/form-panel";
-import { loadStepDraft, readDraft } from "@/lib/employee-new-draft";
-import { employeesApi } from "@/api/employees";
-import { useAuth } from "@/providers/use-auth";
+import { loadStepDraft } from "@/lib/employee-new-draft";
 import { useAlert } from "@/components/ui/alert";
 import { STEPS, usePersistStep, panelHeaderProps } from "./new-shared";
 
@@ -33,9 +31,12 @@ export const CORE_DEFAULTS: CoreValues = {
 
 const stepIndex = STEPS.findIndex((s) => s.key === "Core");
 
-export function CorePanel() {
-  const { user } = useAuth();
+type CorePanelProps = {
+  onAvatarFileChange?: (file: File | null) => void;
+  avatarPreviewUrl?: string | null;
+};
 
+export function CorePanel({ onAvatarFileChange, avatarPreviewUrl }: CorePanelProps) {
   const form = useForm<CoreValues>({
     defaultValues: loadStepDraft(STEPS[stepIndex].key, CORE_DEFAULTS),
   });
@@ -44,80 +45,68 @@ export function CorePanel() {
   const { show } = useAlert();
   const [uploads, setUploads] = useState<FileUploadItem[]>([]);
 
-  // Photo upload
-  const uploadFile = (file: File) => {
-    const uploadId = crypto.randomUUID();
-    const newUpload: FileUploadItem = {
-      id: uploadId,
-      file,
-      status: "uploading",
-      progress: 0,
-    };
-
-    setUploads((prev) => [...prev, newUpload]);
-
-    const draft = readDraft();
-    const ctx = {
-      orgId: draft.org_id as string,
-      consultancyId: user?.scope_id ?? "",
-    };
-
-    employeesApi
-      .uploadAvatar(file, ctx, (e) => {
-        if (e.total) {
-          const progress = Math.round((e.loaded / e.total) * 100);
-          setUploads((prev) =>
-            prev.map((u) =>
-              u.id === uploadId ? { ...u, progress } : u,
-            ),
-          );
-        }
-      })
-      .then((response) => {
-        const fileUrl = response.data.fileUrl;
-        setUploads((prev) =>
-          prev.map((u) =>
-            u.id === uploadId ? { ...u, status: "uploaded", progress: 100 } : u,
-          ),
-        );
-        form.setValue("employee_photo", fileUrl);
-      })
-      .catch((error) => {
-        setUploads((prev) =>
-          prev.map((u) =>
-            u.id === uploadId
-              ? { ...u, status: "failed", error: error.message ?? "Upload failed" }
-              : u,
-          ),
-        );
-        form.setValue("employee_photo", "");
+  // Handle file selection - store file locally, don't upload
+  const handleFilesAdded = useCallback((files: File[]) => {
+    if (files.length > 0) {
+      const file = files[0];
+      // Validate client-side
+      if (file.size > 5 * 1024 * 1024) {
         show({
           variant: "destructive",
-          title: "Upload failed",
-          description: error.message ?? "Failed to upload avatar. Please try again.",
+          title: "File too large",
+          description: "Avatar file must be 5 MB or less.",
         });
-      });
-  };
+        return;
+      }
+      if (!file.type.startsWith("image/")) {
+        show({
+          variant: "destructive",
+          title: "Invalid file type",
+          description: "Avatar must be an image file.",
+        });
+        return;
+      }
 
-  const handleFilesAdded = (files: File[]) => {
-    if (files.length > 0) {
-      uploadFile(files[0]);
+      // Create object URL for preview
+      const previewUrl = URL.createObjectURL(file);
+      
+      // Update form value for display
+      form.setValue("employee_photo", previewUrl);
+      
+      // Notify parent about the file
+      onAvatarFileChange?.(file);
+
+      // Update uploads state for FileUploader display
+      const uploadId = crypto.randomUUID();
+      const newUpload: FileUploadItem = {
+        id: uploadId,
+        file,
+        status: "uploaded",
+        progress: 100,
+      };
+      setUploads([newUpload]);
     }
-  };
+  }, [onAvatarFileChange, show]);
 
-  const handleRemove = (item: FileUploadItem) => {
+  const handleRemove = useCallback((item: FileUploadItem) => {
     setUploads((prev) => prev.filter((u) => u.id !== item.id));
     form.setValue("employee_photo", "");
-  };
+    onAvatarFileChange?.(null);
+  }, [onAvatarFileChange]);
 
-  const handleRetry = (item: FileUploadItem) => {
-    setUploads((prev) =>
-      prev.map((u) =>
-        u.id === item.id ? { ...u, status: "uploading", progress: 0, error: undefined } : u,
-      ),
-    );
-    uploadFile(item.file);
-  };
+  const handleRetry = useCallback((item: FileUploadItem) => {
+    // For retry, just re-select the same file
+    onAvatarFileChange?.(item.file);
+  }, [onAvatarFileChange]);
+
+  // Clean up object URL on unmount
+  useState(() => {
+    return () => {
+      if (avatarPreviewUrl && avatarPreviewUrl.startsWith("blob:")) {
+        URL.revokeObjectURL(avatarPreviewUrl);
+      }
+    };
+  });
 
   return (
     <FormPanel {...panelHeaderProps(STEPS[stepIndex], stepIndex)}>

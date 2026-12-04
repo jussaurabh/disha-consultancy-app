@@ -106,7 +106,6 @@ export function buildSubmitPayload(draft: Record<string, unknown>): CreateEmploy
     "unit_site",
     "location",
     "name_as_per_aadhaar",
-    "employee_photo",
     "pf_number",
     "esi_dispensary",
     "email",
