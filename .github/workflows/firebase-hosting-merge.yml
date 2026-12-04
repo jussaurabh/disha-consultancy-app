@@ -50,6 +50,33 @@ jobs:
           echo "--- vitest as seen from jest-dom's folder ---"
           cd node_modules/@testing-library/jest-dom && node -p "require.resolve('vitest/package.json')"
 
+      # Probe: does jest-dom's vitest augmentation merge under a minimal tsconfig on this runner?
+      - name: Probe augmentation merge
+        run: |
+          mkdir -p probe
+          cat > probe/a.test.ts <<'EOF'
+          import "@testing-library/jest-dom/vitest";
+          import { expect } from "vitest";
+          expect(document.body).toBeInTheDocument();
+          EOF
+          cat > probe/tsconfig.json <<'EOF'
+          {
+            "compilerOptions": {
+              "target": "ES2023",
+              "lib": ["ES2023", "DOM"],
+              "module": "ESNext",
+              "moduleResolution": "bundler",
+              "types": ["vite/client"],
+              "skipLibCheck": true,
+              "noEmit": true
+            },
+            "include": ["a.test.ts"]
+          }
+          EOF
+          node --version
+          node_modules/.bin/tsc --version
+          node_modules/.bin/tsc -p probe/tsconfig.json && echo "PROBE_MERGE_OK"
+
       # Step 5: Set backend URL for build (prod vs stag)
       - name: Set backend URL
         run: |
