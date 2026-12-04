@@ -33,6 +33,5 @@ docs
 *storybook.log
 storybook-static
 .vitest
-tests
 
 talisman_report
