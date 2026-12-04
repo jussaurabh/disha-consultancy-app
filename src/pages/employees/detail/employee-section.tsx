@@ -39,7 +39,7 @@ function displayValue(
   departments: Department[],
   designations: Designation[],
 ): string {
-  const raw = (employee as Record<string, unknown>)[field.key];
+  const raw = (employee as unknown as Record<string, unknown>)[field.key];
 
   if (field.type === "boolean") {
     return raw ? "Yes" : "No";
@@ -68,7 +68,7 @@ function toFormValues(
 ): Record<string, string | boolean> {
   const values: Record<string, string | boolean> = {};
   for (const field of fields) {
-    const raw = (employee as Record<string, unknown>)[field.key];
+    const raw = (employee as unknown as Record<string, unknown>)[field.key];
     if (field.type === "boolean") {
       values[field.key] = Boolean(raw);
     } else if (field.type === "date") {
@@ -87,13 +87,17 @@ function zodSchemaFor(fields: EmployeeFieldDef[]) {
       shape[field.key] = z.boolean().optional();
       continue;
     }
-    let schema = field.required
-      ? z.string().min(1, `${field.label} is required`)
-      : z.string().optional();
+    let schema: z.ZodString | z.ZodOptional<z.ZodString> = z.string();
+    if (field.required) {
+      schema = schema.min(1, `${field.label} is required`);
+    }
     if (field.pattern) {
       const pattern = field.pattern;
       const message = field.patternMessage ?? `${field.label} is invalid`;
-      schema = schema.refine((v) => !v || pattern.test(v.trim()), message);
+      schema = schema.refine((v: string) => !v || pattern.test(v.trim()), message);
+    }
+    if (!field.required) {
+      schema = schema.optional();
     }
     shape[field.key] = schema;
   }

@@ -432,7 +432,7 @@ function FileUploader({
                       <X className="size-4" aria-hidden />
                     </FileInputItemRemove>
                   )}
-                  {isImage && (
+                  {isImage && onRemove && (
                     <div className="mt-2 flex items-center gap-2">
                       <button
                         type="button"
