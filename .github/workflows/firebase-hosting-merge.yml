@@ -76,6 +76,17 @@ jobs:
           node --version
           node_modules/.bin/tsc --version
           node_modules/.bin/tsc -p probe/tsconfig.json && echo "PROBE_MERGE_OK"
+          echo "--- real program: jest-dom & setup files ---"
+          node_modules/.bin/tsc -p tsconfig.app.json --noEmit 2>/dev/null | head -1 || true
+          node_modules/.bin/tsc -p tsconfig.app.json --noEmit --listFiles 2>/dev/null | grep -Ei "jest-dom|tests/setup" | head -10
+          echo "--- probe with verbatimModuleSyntax+moduleDetection ---"
+          cat > probe/b.test.ts <<'EOF'
+          import "@testing-library/jest-dom/vitest";
+          import { expect } from "vitest";
+          expect(document.body).toBeInTheDocument();
+          EOF
+          sed 's/"noEmit": true,/"noEmit": true,\n              "verbatimModuleSyntax": true,\n              "moduleDetection": "force",\n              "jsx": "react-jsx",\n              "allowImportingTsExtensions": true,\n              "strict": true,\n              "noUnusedLocals": true,\n              "noUnusedParameters": true,\n              "erasableSyntaxOnly": true,\n              "noFallthroughCasesInSwitch": true,\n              "noUncheckedSideEffectImports": true,/' probe/tsconfig.json > probe/tsconfig2.json
+          node_modules/.bin/tsc -p probe/tsconfig2.json && echo "PROBE2_MERGE_OK"
 
       # Step 5: Set backend URL for build (prod vs stag)
       - name: Set backend URL
