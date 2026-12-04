@@ -241,6 +241,11 @@ export const employeesApi = {
     });
   },
 
+  getAvatarUrl: (orgId: string, id: string, consultancyId: string) =>
+    apiClient.get<{ url: string; expiresAt: number }>(`/api/employees/${id}/avatar-url`, {
+      params: { org_id: orgId, consultancy_id: consultancyId },
+    }),
+
   archiveEmployee: (orgId: string, id: string, consultancyId: string) =>
     apiClient.patch(`/api/employees/${id}/archive`, undefined, {
       params: { org_id: orgId, consultancy_id: consultancyId },

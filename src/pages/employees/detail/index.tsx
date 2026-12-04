@@ -2,10 +2,8 @@ import { useState, useCallback } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import {
-  employeesApi,
-  type UpdateEmployeeBody,
-} from "@/api/employees";
+import { employeesApi, type UpdateEmployeeBody } from "@/api/employees";
+import { useAvatarUrl } from "@/hooks/useAvatarUrl";
 import { orgsApi } from "@/api/orgs";
 import { departmentsApi, type Department } from "@/api/departments";
 import { designationsApi, type Designation } from "@/api/designations";
@@ -26,7 +24,10 @@ import {
 } from "@/components/ui/dialog";
 import { EmployeeSection } from "./employee-section";
 import { EMPLOYEE_SECTIONS } from "./sections";
-import { FileUploader, type FileUploadItem } from "@/components/ui/file-uploader";
+import {
+  FileUploader,
+  type FileUploadItem,
+} from "@/components/ui/file-uploader";
 import { DetailSection } from "@/components/ui/detail-section";
 import { SectionBandActions } from "@/pages/organizations/detail/detail-shared";
 
@@ -38,17 +39,33 @@ function EmployeePhotoSection({
   onFilesAdded,
   onRemove,
   onRetry,
+  orgId,
+  employeeId,
+  consultancyId,
 }: {
   employee: {
     employee_photo: string | null;
     employee_name: string;
+    _id: string;
   };
   canEdit: boolean;
   uploads: FileUploadItem[];
   onFilesAdded: (files: File[]) => void;
   onRemove: (item: FileUploadItem) => void;
   onRetry: (item: FileUploadItem) => void;
+  orgId: string;
+  employeeId: string;
+  consultancyId: string;
 }) {
+  const { data: avatarUrlData } = useAvatarUrl({
+    orgId,
+    employeeId,
+    consultancyId,
+    employeePhoto: employee.employee_photo,
+  });
+
+  const displayUrl = avatarUrlData?.url ?? employee.employee_photo;
+
   return (
     <DetailSection
       title="Employee photo"
@@ -68,9 +85,9 @@ function EmployeePhotoSection({
       <div className="flex flex-col gap-4">
         <div className="flex items-center gap-4">
           <div className="relative w-20 h-20 rounded-full overflow-hidden bg-muted flex-shrink-0">
-            {employee.employee_photo ? (
+            {displayUrl ? (
               <img
-                src={employee.employee_photo}
+                src={displayUrl}
                 alt={employee.employee_name}
                 className="w-full h-full object-cover"
               />
@@ -102,7 +119,11 @@ function EmployeePhotoSection({
           multiple={false}
           accept="image/*"
           maxSize={5 * 1024 * 1024}
-          zoneTitle={employee.employee_photo ? "Drop new photo here to replace" : "Drop employee photo here"}
+          zoneTitle={
+            employee.employee_photo
+              ? "Drop new photo here to replace"
+              : "Drop employee photo here"
+          }
           zoneHint="PNG, JPG up to 5 MB"
           disabled={!canEdit}
         />
@@ -157,6 +178,7 @@ const EMPLOYEE_DETAIL_FIELDS = [
   "created_at",
   "department",
   "designation",
+  "employee_photo",
 ].join(",");
 
 export default function EmployeeDetailPage() {
@@ -278,9 +300,7 @@ export default function EmployeeDetailPage() {
           if (e.total) {
             const progress = Math.round((e.loaded / e.total) * 100);
             setAvatarUploads((prev) =>
-              prev.map((u) =>
-                u.id === u.id ? { ...u, progress } : u,
-              ),
+              prev.map((u) => (u.id === u.id ? { ...u, progress } : u)),
             );
           }
         })
@@ -288,6 +308,9 @@ export default function EmployeeDetailPage() {
     onSuccess: (updated) => {
       queryClient.setQueryData(employeeKey, updated);
       queryClient.invalidateQueries({ queryKey: ["employees"] });
+      queryClient.invalidateQueries({
+        queryKey: ["avatar-url", orgId, employeeId],
+      });
       toast.success("Photo updated");
       setAvatarUploads([]);
     },
@@ -306,43 +329,55 @@ export default function EmployeeDetailPage() {
     },
   });
 
-  const handleAvatarFilesAdded = useCallback((files: File[]) => {
-    if (files.length > 0) {
-      const file = files[0];
-      // Validate client-side
-      if (file.size > 5 * 1024 * 1024) {
-        toast.error("File too large", { description: "Avatar file must be 5 MB or less." });
-        return;
-      }
-      if (!file.type.startsWith("image/")) {
-        toast.error("Invalid file type", { description: "Avatar must be an image file." });
-        return;
-      }
+  const handleAvatarFilesAdded = useCallback(
+    (files: File[]) => {
+      if (files.length > 0) {
+        const file = files[0];
+        // Validate client-side
+        if (file.size > 5 * 1024 * 1024) {
+          toast.error("File too large", {
+            description: "Avatar file must be 5 MB or less.",
+          });
+          return;
+        }
+        if (!file.type.startsWith("image/")) {
+          toast.error("Invalid file type", {
+            description: "Avatar must be an image file.",
+          });
+          return;
+        }
 
-      const uploadId = crypto.randomUUID();
-      const newUpload: FileUploadItem = {
-        id: uploadId,
-        file,
-        status: "uploading",
-        progress: 0,
-      };
-      setAvatarUploads([newUpload]);
-      updateAvatarMutation.mutate(file);
-    }
-  }, [updateAvatarMutation]);
+        const uploadId = crypto.randomUUID();
+        const newUpload: FileUploadItem = {
+          id: uploadId,
+          file,
+          status: "uploading",
+          progress: 0,
+        };
+        setAvatarUploads([newUpload]);
+        updateAvatarMutation.mutate(file);
+      }
+    },
+    [updateAvatarMutation],
+  );
 
   const handleAvatarRemove = useCallback((item: FileUploadItem) => {
     setAvatarUploads((prev) => prev.filter((u) => u.id !== item.id));
   }, []);
 
-  const handleAvatarRetry = useCallback((item: FileUploadItem) => {
-    setAvatarUploads((prev) =>
-      prev.map((u) =>
-        u.id === item.id ? { ...u, status: "uploading", progress: 0, error: undefined } : u,
-      ),
-    );
-    updateAvatarMutation.mutate(item.file);
-  }, [updateAvatarMutation]);
+  const handleAvatarRetry = useCallback(
+    (item: FileUploadItem) => {
+      setAvatarUploads((prev) =>
+        prev.map((u) =>
+          u.id === item.id
+            ? { ...u, status: "uploading", progress: 0, error: undefined }
+            : u,
+        ),
+      );
+      updateAvatarMutation.mutate(item.file);
+    },
+    [updateAvatarMutation],
+  );
 
   const isNotFound =
     (error as { response?: { status?: number } })?.response?.status === 404;
@@ -425,6 +460,9 @@ export default function EmployeeDetailPage() {
                   onFilesAdded={handleAvatarFilesAdded}
                   onRemove={handleAvatarRemove}
                   onRetry={handleAvatarRetry}
+                  orgId={orgId!}
+                  employeeId={employeeId!}
+                  consultancyId={consultancyId}
                 />
               </div>
             ) : (
@@ -437,7 +475,10 @@ export default function EmployeeDetailPage() {
                 onEditOpen={() => setIsEditing(true)}
                 onEditClose={() => {
                   setIsEditing(false);
-                  setDirtySections((prev) => ({ ...prev, [section.id]: false }));
+                  setDirtySections((prev) => ({
+                    ...prev,
+                    [section.id]: false,
+                  }));
                 }}
                 onDirtyChange={(dirty) => handleDirtyChange(section.id, dirty)}
                 departments={departments}
