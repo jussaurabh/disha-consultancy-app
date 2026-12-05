@@ -126,7 +126,7 @@ fileignoreconfig:
 - filename: src/pages/settings/settings-rail.tsx
   checksum: 4b88ee10503320760e596fd8f303ee1801870edefc24f723b9b921a2eb111fad
 - filename: src/pages/settings/index.tsx
-  checksum: 1262c99f61326d57fbe4f06d5307da9284cdc034262c4d8aeafc0910fe92acfa
+  checksum: 28fa43f3af10ad4c9a27a87d73e1f9810aae8774ffcbbfbe4acc96b723fabdff
 - filename: src/pages/settings/settings-rail.test.tsx
   checksum: b5d7f8d6bbd0e8280e3e1d19b3c64759464a7e46dabeb5fa44ed6f6c4499df57
 - filename: src/pages/settings/password-security-card.tsx
@@ -143,4 +143,6 @@ fileignoreconfig:
   checksum: 92bf69976edfbb319fe1c001f2a76be2cc57858ce80f15e7670dd74c2eaf2aa8
 - filename: src/pages/settings/invite-user-dialog.tsx
   checksum: f82205f50fb9a5332b62741ebbdd023dbd8361bef942f2b8bd84a47e42e920ec
+- filename: src/pages/settings/index.test.tsx
+  checksum: 9790784a782a72ba374dfb7ff94ac4aa4ee92a5344877bb0859719c67bb6eda0
 version: "1.0"
