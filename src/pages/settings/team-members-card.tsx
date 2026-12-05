@@ -1,10 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { MoreVertical, Plus } from "lucide-react";
+import { toast } from "sonner";
+import { usersApi } from "@/api/users";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown";
+import { DeleteUserConfirmDialog } from "./delete-user-confirm-dialog";
 import { DetailSection } from "@/components/ui/detail-section";
 import { Input } from "@/components/ui/input";
 import {
@@ -49,7 +59,17 @@ function TeamStatus({ status }: { status: TeamRow["status"] }) {
   );
 }
 
-function MemberRow({ row }: { row: TeamRow }) {
+function MemberRow({
+  row,
+  onArchive,
+  onUnarchive,
+  onDelete,
+}: {
+  row: TeamRow;
+  onArchive: (userId: string) => void;
+  onUnarchive: (userId: string) => void;
+  onDelete: (row: TeamRow) => void;
+}) {
   const isArchived = row.status === "archived";
   return (
     <TableRow
@@ -80,22 +100,100 @@ function MemberRow({ row }: { row: TeamRow }) {
       <TableCell>
         <TeamStatus status={row.status} />
       </TableCell>
-      {/* Actions column — the 3-dot menu lands here in the next task. */}
-      <TableCell className="text-right" />
+      <TableCell className="text-right">
+        {row.userId ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-label={`Member actions for ${row.email}`}
+              >
+                <MoreVertical className="size-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {isArchived ? (
+                <>
+                  <DropdownMenuItem onClick={() => onUnarchive(row.userId!)}>
+                    Unarchive
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    variant="destructive"
+                    onClick={() => onDelete(row)}
+                  >
+                    Delete
+                  </DropdownMenuItem>
+                </>
+              ) : (
+                <DropdownMenuItem onClick={() => onArchive(row.userId!)}>
+                  Archive
+                </DropdownMenuItem>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ) : null}
+      </TableCell>
     </TableRow>
+  );
+}
+
+function mutationErrorMessage(error: unknown, fallback: string) {
+  return (
+    (error as { response?: { data?: { message?: string } } })?.response?.data
+      ?.message ?? fallback
   );
 }
 
 /**
  * Settings team members card: consultancy users merged with pending invites,
- * filtered client-side by search, role and status. The invite dialog and row
- * menus are wired by later tasks.
+ * filtered client-side by search, role and status. The invite dialog is
+ * wired by a later task.
  */
 export function TeamMembersCard() {
   const { rows, roles, isLoading } = useTeamRows();
+  const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [deleteTarget, setDeleteTarget] = useState<TeamRow | null>(null);
+
+  const invalidateUsers = () =>
+    queryClient.invalidateQueries({ queryKey: ["settings", "users"] });
+
+  const archiveMutation = useMutation({
+    mutationFn: (userId: string) => usersApi.archiveUser(userId),
+    onSuccess: () => {
+      toast.success("User archived");
+      invalidateUsers();
+    },
+    onError: (error) => {
+      toast.error(mutationErrorMessage(error, "Failed to archive user"));
+    },
+  });
+
+  const unarchiveMutation = useMutation({
+    mutationFn: (userId: string) => usersApi.unarchiveUser(userId),
+    onSuccess: () => {
+      toast.success("User unarchived");
+      invalidateUsers();
+    },
+    onError: (error) => {
+      toast.error(mutationErrorMessage(error, "Failed to unarchive user"));
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (userId: string) => usersApi.deleteUser(userId),
+    onSuccess: () => {
+      toast.success("User deleted");
+      setDeleteTarget(null);
+      invalidateUsers();
+    },
+    onError: (error) => {
+      toast.error(mutationErrorMessage(error, "Failed to delete user"));
+    },
+  });
 
   const query = search.trim().toLowerCase();
   const filtered = rows.filter((row) => {
@@ -176,11 +274,29 @@ export function TeamMembersCard() {
           </TableHeader>
           <TableBody>
             {filtered.map((row) => (
-              <MemberRow key={row.key} row={row} />
+              <MemberRow
+                key={row.key}
+                row={row}
+                onArchive={(userId) => archiveMutation.mutate(userId)}
+                onUnarchive={(userId) => unarchiveMutation.mutate(userId)}
+                onDelete={setDeleteTarget}
+              />
             ))}
           </TableBody>
         </Table>
       )}
+
+      <DeleteUserConfirmDialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+        email={deleteTarget?.email ?? ""}
+        onConfirm={() => {
+          if (!deleteTarget?.userId) return;
+          deleteMutation.mutate(deleteTarget.userId);
+        }}
+      />
     </DetailSection>
   );
 }

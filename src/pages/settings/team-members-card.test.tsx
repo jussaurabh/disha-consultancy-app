@@ -1,6 +1,12 @@
 /// <reference types="@testing-library/jest-dom" />
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import {
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TeamMembersCard } from "./team-members-card";
@@ -39,16 +45,40 @@ const usersFixture = [
 const rolesFixture = [{ _id: "r2", name: "Consultant" }];
 const invitesFixture = [{ _id: "i1", email: "c@x.com", status: "pending" }];
 
-const { listUsersMock, listRolesMock, listInvitesMock } = vi.hoisted(() => ({
+const {
+  listUsersMock,
+  listRolesMock,
+  listInvitesMock,
+  archiveUserMock,
+  unarchiveUserMock,
+  deleteUserMock,
+  toastSuccessMock,
+  toastErrorMock,
+} = vi.hoisted(() => ({
   listUsersMock: vi.fn(),
   listRolesMock: vi.fn(),
   listInvitesMock: vi.fn(),
+  archiveUserMock: vi.fn(),
+  unarchiveUserMock: vi.fn(),
+  deleteUserMock: vi.fn(),
+  toastSuccessMock: vi.fn(),
+  toastErrorMock: vi.fn(),
 }));
 
-vi.mock("@/api/users", () => ({ usersApi: { listUsers: listUsersMock } }));
+vi.mock("@/api/users", () => ({
+  usersApi: {
+    listUsers: listUsersMock,
+    archiveUser: archiveUserMock,
+    unarchiveUser: unarchiveUserMock,
+    deleteUser: deleteUserMock,
+  },
+}));
 vi.mock("@/api/roles", () => ({ rolesApi: { listRoles: listRolesMock } }));
 vi.mock("@/api/invites", () => ({
   invitesApi: { listInvites: listInvitesMock },
+}));
+vi.mock("sonner", () => ({
+  toast: { success: toastSuccessMock, error: toastErrorMock },
 }));
 vi.mock("@/providers/use-auth", () => ({
   useAuth: () => ({
@@ -68,10 +98,14 @@ function renderCard() {
 }
 
 beforeEach(() => {
+  vi.clearAllMocks();
   vi.stubGlobal("ResizeObserver", ResizeObserverStub);
   listUsersMock.mockResolvedValue({ data: { data: usersFixture } });
   listRolesMock.mockResolvedValue({ data: rolesFixture });
   listInvitesMock.mockResolvedValue({ data: invitesFixture });
+  archiveUserMock.mockResolvedValue({ data: {} });
+  unarchiveUserMock.mockResolvedValue({ data: {} });
+  deleteUserMock.mockResolvedValue({ data: {} });
 });
 
 afterEach(() => {
@@ -190,5 +224,130 @@ describe("TeamMembersCard", () => {
     expect(
       within(inviteRow).queryByRole("button"),
     ).not.toBeInTheDocument();
+  });
+
+  it("active row menu lists Archive only; archiving calls the API, toasts and refetches", async () => {
+    renderCard();
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    await screen.findByText("a@x.com");
+
+    await user.click(
+      within(screen.getByTestId("team-row-u1")).getByRole("button"),
+    );
+
+    expect(
+      await screen.findByRole("menuitem", { name: "Archive" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("menuitem", { name: "Unarchive" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("menuitem", { name: "Delete" }),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("menuitem", { name: "Archive" }));
+
+    expect(archiveUserMock).toHaveBeenCalledWith("u1");
+    await waitFor(() => expect(listUsersMock).toHaveBeenCalledTimes(2));
+    expect(toastSuccessMock).toHaveBeenCalledWith("User archived");
+  });
+
+  it("archived row menu lists Unarchive and Delete but not Archive", async () => {
+    renderCard();
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    await screen.findByText("b@x.com");
+
+    await user.click(
+      within(screen.getByTestId("team-row-u2")).getByRole("button"),
+    );
+
+    expect(
+      await screen.findByRole("menuitem", { name: "Unarchive" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("menuitem", { name: "Delete" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("menuitem", { name: "Archive" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("Unarchive on the archived row calls the API, toasts and refetches", async () => {
+    renderCard();
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    await screen.findByText("b@x.com");
+
+    await user.click(
+      within(screen.getByTestId("team-row-u2")).getByRole("button"),
+    );
+    await user.click(await screen.findByRole("menuitem", { name: "Unarchive" }));
+
+    expect(unarchiveUserMock).toHaveBeenCalledWith("u2");
+    await waitFor(() => expect(listUsersMock).toHaveBeenCalledTimes(2));
+    expect(toastSuccessMock).toHaveBeenCalledWith("User unarchived");
+  });
+
+  it("Delete opens the confirm dialog showing the email; confirming deletes and closes", async () => {
+    renderCard();
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    await screen.findByText("b@x.com");
+
+    await user.click(
+      within(screen.getByTestId("team-row-u2")).getByRole("button"),
+    );
+    await user.click(await screen.findByRole("menuitem", { name: "Delete" }));
+
+    const dialog = await screen.findByTestId("delete-user-confirm-dialog");
+    expect(dialog).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(/This will remove b@x\.com's access/),
+    ).toBeInTheDocument();
+
+    await user.click(within(dialog).getByRole("button", { name: "Delete" }));
+
+    expect(deleteUserMock).toHaveBeenCalledWith("u2");
+    await waitFor(() =>
+      expect(
+        screen.queryByTestId("delete-user-confirm-dialog"),
+      ).not.toBeInTheDocument(),
+    );
+    expect(toastSuccessMock).toHaveBeenCalledWith("User deleted");
+  });
+
+  it("Delete dialog cancel closes without deleting", async () => {
+    renderCard();
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    await screen.findByText("b@x.com");
+
+    await user.click(
+      within(screen.getByTestId("team-row-u2")).getByRole("button"),
+    );
+    await user.click(await screen.findByRole("menuitem", { name: "Delete" }));
+    await screen.findByTestId("delete-user-confirm-dialog");
+
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+
+    await waitFor(() =>
+      expect(
+        screen.queryByTestId("delete-user-confirm-dialog"),
+      ).not.toBeInTheDocument(),
+    );
+    expect(deleteUserMock).not.toHaveBeenCalled();
+  });
+
+  it("shows an error toast when archiving fails", async () => {
+    archiveUserMock.mockRejectedValueOnce(new Error("boom"));
+    renderCard();
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    await screen.findByText("a@x.com");
+
+    await user.click(
+      within(screen.getByTestId("team-row-u1")).getByRole("button"),
+    );
+    await user.click(await screen.findByRole("menuitem", { name: "Archive" }));
+
+    await waitFor(() =>
+      expect(toastErrorMock).toHaveBeenCalledWith("Failed to archive user"),
+    );
   });
 });
