@@ -140,5 +140,7 @@ fileignoreconfig:
 - filename: src/pages/settings/use-team-rows.ts
   checksum: 5b66e1ec54ce085e99615838b733e3692e278670ab9a9f927ed46162aede4565
 - filename: src/pages/settings/team-members-card.tsx
-  checksum: 98bc855c6c0c50aea14abcf78c166a8cd4de902eaa8a72481e5d5d6a798b0908
+  checksum: 92bf69976edfbb319fe1c001f2a76be2cc57858ce80f15e7670dd74c2eaf2aa8
+- filename: src/pages/settings/invite-user-dialog.tsx
+  checksum: f82205f50fb9a5332b62741ebbdd023dbd8361bef942f2b8bd84a47e42e920ec
 version: "1.0"
