@@ -44,9 +44,16 @@ describe("SettingsRail", () => {
       "data-active",
       "true",
     );
+    expect(screen.getByText("Consultancy profile").closest("button")).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
     expect(screen.getByText("Profile").closest("button")).toHaveAttribute(
       "data-active",
       "false",
+    );
+    expect(screen.getByText("Profile").closest("button")).not.toHaveAttribute(
+      "aria-current",
     );
   });
 });

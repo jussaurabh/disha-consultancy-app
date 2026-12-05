@@ -16,6 +16,8 @@ interface DeleteUserConfirmDialogProps {
   onOpenChange: (open: boolean) => void;
   email: string;
   onConfirm: () => void;
+  /** Delete mutation pending state: disables both buttons against double-fire. */
+  isPending?: boolean;
 }
 
 export function DeleteUserConfirmDialog({
@@ -23,6 +25,7 @@ export function DeleteUserConfirmDialog({
   onOpenChange,
   email,
   onConfirm,
+  isPending,
 }: DeleteUserConfirmDialogProps) {
   if (!open) return null;
 
@@ -37,9 +40,11 @@ export function DeleteUserConfirmDialog({
         </DialogHeader>
         <DialogFooter>
           <DialogClose asChild>
-            <Button variant="secondary">Cancel</Button>
+            <Button variant="secondary" disabled={isPending}>
+              Cancel
+            </Button>
           </DialogClose>
-          <Button variant="destructive" onClick={onConfirm}>
+          <Button variant="destructive" onClick={onConfirm} disabled={isPending}>
             Delete
           </Button>
         </DialogFooter>

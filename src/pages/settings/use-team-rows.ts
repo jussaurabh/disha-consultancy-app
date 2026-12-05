@@ -69,12 +69,21 @@ export function useTeamRows() {
 
   const inviteRows: TeamRow[] = (invites ?? [])
     .filter((inv) => inv.status === "pending")
-    .map((inv) => ({
-      key: inv._id,
-      email: inv.email,
-      roleName: inv.role_id?.name ?? null,
-      status: "invite-pending",
-    }));
+    .map((inv) => {
+      // The API may return role_id as a populated object or a bare string ID,
+      // same variance as user role_ids.
+      const role = inv.role_id as { _id: string; name: string } | string | undefined;
+      const roleName =
+        typeof role === "string"
+          ? (roleNameById.get(role) ?? null)
+          : (role?.name ?? null);
+      return {
+        key: inv._id,
+        email: inv.email,
+        roleName,
+        status: "invite-pending" as const,
+      };
+    });
 
   return {
     rows: [...userRows, ...inviteRows],

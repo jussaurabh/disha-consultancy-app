@@ -9,6 +9,7 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { DeleteUserConfirmDialog } from "./delete-user-confirm-dialog";
 import { TeamMembersCard } from "./team-members-card";
 
 // jsdom lacks ResizeObserver, which Radix Select's popper needs on open.
@@ -162,7 +163,7 @@ describe("TeamMembersCard", () => {
     expect(screen.getByText("a@x.com")).toBeInTheDocument();
     expect(screen.queryByText("b@x.com")).not.toBeInTheDocument();
     expect(screen.queryByText("c@x.com")).not.toBeInTheDocument();
-    expect(screen.getByText("1 members")).toBeInTheDocument();
+    expect(screen.getByText("1 member")).toBeInTheDocument();
   });
 
   it("filters rows by role", async () => {
@@ -333,6 +334,21 @@ describe("TeamMembersCard", () => {
       ).not.toBeInTheDocument(),
     );
     expect(deleteUserMock).not.toHaveBeenCalled();
+  });
+
+  it("Delete dialog buttons are disabled while the delete mutation is pending", () => {
+    render(
+      <DeleteUserConfirmDialog
+        open
+        onOpenChange={vi.fn()}
+        email="b@x.com"
+        onConfirm={vi.fn()}
+        isPending
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Delete" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Cancel" })).toBeDisabled();
   });
 
   it("shows an error toast when archiving fails", async () => {

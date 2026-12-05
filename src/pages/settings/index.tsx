@@ -33,6 +33,8 @@ export default function SettingsPage() {
   const [activeId, setActiveId] = useState<SectionId>("profile");
   // Cards copy their props into local state on mount, so initialize once here
   // and let only the cards' save handlers mutate it.
+  // shortcut: auth state changes are not synced into card state because cards
+  // copy props on mount; remount the page (key change) when live sync is needed.
   const [profile, setProfile] = useState<ProfileData>(() => ({
     fullName: "Arjun Kulkarni",
     email: user?.email ?? "",

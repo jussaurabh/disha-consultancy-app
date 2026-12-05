@@ -26,6 +26,7 @@ function SettingsRailItem({
     <button
       type="button"
       data-active={active ? "true" : "false"}
+      aria-current={active ? "true" : undefined}
       onClick={() => onSelect(section.id)}
       className={cn(
         "relative flex w-full items-center rounded-md px-3 py-2 text-left text-[13px] leading-tight transition-colors",

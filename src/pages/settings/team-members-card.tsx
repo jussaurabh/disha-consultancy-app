@@ -230,6 +230,9 @@ export function TeamMembersCard() {
           onChange={(e) => setSearch(e.target.value)}
         />
         <Select value={roleFilter} onValueChange={setRoleFilter}>
+          {/* shortcut: role filter options come solely from the consultant-scope
+              roles query per spec; roles missing from that list (e.g. deleted
+              roles) won't be filterable */}
           <SelectTrigger className="w-44" aria-label="Filter by role">
             <SelectValue />
           </SelectTrigger>
@@ -254,7 +257,7 @@ export function TeamMembersCard() {
           </SelectContent>
         </Select>
         <span className="ml-auto text-[13px] leading-4 text-muted">
-          {filtered.length} members
+          {filtered.length === 1 ? "1 member" : `${filtered.length} members`}
         </span>
       </div>
 
@@ -298,6 +301,7 @@ export function TeamMembersCard() {
           if (!open) setDeleteTarget(null);
         }}
         email={deleteTarget?.email ?? ""}
+        isPending={deleteMutation.isPending}
         onConfirm={() => {
           if (!deleteTarget?.userId) return;
           deleteMutation.mutate(deleteTarget.userId);

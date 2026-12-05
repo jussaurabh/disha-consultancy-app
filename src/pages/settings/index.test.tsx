@@ -204,7 +204,7 @@ describe("SettingsPage", () => {
     expect(
       await within(slot).findByPlaceholderText("Search team members..."),
     ).toBeInTheDocument();
-    expect(await within(slot).findByText("1 members")).toBeInTheDocument();
+    expect(await within(slot).findByText("1 member")).toBeInTheDocument();
     expect(
       within(slot).getByRole("button", { name: "Invite user" }),
     ).toBeInTheDocument();

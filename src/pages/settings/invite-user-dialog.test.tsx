@@ -13,13 +13,29 @@ class ResizeObserverStub {
 }
 
 // jsdom lacks the pointer-capture APIs Radix Select reads during selection.
-if (!Element.prototype.hasPointerCapture) {
-  Element.prototype.hasPointerCapture = () => false;
-  Element.prototype.setPointerCapture = () => {};
-  Element.prototype.releasePointerCapture = () => {};
+// Only stub when missing, recording the original descriptors so afterEach can
+// restore the prototypes and nothing leaks across tests/files.
+const prototypeOriginals: [string, PropertyDescriptor | undefined][] = [];
+function stubPrototypeIfMissing(
+  name: string,
+  impl: (...args: unknown[]) => unknown,
+) {
+  if (Object.prototype.hasOwnProperty.call(Element.prototype, name)) return;
+  prototypeOriginals.push([
+    name,
+    Object.getOwnPropertyDescriptor(Element.prototype, name),
+  ]);
+  Object.defineProperty(Element.prototype, name, {
+    value: impl,
+    configurable: true,
+    writable: true,
+  });
 }
-if (!Element.prototype.scrollIntoView) {
-  Element.prototype.scrollIntoView = () => {};
+function stubPrototypesIfMissing() {
+  stubPrototypeIfMissing("hasPointerCapture", () => false);
+  stubPrototypeIfMissing("setPointerCapture", () => {});
+  stubPrototypeIfMissing("releasePointerCapture", () => {});
+  stubPrototypeIfMissing("scrollIntoView", () => {});
 }
 
 const rolesFixture = [
@@ -62,12 +78,22 @@ function renderDialog() {
 beforeEach(() => {
   vi.clearAllMocks();
   vi.stubGlobal("ResizeObserver", ResizeObserverStub);
+  stubPrototypesIfMissing();
   createInviteMock.mockResolvedValue({ data: {} });
 });
 
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  while (prototypeOriginals.length) {
+    const [name, desc] = prototypeOriginals.pop()!;
+    if (desc) {
+      Object.defineProperty(Element.prototype, name, desc);
+    } else {
+      delete (Element.prototype as unknown as Record<string, unknown>)[name];
+    }
+  }
+  vi.restoreAllMocks();
 });
 
 describe("InviteUserDialog", () => {

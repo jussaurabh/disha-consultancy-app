@@ -19,7 +19,10 @@ const usersFixture = [
   },
 ];
 const rolesFixture = [{ _id: "r2", name: "Consultant" }];
-const invitesFixture = [{ _id: "i1", email: "c@x.com", status: "pending" }];
+const invitesFixture = [
+  { _id: "i1", email: "c@x.com", status: "pending" },
+  { _id: "i2", email: "d@x.com", status: "pending", role_id: "r2" },
+];
 
 const { listUsersMock, listRolesMock, listInvitesMock } = vi.hoisted(() => ({
   listUsersMock: vi.fn(),
@@ -72,6 +75,12 @@ describe("useTeamRows", () => {
         status: "archived",
       },
       { key: "i1", email: "c@x.com", roleName: null, status: "invite-pending" },
+      {
+        key: "i2",
+        email: "d@x.com",
+        roleName: "Consultant",
+        status: "invite-pending",
+      },
     ]);
     expect(result.current.roles).toEqual(rolesFixture);
   });
