@@ -129,4 +129,10 @@ fileignoreconfig:
   checksum: 1262c99f61326d57fbe4f06d5307da9284cdc034262c4d8aeafc0910fe92acfa
 - filename: src/pages/settings/settings-rail.test.tsx
   checksum: b5d7f8d6bbd0e8280e3e1d19b3c64759464a7e46dabeb5fa44ed6f6c4499df57
+- filename: src/pages/settings/password-security-card.tsx
+  checksum: 4153d4a4ec5df088b8ee34a312fa3a2f0c9cbe99a2f9d58511a0cf3e3a3bf279
+- filename: src/pages/settings/change-password-dialog.tsx
+  checksum: a150d05d7ba88c2039f32e577f9067258c63e873e6ee12e9057f6ccb8b438944
+- filename: src/pages/settings/password-security-card.test.tsx
+  checksum: ebfab9e69de4fb510037c560edf6afbb3985a5286f44ffdeb4b2f6256b4d1881
 version: "1.0"
