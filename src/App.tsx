@@ -17,6 +17,7 @@ import NewEmployeePage from "@/pages/employees/new/new";
 import EmployeeDetailPage from "@/pages/employees/detail";
 import UsersPage from "@/pages/users/index";
 import RolesPage from "@/pages/roles/index";
+import SettingsPage from "@/pages/settings";
 
 export default function App() {
   return (
@@ -96,6 +97,8 @@ export default function App() {
               </RequirePermission>
             }
           />
+
+          <Route path="/settings" element={<SettingsPage />} />
 
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Route>

@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { Building2, KeyRound, LayoutDashboard, Plus, Shield, UserPlus, Users } from "lucide-react";
+import { Building2, KeyRound, LayoutDashboard, Plus, Settings, Shield, UserPlus, Users } from "lucide-react";
 import type { ConsultancyStats } from "@/api/consultancy";
 
 export interface DashboardSectionConfig {
@@ -78,4 +78,10 @@ export const SIDEBAR_NAV = [
     icon: s.icon,
     permissionCodes: s.permissionCodes,
   })),
+  {
+    title: "Settings",
+    href: "/settings",
+    icon: Settings,
+    permissionCodes: null as string[] | null, // null = show to all authenticated
+  },
 ];
