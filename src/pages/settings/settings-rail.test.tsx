@@ -7,7 +7,6 @@ const sections: SettingsRailSection[] = [
   { id: "profile", label: "Profile", group: "Personal" },
   { id: "password-security", label: "Password & security", group: "Personal" },
   { id: "consultancy-profile", label: "Consultancy profile", group: "Workspace" },
-  { id: "team-members", label: "Team members", group: "Workspace" },
   { id: "danger-zone", label: "Danger zone", group: "Workspace" },
 ];
 
@@ -16,7 +15,7 @@ afterEach(() => {
 });
 
 describe("SettingsRail", () => {
-  it("renders both group labels uppercase and all five items", () => {
+  it("renders both group labels uppercase and all four items", () => {
     render(<SettingsRail sections={sections} activeId="profile" onSelect={vi.fn()} />);
 
     expect(screen.getByText("PERSONAL")).toBeInTheDocument();
@@ -24,7 +23,6 @@ describe("SettingsRail", () => {
     expect(screen.getByText("Profile")).toBeInTheDocument();
     expect(screen.getByText("Password & security")).toBeInTheDocument();
     expect(screen.getByText("Consultancy profile")).toBeInTheDocument();
-    expect(screen.getByText("Team members")).toBeInTheDocument();
     expect(screen.getByText("Danger zone")).toBeInTheDocument();
   });
 
@@ -33,8 +31,8 @@ describe("SettingsRail", () => {
     const user = userEvent.setup();
     render(<SettingsRail sections={sections} activeId="profile" onSelect={onSelect} />);
 
-    await user.click(screen.getByText("Team members"));
-    expect(onSelect).toHaveBeenCalledWith("team-members");
+    await user.click(screen.getByText("Danger zone"));
+    expect(onSelect).toHaveBeenCalledWith("danger-zone");
   });
 
   it("marks the active item with data-active=true and others false", () => {

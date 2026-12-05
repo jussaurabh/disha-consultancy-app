@@ -4,7 +4,6 @@ export type SectionId =
   | "profile"
   | "password-security"
   | "consultancy-profile"
-  | "team-members"
   | "danger-zone";
 
 export interface SettingsRailSection {

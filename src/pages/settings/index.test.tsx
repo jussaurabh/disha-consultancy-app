@@ -1,70 +1,14 @@
 /// <reference types="@testing-library/jest-dom" />
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import SettingsPage, { SETTINGS_SECTIONS } from "./index";
 
-// jsdom lacks ResizeObserver, which Radix Select's popper needs on open.
-class ResizeObserverStub {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-}
-
-// jsdom lacks the pointer-capture APIs Radix Select reads during selection.
-if (!Element.prototype.hasPointerCapture) {
-  Element.prototype.hasPointerCapture = () => false;
-  Element.prototype.setPointerCapture = () => {};
-  Element.prototype.releasePointerCapture = () => {};
-}
-if (!Element.prototype.scrollIntoView) {
-  Element.prototype.scrollIntoView = () => {};
-}
-
-const usersFixture = [
-  {
-    _id: "u1",
-    email: "a@x.com",
-    role_ids: [{ _id: "r1", name: "Admin" }],
-    is_archived: false,
-  },
-];
-const rolesFixture = [{ _id: "r2", name: "Consultant" }];
-const invitesFixture = [];
-
-const {
-  listUsersMock,
-  listRolesMock,
-  listInvitesMock,
-  archiveUserMock,
-  unarchiveUserMock,
-  deleteUserMock,
-  toastSuccessMock,
-  toastErrorMock,
-} = vi.hoisted(() => ({
-  listUsersMock: vi.fn(),
-  listRolesMock: vi.fn(),
-  listInvitesMock: vi.fn(),
-  archiveUserMock: vi.fn(),
-  unarchiveUserMock: vi.fn(),
-  deleteUserMock: vi.fn(),
+const { toastSuccessMock, toastErrorMock } = vi.hoisted(() => ({
   toastSuccessMock: vi.fn(),
   toastErrorMock: vi.fn(),
 }));
 
-vi.mock("@/api/users", () => ({
-  usersApi: {
-    listUsers: listUsersMock,
-    archiveUser: archiveUserMock,
-    unarchiveUser: unarchiveUserMock,
-    deleteUser: deleteUserMock,
-  },
-}));
-vi.mock("@/api/roles", () => ({ rolesApi: { listRoles: listRolesMock } }));
-vi.mock("@/api/invites", () => ({
-  invitesApi: { listInvites: listInvitesMock },
-}));
 vi.mock("sonner", () => ({
   toast: { success: toastSuccessMock, error: toastErrorMock },
 }));
@@ -80,30 +24,15 @@ vi.mock("@/providers/use-auth", () => ({
 }));
 
 function renderPage() {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  });
-  return render(
-    <QueryClientProvider client={queryClient}>
-      <SettingsPage />
-    </QueryClientProvider>,
-  );
+  return render(<SettingsPage />);
 }
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.stubGlobal("ResizeObserver", ResizeObserverStub);
-  listUsersMock.mockResolvedValue({ data: { data: usersFixture } });
-  listRolesMock.mockResolvedValue({ data: rolesFixture });
-  listInvitesMock.mockResolvedValue({ data: invitesFixture });
-  archiveUserMock.mockResolvedValue({ data: {} });
-  unarchiveUserMock.mockResolvedValue({ data: {} });
-  deleteUserMock.mockResolvedValue({ data: {} });
 });
 
 afterEach(() => {
   cleanup();
-  vi.unstubAllGlobals();
 });
 
 describe("SettingsPage", () => {
@@ -116,7 +45,7 @@ describe("SettingsPage", () => {
     ).toBeInTheDocument();
   });
 
-  it("renders all five rail items in board order", () => {
+  it("renders all four rail items in board order", () => {
     renderPage();
 
     const rail = within(
@@ -127,7 +56,6 @@ describe("SettingsPage", () => {
       "Profile",
       "Password & security",
       "Consultancy profile",
-      "Team members",
       "Danger zone",
     ]);
     for (const label of labels) {
@@ -135,21 +63,18 @@ describe("SettingsPage", () => {
     }
   });
 
-  it("renders the real card with the spec's mock data in each section slot", async () => {
+  it("renders the real card with the spec's mock data in each section slot", () => {
     renderPage();
 
     const cardTitles: Record<string, string> = {
       profile: "Profile",
       "password-security": "Password & security",
       "consultancy-profile": "Consultancy profile",
-      "team-members": "Team members",
       "danger-zone": "Danger zone",
     };
     for (const section of SETTINGS_SECTIONS) {
       const slot = screen.getByTestId(`settings-${section.id}`);
-      expect(
-        await within(slot).findByText(cardTitles[section.id]),
-      ).toBeInTheDocument();
+      expect(within(slot).getByText(cardTitles[section.id])).toBeInTheDocument();
     }
 
     const profileSlot = screen.getByTestId("settings-profile");
@@ -182,7 +107,7 @@ describe("SettingsPage", () => {
   });
 
   it("editing the profile name and saving updates the row and toasts", async () => {
-    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    const user = userEvent.setup();
     renderPage();
 
     const slot = screen.getByTestId("settings-profile");
@@ -195,18 +120,5 @@ describe("SettingsPage", () => {
     expect(within(slot).getByText("Asha Rao")).toBeInTheDocument();
     expect(toastSuccessMock).toHaveBeenCalledWith("Profile updated");
     expect(toastErrorMock).not.toHaveBeenCalled();
-  });
-
-  it("renders the team members toolbar with mocked data", async () => {
-    renderPage();
-
-    const slot = screen.getByTestId("settings-team-members");
-    expect(
-      await within(slot).findByPlaceholderText("Search team members..."),
-    ).toBeInTheDocument();
-    expect(await within(slot).findByText("1 member")).toBeInTheDocument();
-    expect(
-      within(slot).getByRole("button", { name: "Invite user" }),
-    ).toBeInTheDocument();
   });
 });

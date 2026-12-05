@@ -14,7 +14,6 @@ import {
   type SectionId,
   type SettingsRailSection,
 } from "./settings-rail";
-import { TeamMembersCard } from "./team-members-card";
 
 export const SETTINGS_SECTIONS: SettingsRailSection[] = [
   { id: "profile", label: "Profile", group: "Personal" },
@@ -24,7 +23,6 @@ export const SETTINGS_SECTIONS: SettingsRailSection[] = [
     label: "Consultancy profile",
     group: "Workspace",
   },
-  { id: "team-members", label: "Team members", group: "Workspace" },
   { id: "danger-zone", label: "Danger zone", group: "Workspace" },
 ];
 
@@ -77,7 +75,6 @@ export default function SettingsPage() {
         onSave={handleConsultancySave}
       />
     ),
-    "team-members": <TeamMembersCard />,
     "danger-zone": <DangerZoneCard />,
   };
 
