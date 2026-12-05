@@ -135,4 +135,10 @@ fileignoreconfig:
   checksum: a150d05d7ba88c2039f32e577f9067258c63e873e6ee12e9057f6ccb8b438944
 - filename: src/pages/settings/password-security-card.test.tsx
   checksum: ebfab9e69de4fb510037c560edf6afbb3985a5286f44ffdeb4b2f6256b4d1881
+- filename: src/pages/settings/use-team-rows.test.ts
+  checksum: a46f4675ea80d269aaa3aea6277f79811f556fba8a69d8328fa40b299a15e81d
+- filename: src/pages/settings/use-team-rows.ts
+  checksum: 5b66e1ec54ce085e99615838b733e3692e278670ab9a9f927ed46162aede4565
+- filename: src/pages/settings/team-members-card.tsx
+  checksum: 5eac990a8cb5434ff0e38b7c899c46448044867ec4005957932c805fc8624da4
 version: "1.0"
