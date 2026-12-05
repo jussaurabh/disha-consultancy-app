@@ -21,12 +21,12 @@ import { DetailSection } from "@/components/ui/detail-section";
 export interface ProfileData {
   fullName: string;
   email: string;
-  phone: string;
   role: string;
 }
 
 const profileSchema = z.object({
-  fullName: z.string().min(1),
+  firstName: z.string().min(1),
+  lastName: z.string().min(1),
   email: z.string().email(),
 });
 
@@ -82,24 +82,30 @@ export function ProfileCard({
   const form = useForm<ProfileValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
-      fullName: saved.fullName,
+      firstName: "",
+      lastName: "",
       email: saved.email,
     },
   });
 
   const handleSave = form.handleSubmit((values) => {
-    setSaved({ ...saved, fullName: values.fullName, email: values.email });
-    onSave({ fullName: values.fullName, email: values.email });
+    const fullName = `${values.firstName} ${values.lastName}`.trim();
+    setSaved({ ...saved, fullName, email: values.email });
+    onSave({ fullName, email: values.email });
     setEditing(false);
   });
 
   const handleCancel = () => {
-    form.reset({ fullName: saved.fullName, email: saved.email });
+    const [firstName, ...rest] = saved.fullName.split(" ");
+    const lastName = rest.join(" ");
+    form.reset({ firstName, lastName, email: saved.email });
     setEditing(false);
   };
 
   const openEdit = () => {
-    form.reset({ fullName: saved.fullName, email: saved.email });
+    const [firstName, ...rest] = saved.fullName.split(" ");
+    const lastName = rest.join(" ");
+    form.reset({ firstName, lastName, email: saved.email });
     setEditing(true);
   };
 
@@ -142,23 +148,33 @@ export function ProfileCard({
       {editing ? (
         <Form {...form}>
           <form id="profile-card-form" onSubmit={handleSave} noValidate>
-            <FormField
-              control={form.control}
-              name="fullName"
-              render={({ field }) => (
-                <FormItem className="flex min-h-12 items-start gap-6 border-b border-line px-6 py-3">
-                  <FormLabel className="w-[220px] shrink-0 pt-2.5 text-[13px] leading-4 font-normal text-muted">
-                    Full name
-                  </FormLabel>
-                  <div className="min-w-0 flex-1">
-                    <FormControl>
-                      <Input type="text" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </div>
-                </FormItem>
-              )}
-            />
+            <FormItem className="flex min-h-12 items-start gap-6 border-b border-line px-6 py-3">
+              <FormLabel className="w-[220px] shrink-0 pt-2.5 text-[13px] leading-4 font-normal text-muted">
+                Full name
+              </FormLabel>
+              <div className="min-w-0 flex-1 flex gap-3">
+                <FormControl className="flex-1">
+                  <FormField
+                    control={form.control}
+                    name="firstName"
+                    render={({ field }) => (
+                      <Input type="text" placeholder="First name" {...field} />
+                    )}
+                  />
+                </FormControl>
+                <FormControl className="flex-1">
+                  <FormField
+                    control={form.control}
+                    name="lastName"
+                    render={({ field }) => (
+                      <Input type="text" placeholder="Last name" {...field} />
+                    )}
+                  />
+                </FormControl>
+              </div>
+              <FormMessage name="firstName" />
+              <FormMessage name="lastName" />
+            </FormItem>
             <FormField
               control={form.control}
               name="email"
@@ -176,9 +192,6 @@ export function ProfileCard({
                 </FormItem>
               )}
             />
-            <ProfileRow label="Phone">
-              <ProfileValue>{saved.phone}</ProfileValue>
-            </ProfileRow>
             <ProfileRow label="Role">
               <ProfileValue>{saved.role}</ProfileValue>
             </ProfileRow>
@@ -194,9 +207,6 @@ export function ProfileCard({
               <ProfileValue>{saved.email}</ProfileValue>
               <Badge>Verified</Badge>
             </div>
-          </ProfileRow>
-          <ProfileRow label="Phone">
-            <ProfileValue>{saved.phone}</ProfileValue>
           </ProfileRow>
           <ProfileRow label="Role">
             <ProfileValue>{saved.role}</ProfileValue>
