@@ -267,7 +267,7 @@ export default function AcceptInvitePage() {
                 loading={acceptMutation.isPending}
                 className="h-10.5 w-full gap-2.5"
               >
-                Verify & continue
+                Verify &amp; continue
                 <ArrowRight aria-hidden className="size-3.5" />
               </Button>
             </div>

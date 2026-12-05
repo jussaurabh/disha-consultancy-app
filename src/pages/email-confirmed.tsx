@@ -36,7 +36,7 @@ export default function EmailConfirmedPage() {
 
         <div className="flex w-full max-w-[400px] flex-col gap-9">
           <div className="flex size-14 shrink-0 items-center justify-center self-center rounded-full bg-accent-soft">
-            <Check className="size-7 text-accent" strokeWidth={2.25} />
+            <Check aria-hidden className="size-7 text-accent" strokeWidth={2.25} />
           </div>
 
           <div className="flex flex-col gap-3">
