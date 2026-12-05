@@ -121,4 +121,12 @@ fileignoreconfig:
   checksum: 7b6f668fb85480f28a45ff4f8c539b6d09158f6001ae96e36aa29470bd96d27f
 - filename: src/pages/employees/detail/employee-section.tsx
   checksum: 5f83129b9ef22761cf3cc93d6088449aca6dbe30ca9aab5a94ce05291384a1cf
+- filename: src/config/dashboard-sections.ts
+  checksum: 2a665a223132b2230e88cbba5d039654aa1430668b404c0a06ac8856b581e817
+- filename: src/pages/settings/settings-rail.tsx
+  checksum: 4b88ee10503320760e596fd8f303ee1801870edefc24f723b9b921a2eb111fad
+- filename: src/pages/settings/index.tsx
+  checksum: 1262c99f61326d57fbe4f06d5307da9284cdc034262c4d8aeafc0910fe92acfa
+- filename: src/pages/settings/settings-rail.test.tsx
+  checksum: b5d7f8d6bbd0e8280e3e1d19b3c64759464a7e46dabeb5fa44ed6f6c4499df57
 version: "1.0"
