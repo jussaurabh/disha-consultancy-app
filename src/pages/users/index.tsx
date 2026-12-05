@@ -562,7 +562,7 @@ export default function UsersPage() {
                         const status = inv.status ?? "pending";
                         const hasCancel =
                           status === "pending" &&
-                          hasPermission("invite:cancel");
+                          hasPermission("consultancy_user:cancel_invite");
                         const hasResend =
                           status === "cancelled" &&
                           hasPermission("consultancy_user:invite");
