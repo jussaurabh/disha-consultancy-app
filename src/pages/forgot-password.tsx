@@ -188,7 +188,7 @@ export default function ForgotPasswordPage() {
                 Forgot password?
               </h1>
               <p className="text-sm leading-5 text-muted-foreground">
-                Enter your work email and we&apos;ll send you a reset link.
+                Enter your work email and we&apos;ll send you a link to reset it.
               </p>
             </div>
 
@@ -202,21 +202,13 @@ export default function ForgotPasswordPage() {
                       Work email
                     </FormLabel>
                     <FormControl>
-                      <div className="relative">
-                        <Input
-                          type="email"
-                          placeholder="arjun@dishaconsultancy.in"
-                          autoFocus
-                          disabled={mutation.isPending}
-                          className="pl-10"
-                          {...field}
-                        />
-                        <Mail
-                          aria-hidden
-                          className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-                          strokeWidth={2}
-                        />
-                      </div>
+                      <Input
+                        type="email"
+                        placeholder="arjun@dishaconsultancy.in"
+                        autoFocus
+                        disabled={mutation.isPending}
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -241,17 +233,14 @@ export default function ForgotPasswordPage() {
                   Send reset link
                   <ArrowRight aria-hidden className="size-3.5" />
                 </Button>
+                <Link
+                  to="/login"
+                  className="text-[13px] font-semibold leading-snug text-accent underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface flex items-center gap-1.5 self-center"
+                >
+                  <ArrowRight className="size-3.5 rotate-180" aria-hidden />
+                  Back to sign in
+                </Link>
               </div>
-            </div>
-
-            <div className="flex flex-col gap-3.5">
-              <Link
-                to="/login"
-                className="text-[13px] font-semibold leading-snug text-accent underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface flex items-center gap-1.5"
-              >
-                <ArrowRight className="size-3.5 rotate-180" aria-hidden />
-                Back to sign in
-              </Link>
             </div>
           </form>
         </Form>

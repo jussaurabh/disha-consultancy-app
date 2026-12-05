@@ -34,37 +34,22 @@ export default function EmailConfirmedPage() {
           </span>
         </div>
 
-        <div className="flex w-full max-w-[400px] flex-col items-center gap-9 text-center">
-          <div className="flex flex-col items-center gap-4">
-            <div className="flex size-16 shrink-0 items-center justify-center rounded-full bg-accent-soft">
-              <svg
-                viewBox="0 0 24 24"
-                width={32}
-                height={32}
-                fill="none"
-                stroke="var(--color-accent)"
-                strokeWidth={2}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="12" r="10" />
-                <path d="M9 12 l2 2 4 -4" />
-              </svg>
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <h1 className="font-display text-[28px] font-extrabold leading-tight">
-                Verified
-              </h1>
-              <p className="font-display text-[22px] font-extrabold leading-tight">
-                Email confirmed.
-              </p>
-            </div>
+        <div className="flex w-full max-w-[400px] flex-col gap-9">
+          <div className="flex size-14 shrink-0 items-center justify-center self-center rounded-full bg-accent-soft">
+            <Check aria-hidden className="size-7 text-accent" strokeWidth={2.25} />
           </div>
 
-          <p className="text-sm leading-5 text-muted-foreground max-w-[320px]">
-            <span className="font-medium">{email}</span> is now verified. Redirecting you to your dashboard&hellip;
-          </p>
+          <div className="flex flex-col gap-3">
+            <p className="text-[11px] font-bold uppercase leading-tight tracking-[0.12em] text-copper">
+              Verified
+            </p>
+            <h1 className="font-display text-[44px] font-extrabold leading-none tracking-[-0.01em]">
+              Email confirmed.
+            </h1>
+            <p className="text-sm leading-5 text-muted-foreground">
+              <span className="font-medium">{email}</span> is verified. You can now sign in to your workspace.
+            </p>
+          </div>
 
           <div className="flex flex-col gap-3.5 w-full">
             <Button
