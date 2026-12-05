@@ -140,5 +140,5 @@ fileignoreconfig:
 - filename: src/pages/settings/use-team-rows.ts
   checksum: 5b66e1ec54ce085e99615838b733e3692e278670ab9a9f927ed46162aede4565
 - filename: src/pages/settings/team-members-card.tsx
-  checksum: 5eac990a8cb5434ff0e38b7c899c46448044867ec4005957932c805fc8624da4
+  checksum: 98bc855c6c0c50aea14abcf78c166a8cd4de902eaa8a72481e5d5d6a798b0908
 version: "1.0"
