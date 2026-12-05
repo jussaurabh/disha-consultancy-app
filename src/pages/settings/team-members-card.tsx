@@ -1,0 +1,186 @@
+"use client";
+
+import { useState } from "react";
+import { Plus } from "lucide-react";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { DetailSection } from "@/components/ui/detail-section";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { useTeamRows, type TeamRow } from "./use-team-rows";
+
+const statusLabels: Record<TeamRow["status"], string> = {
+  active: "Active",
+  archived: "Archived",
+  "invite-pending": "Invite pending",
+};
+
+const statusDotColors: Record<TeamRow["status"], string> = {
+  active: "bg-accent",
+  archived: "bg-muted-foreground/40",
+  "invite-pending": "bg-copper",
+};
+
+function TeamStatus({ status }: { status: TeamRow["status"] }) {
+  return (
+    <span className="inline-flex items-center gap-2 text-[13px] leading-4 text-muted-foreground">
+      <span
+        aria-hidden="true"
+        className={`size-1.5 rounded-full ${statusDotColors[status]}`}
+      />
+      {statusLabels[status]}
+    </span>
+  );
+}
+
+function MemberRow({ row }: { row: TeamRow }) {
+  const isArchived = row.status === "archived";
+  return (
+    <TableRow
+      data-testid={`team-row-${row.key}`}
+      className={isArchived ? "opacity-50" : undefined}
+    >
+      <TableCell>
+        <span className="flex items-center gap-3">
+          <Avatar size="sm">
+            <AvatarFallback>{row.email.charAt(0).toUpperCase()}</AvatarFallback>
+          </Avatar>
+          <span
+            className={`font-medium ${isArchived ? "line-through" : ""}`}
+          >
+            {row.email}
+          </span>
+        </span>
+      </TableCell>
+      <TableCell>
+        {row.roleName ? (
+          <Badge variant="secondary" shape="pill">
+            {row.roleName}
+          </Badge>
+        ) : (
+          <span className="text-muted-foreground">—</span>
+        )}
+      </TableCell>
+      <TableCell>
+        <TeamStatus status={row.status} />
+      </TableCell>
+      {/* Actions column — the 3-dot menu lands here in the next task. */}
+      <TableCell className="text-right" />
+    </TableRow>
+  );
+}
+
+/**
+ * Settings team members card: consultancy users merged with pending invites,
+ * filtered client-side by search, role and status. The invite dialog and row
+ * menus are wired by later tasks.
+ */
+export function TeamMembersCard() {
+  const { rows, roles, isLoading } = useTeamRows();
+  const [search, setSearch] = useState("");
+  const [roleFilter, setRoleFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
+
+  const query = search.trim().toLowerCase();
+  const filtered = rows.filter((row) => {
+    if (query && !row.email.toLowerCase().includes(query)) return false;
+    if (roleFilter !== "all" && row.roleName !== roleFilter) return false;
+    if (statusFilter !== "all" && row.status !== statusFilter) return false;
+    return true;
+  });
+
+  return (
+    <DetailSection
+      title="Team members"
+      action={
+        <DetailSection.Action>
+          <Button type="button" size="xsm">
+            <Plus />
+            Invite user
+          </Button>
+        </DetailSection.Action>
+      }
+    >
+      <div className="flex flex-wrap items-center gap-3 border-b border-line px-6 py-3">
+        <Input
+          type="search"
+          placeholder="Search team members..."
+          className="w-64"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        <Select value={roleFilter} onValueChange={setRoleFilter}>
+          <SelectTrigger className="w-44" aria-label="Filter by role">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All roles</SelectItem>
+            {roles.map((role) => (
+              <SelectItem key={role._id} value={role.name}>
+                {role.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <SelectTrigger className="w-44" aria-label="Filter by status">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All</SelectItem>
+            <SelectItem value="active">Active</SelectItem>
+            <SelectItem value="invite-pending">Invite pending</SelectItem>
+            <SelectItem value="archived">Archived</SelectItem>
+          </SelectContent>
+        </Select>
+        <span className="ml-auto text-[13px] leading-4 text-muted">
+          {filtered.length} members
+        </span>
+      </div>
+
+      {isLoading ? (
+        <div className="space-y-2 px-6 py-3">
+          {[1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-12 w-full rounded-lg" />
+          ))}
+        </div>
+      ) : filtered.length === 0 ? (
+        <p className="px-6 py-4 text-sm text-muted-foreground">
+          No team members match the current filters.
+        </p>
+      ) : (
+        <Table className="rounded-none border-0">
+          <TableHeader>
+            <TableRow>
+              <TableHead>Member</TableHead>
+              <TableHead>Role</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {filtered.map((row) => (
+              <MemberRow key={row.key} row={row} />
+            ))}
+          </TableBody>
+        </Table>
+      )}
+    </DetailSection>
+  );
+}
