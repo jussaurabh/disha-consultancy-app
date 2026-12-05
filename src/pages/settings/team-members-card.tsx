@@ -15,6 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown";
 import { DeleteUserConfirmDialog } from "./delete-user-confirm-dialog";
+import { InviteUserDialog } from "./invite-user-dialog";
 import { DetailSection } from "@/components/ui/detail-section";
 import { Input } from "@/components/ui/input";
 import {
@@ -147,8 +148,8 @@ function mutationErrorMessage(error: unknown, fallback: string) {
 
 /**
  * Settings team members card: consultancy users merged with pending invites,
- * filtered client-side by search, role and status. The invite dialog is
- * wired by a later task.
+ * filtered client-side by search, role and status. The "Invite user" button
+ * opens the invite dialog.
  */
 export function TeamMembersCard() {
   const { rows, roles, isLoading } = useTeamRows();
@@ -157,6 +158,7 @@ export function TeamMembersCard() {
   const [roleFilter, setRoleFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [deleteTarget, setDeleteTarget] = useState<TeamRow | null>(null);
+  const [inviteOpen, setInviteOpen] = useState(false);
 
   const invalidateUsers = () =>
     queryClient.invalidateQueries({ queryKey: ["settings", "users"] });
@@ -208,7 +210,11 @@ export function TeamMembersCard() {
       title="Team members"
       action={
         <DetailSection.Action>
-          <Button type="button" size="xsm">
+          <Button
+            type="button"
+            size="xsm"
+            onClick={() => setInviteOpen(true)}
+          >
             <Plus />
             Invite user
           </Button>
@@ -297,6 +303,20 @@ export function TeamMembersCard() {
           deleteMutation.mutate(deleteTarget.userId);
         }}
       />
+
+      {inviteOpen && (
+        <InviteUserDialog
+          open
+          onOpenChange={setInviteOpen}
+          roles={roles}
+          onSuccess={() => {
+            queryClient.invalidateQueries({
+              queryKey: ["settings", "invites"],
+            });
+            invalidateUsers();
+          }}
+        />
+      )}
     </DetailSection>
   );
 }
