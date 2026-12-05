@@ -404,7 +404,7 @@ export default function UsersPage() {
       </div>
 
       <Tabs defaultValue="users" className="w-full px-4 md:px-6">
-        <TabsList>
+        <TabsList variant="line">
           <TabsTrigger value="users">Users</TabsTrigger>
           <TabsTrigger value="invites">Invites</TabsTrigger>
         </TabsList>
@@ -426,44 +426,37 @@ export default function UsersPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="px-4 py-3 text-left font-medium">
-                    Email
-                  </TableHead>
-                  <TableHead className="px-4 py-3 text-left font-medium">
-                    Role
-                  </TableHead>
-                  <TableHead className="px-4 py-3 text-left font-medium">
-                    Member since
-                  </TableHead>
-                  <TableHead className="px-4 py-3 text-right font-medium">
-                    Actions
-                  </TableHead>
+                  <TableHead>Email</TableHead>
+                  <TableHead>Role</TableHead>
+                  <TableHead>Member since</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {userList.map((u) => {
                   const isSelf = u._id === currentUserId;
+                  const roleNames = (u.role_ids ?? [])
+                    .map((r) => (typeof r === "string" ? null : r.name))
+                    .filter((name): name is string => Boolean(name));
                   return (
                     <TableRow
                       key={u._id}
-                      className={` ${u.is_archived ? "opacity-50" : ""}`}
+                      className={`hover:bg-muted/30 ${u.is_archived ? "opacity-50" : ""}`}
                     >
                       <TableCell
-                        className={`px-4 py-3 font-medium ${u.is_archived ? "line-through" : ""}`}
+                        className={`font-medium ${u.is_archived ? "line-through" : ""}`}
                       >
                         {u.email}
                       </TableCell>
-                      <TableCell className="px-4 py-3 text-muted-foreground">
-                        {u.role_ids
-                          ?.map((r) => (typeof r === "string" ? r : r.name))
-                          .join(", ") ?? "—"}
+                      <TableCell className="text-muted-foreground">
+                        {roleNames.length > 0 ? roleNames.join(", ") : "—"}
                       </TableCell>
-                      <TableCell className="px-4 py-3 text-muted-foreground">
+                      <TableCell className="text-muted-foreground">
                         {u.created_at
-                          ? new Date(u.created_at).toLocaleDateString()
+                          ? format(new Date(u.created_at), "MMM d, yyyy")
                           : "—"}
                       </TableCell>
-                      <TableCell className="px-4 py-3 text-right">
+                      <TableCell className="text-right">
                         {!isSelf &&
                           (hasPermission("consultancy_user:edit") ||
                             hasPermission("consultancy_user:delete") ||
@@ -528,7 +521,7 @@ export default function UsersPage() {
                 setInviteStatusFilter(v as typeof inviteStatusFilter)
               }
             >
-              <TabsList>
+              <TabsList variant="line">
                 <TabsTrigger value="all">All</TabsTrigger>
                 <TabsTrigger value="pending">Pending</TabsTrigger>
                 <TabsTrigger value="accepted">Accepted</TabsTrigger>
@@ -553,25 +546,13 @@ export default function UsersPage() {
                 {!invitesLoading && filteredInvites.length > 0 && (
                   <Table>
                     <TableHeader>
-                      <TableRow className="border-b">
-                        <TableHead className="px-4 py-3 text-left font-medium">
-                          Email
-                        </TableHead>
-                        <TableHead className="px-4 py-3 text-left font-medium">
-                          Role
-                        </TableHead>
-                        <TableHead className="px-4 py-3 text-left font-medium">
-                          Status
-                        </TableHead>
-                        <TableHead className="px-4 py-3 text-left font-medium">
-                          Invited by
-                        </TableHead>
-                        <TableHead className="px-4 py-3 text-left font-medium">
-                          Expires at
-                        </TableHead>
-                        <TableHead className="px-4 py-3 text-right font-medium">
-                          Actions
-                        </TableHead>
+                      <TableRow>
+                        <TableHead>Email</TableHead>
+                        <TableHead>Role</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead>Invited by</TableHead>
+                        <TableHead>Expires at</TableHead>
+                        <TableHead className="text-right">Actions</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -586,13 +567,13 @@ export default function UsersPage() {
 
                         return (
                           <TableRow key={inv._id}>
-                            <TableCell className="px-4 py-3 font-medium">
+                            <TableCell className="font-medium">
                               {inv.email}
                             </TableCell>
-                            <TableCell className="px-4 py-3 text-muted-foreground">
+                            <TableCell className="text-muted-foreground">
                               {inv.role_id?.name ?? "—"}
                             </TableCell>
-                            <TableCell className="px-4 py-3">
+                            <TableCell>
                               <span
                                 className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${
                                   status === "pending"
@@ -606,14 +587,14 @@ export default function UsersPage() {
                                   status.slice(1)}
                               </span>
                             </TableCell>
-                            <TableCell className="px-4 py-3 text-muted-foreground">
+                            <TableCell className="text-muted-foreground">
                               {inv.invited_by?.email ?? "—"}
                             </TableCell>
-                            <TableCell className="px-4 py-3 text-muted-foreground">
+                            <TableCell className="text-muted-foreground">
                               {inv.expires_at &&
                               status === "pending" &&
                               new Date(inv.expires_at) < new Date() ? (
-                                <span className="inline-flex rounded-full px-2 py-0.5 text-xs font-medium bg-red-100 text-red-700">
+                                <span className="inline-flex rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
                                   Expired
                                 </span>
                               ) : inv.expires_at ? (
@@ -625,7 +606,7 @@ export default function UsersPage() {
                                 "—"
                               )}
                             </TableCell>
-                            <TableCell className="px-4 py-3 text-right">
+                            <TableCell className="text-right">
                               {hasCancel || hasResend ? (
                                 <DropdownMenu>
                                   <DropdownMenuTrigger asChild>
