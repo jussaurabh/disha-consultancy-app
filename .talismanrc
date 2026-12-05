@@ -121,4 +121,28 @@ fileignoreconfig:
   checksum: 7b6f668fb85480f28a45ff4f8c539b6d09158f6001ae96e36aa29470bd96d27f
 - filename: src/pages/employees/detail/employee-section.tsx
   checksum: 5f83129b9ef22761cf3cc93d6088449aca6dbe30ca9aab5a94ce05291384a1cf
+- filename: src/config/dashboard-sections.ts
+  checksum: 2a665a223132b2230e88cbba5d039654aa1430668b404c0a06ac8856b581e817
+- filename: src/pages/settings/settings-rail.tsx
+  checksum: 4b88ee10503320760e596fd8f303ee1801870edefc24f723b9b921a2eb111fad
+- filename: src/pages/settings/index.tsx
+  checksum: 28fa43f3af10ad4c9a27a87d73e1f9810aae8774ffcbbfbe4acc96b723fabdff
+- filename: src/pages/settings/settings-rail.test.tsx
+  checksum: b5d7f8d6bbd0e8280e3e1d19b3c64759464a7e46dabeb5fa44ed6f6c4499df57
+- filename: src/pages/settings/password-security-card.tsx
+  checksum: 4153d4a4ec5df088b8ee34a312fa3a2f0c9cbe99a2f9d58511a0cf3e3a3bf279
+- filename: src/pages/settings/change-password-dialog.tsx
+  checksum: a150d05d7ba88c2039f32e577f9067258c63e873e6ee12e9057f6ccb8b438944
+- filename: src/pages/settings/password-security-card.test.tsx
+  checksum: ebfab9e69de4fb510037c560edf6afbb3985a5286f44ffdeb4b2f6256b4d1881
+- filename: src/pages/settings/use-team-rows.test.ts
+  checksum: a46f4675ea80d269aaa3aea6277f79811f556fba8a69d8328fa40b299a15e81d
+- filename: src/pages/settings/use-team-rows.ts
+  checksum: ff216a03a8f3d449c56542b97445e6e2626180befd4670663ce7f49580e8f6bc
+- filename: src/pages/settings/team-members-card.tsx
+  checksum: 92bf69976edfbb319fe1c001f2a76be2cc57858ce80f15e7670dd74c2eaf2aa8
+- filename: src/pages/settings/invite-user-dialog.tsx
+  checksum: f82205f50fb9a5332b62741ebbdd023dbd8361bef942f2b8bd84a47e42e920ec
+- filename: src/pages/settings/index.test.tsx
+  checksum: 9790784a782a72ba374dfb7ff94ac4aa4ee92a5344877bb0859719c67bb6eda0
 version: "1.0"

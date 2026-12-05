@@ -20,8 +20,10 @@ export const invitesApi = {
       | { invite_type: "org_user"; email: string; scope_id: string; role_id?: string },
   ) => apiClient.post<Invite>("/api/invites", body),
 
-  listInvites: (params?: { invite_type?: "org_user"; scope_id?: string }) =>
-    apiClient.get<Invite[]>("/api/invites", { params }),
+  listInvites: (params?: {
+    invite_type?: "org_user" | "consultancy_user";
+    scope_id?: string;
+  }) => apiClient.get<Invite[]>("/api/invites", { params }),
 
   cancelInvite: (id: string) =>
     apiClient.delete(`/api/invites/${id}`),
