@@ -441,7 +441,7 @@ export default function UsersPage() {
                   return (
                     <TableRow
                       key={u._id}
-                      className={`hover:bg-muted/30 ${u.is_archived ? "opacity-50" : ""}`}
+                      className={`${u.is_archived ? "opacity-50" : ""}`}
                     >
                       <TableCell
                         className={`font-medium ${u.is_archived ? "line-through" : ""}`}
@@ -458,52 +458,54 @@ export default function UsersPage() {
                       </TableCell>
                       <TableCell className="text-right">
                         {!isSelf &&
-                          (hasPermission("consultancy_user:edit") ||
-                            hasPermission("consultancy_user:delete") ||
-                            hasPermission("consultancy_user:archive")) && (
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button variant="outline" size="sm">
-                                  <MoreHorizontal className="size-4" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end">
-                                {hasPermission("consultancy_user:edit") && (
+                        (hasPermission("consultancy_user:update") ||
+                          hasPermission("consultancy_user:delete") ||
+                          hasPermission("consultancy_user:archive")) ? (
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="sm">
+                                <MoreHorizontal className="size-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              {hasPermission("consultancy_user:update") && (
+                                <DropdownMenuItem
+                                  onClick={() => setChangeRoleUser(u)}
+                                >
+                                  Change role
+                                </DropdownMenuItem>
+                              )}
+                              {hasPermission("consultancy_user:archive") &&
+                                !u.is_archived && (
                                   <DropdownMenuItem
-                                    onClick={() => setChangeRoleUser(u)}
+                                    onClick={() => setArchiveUser(u)}
                                   >
-                                    Change role
+                                    Archive
                                   </DropdownMenuItem>
                                 )}
-                                {hasPermission("consultancy_user:archive") &&
-                                  !u.is_archived && (
-                                    <DropdownMenuItem
-                                      onClick={() => setArchiveUser(u)}
-                                    >
-                                      Archive
-                                    </DropdownMenuItem>
-                                  )}
-                                {hasPermission("consultancy_user:archive") &&
-                                  u.is_archived && (
-                                    <DropdownMenuItem
-                                      onClick={() =>
-                                        unarchiveUserMutation.mutate(u._id)
-                                      }
-                                    >
-                                      Unarchive
-                                    </DropdownMenuItem>
-                                  )}
-                                {hasPermission("consultancy_user:delete") && (
+                              {hasPermission("consultancy_user:archive") &&
+                                u.is_archived && (
                                   <DropdownMenuItem
-                                    variant="destructive"
-                                    onClick={() => setDeleteUser(u)}
+                                    onClick={() =>
+                                      unarchiveUserMutation.mutate(u._id)
+                                    }
                                   >
-                                    Delete
+                                    Unarchive
                                   </DropdownMenuItem>
                                 )}
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-                          )}
+                              {hasPermission("consultancy_user:delete") && (
+                                <DropdownMenuItem
+                                  variant="destructive"
+                                  onClick={() => setDeleteUser(u)}
+                                >
+                                  Delete
+                                </DropdownMenuItem>
+                              )}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        ) : (
+                          <span className="text-muted-foreground">—</span>
+                        )}
                       </TableCell>
                     </TableRow>
                   );

@@ -20,12 +20,14 @@ function DropdownMenuPortal({
 
 function DropdownMenuTrigger({
   className,
+  asChild,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Trigger>) {
   return (
     <DropdownMenuPrimitive.Trigger
       data-slot="dropdown-menu-trigger"
       className={cn("cursor-pointer data-[disabled]:cursor-not-allowed", className)}
+      asChild={asChild}
       {...props}
     />
   )
